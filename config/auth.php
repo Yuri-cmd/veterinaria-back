@@ -126,4 +126,19 @@ return [
 
     'remember_minutes' => (int) env('AUTH_REMEMBER_MINUTES', 20160),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Verificación en dos pasos (TOTP)
+    |--------------------------------------------------------------------------
+    |
+    | `mfa_required_roles` son los roles sensibles que deben activarla. Mientras `mfa_enforced` sea falso solo se
+    | informa en /auth/me (`mfa.required`); en producción debe ser verdadero y el frontend debe ofrecer el alta,
+    | porque con la exigencia activa un usuario obligado sin MFA solo puede usar /auth/*.
+    |
+    */
+    'mfa_enforced' => (bool) env('AUTH_MFA_ENFORCED', false),
+    'mfa_required_roles' => ['clinic_admin', 'medical_director'],
+    'mfa_issuer' => env('MFA_ISSUER', 'VMS Veterinaria'),
+    'mfa_pending_minutes' => 5,
+
 ];

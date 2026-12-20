@@ -3,6 +3,7 @@
 use App\Core\Http\Middleware\AssignRequestId;
 use App\Core\Http\ProblemDetails;
 use App\Core\Tenancy\ResolveTenant;
+use App\Modules\Auth\Http\Middleware\EnforceMfaEnrollment;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -22,6 +23,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(AssignRequestId::class);
         $middleware->statefulApi();
         $middleware->alias(['tenant' => ResolveTenant::class]);
+        // Quien debe tener MFA y no la tiene solo ve /auth/*. (Sanctum ya invalida las demás sesiones al cambiar la contraseña.)
+        $middleware->api(append: [EnforceMfaEnrollment::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         Integration::handles($exceptions);

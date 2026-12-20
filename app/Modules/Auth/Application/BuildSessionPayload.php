@@ -3,6 +3,7 @@
 namespace App\Modules\Auth\Application;
 
 use App\Models\User;
+use App\Modules\Auth\Application\Mfa\MfaPolicy;
 use App\Modules\Organization\Models\Branch;
 use Spatie\Permission\PermissionRegistrar;
 
@@ -12,7 +13,10 @@ use Spatie\Permission\PermissionRegistrar;
  */
 final class BuildSessionPayload
 {
-    public function __construct(private readonly PermissionRegistrar $registrar) {}
+    public function __construct(
+        private readonly PermissionRegistrar $registrar,
+        private readonly MfaPolicy $mfa,
+    ) {}
 
     /**
      * @return array{
@@ -20,7 +24,8 @@ final class BuildSessionPayload
      *     organization: array{id: string, name: string, ruc: string, timezone: string, currency: string, locale: string}|null,
      *     branches: list<array{id: string, name: string, code: string}>,
      *     active_branch_id: string|null,
-     *     roles: list<string>, permissions: list<string>, features: list<string>
+     *     roles: list<string>, permissions: list<string>, features: list<string>,
+     *     mfa: array{enabled: bool, required: bool, enrollment_required: bool}
      * }
      */
     public function handle(User $user, ?string $activeBranchId = null): array
@@ -68,6 +73,12 @@ final class BuildSessionPayload
             'permissions' => $permissions,
             // Se completa con organization_features cuando exista el catálogo de planes (R5).
             'features' => [],
+            // `enrollment_required`: debe activar MFA ya (exigencia encendida, rol sensible, aún sin MFA).
+            'mfa' => [
+                'enabled' => $user->hasMfaEnabled(),
+                'required' => $this->mfa->isRequired($user),
+                'enrollment_required' => $this->mfa->mustEnrollNow($user),
+            ],
         ];
     }
 }

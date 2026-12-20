@@ -18,6 +18,9 @@ const MODELOS_SIN_TENANT = [
 const RUTAS_ABIERTAS = [
     'api/v1/health' => 'Monitoreo; no expone datos.',
     'api/v1/auth/login' => 'Inicio de sesión.',
+    'api/v1/auth/mfa/challenge' => 'Segundo paso del inicio de sesión (requiere la contraseña ya validada en la sesión).',
+    'api/v1/auth/forgot-password' => 'Recuperación de contraseña; responde igual exista o no la cuenta.',
+    'api/v1/auth/reset-password' => 'Recuperación de contraseña; exige el token del correo.',
     'sanctum/csrf-cookie' => 'Cookie CSRF.',
     'up' => 'Health check de Laravel.',
     '/' => 'Página base.',
@@ -27,6 +30,11 @@ const RUTAS_ABIERTAS = [
 const RUTAS_DE_SESION = [
     'api/v1/auth/logout',
     'api/v1/auth/me',
+    'api/v1/auth/mfa',
+    'api/v1/auth/mfa/setup',
+    'api/v1/auth/mfa/confirm',
+    'api/v1/auth/mfa/disable',
+    'api/v1/auth/mfa/recovery-codes',
 ];
 
 it('todo modelo de módulo usa BelongsToOrganization o está justificado en la lista blanca', function (): void {

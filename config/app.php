@@ -78,9 +78,14 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    'locale' => env('APP_LOCALE', 'es'),
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
+
+    /*
+    | URL base del frontend (SPA). Se usa para armar los enlaces de los correos (p. ej. restablecer contraseña).
+    */
+    'frontend_url' => env('FRONTEND_URL', 'http://127.0.0.1:5173'),
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
 

@@ -12,6 +12,7 @@
         "laravel/horizon": "^5.52",
         "laravel/sanctum": "^4.5",
         "laravel/tinker": "^3.0",
+        "pragmarx/google2fa": "^9.1",
         "predis/predis": "^3.8",
         "sentry/sentry-laravel": "^4.32",
         "spatie/laravel-permission": "^8.6"

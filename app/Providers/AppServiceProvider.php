@@ -8,9 +8,12 @@ use App\Modules\Auth\Infrastructure\Listeners\RecordAuthorizationChange;
 use App\Modules\Organization\Http\Commands\OnboardOrganizationCommand;
 use Illuminate\Auth\AuthManager;
 use Illuminate\Auth\SessionGuard;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Spatie\Permission\Events\PermissionAttachedEvent;
 use Spatie\Permission\Events\PermissionDetachedEvent;
@@ -37,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
         $this->limitRememberDuration();
         $this->registerPlatformGate();
         $this->registerAuthorizationAudit();
+        $this->registerRateLimiters();
 
         if ($this->app->runningInConsole()) {
             $this->commands([OnboardOrganizationCommand::class, VerifyAuditChainCommand::class]);
@@ -94,5 +98,27 @@ class AppServiceProvider extends ServiceProvider
             $this->dateTime('created_at', 6)->nullable();
             $this->dateTime('updated_at', 6)->nullable();
         });
+    }
+
+    /**
+     * Límites de las rutas de autenticación. Cada uno es independiente: con `throttle:N,1` Laravel comparte un solo
+     * contador por IP entre todas las rutas que lo usan, y iniciar sesión varias veces bloquearía la recuperación.
+     */
+    private function registerRateLimiters(): void
+    {
+        RateLimiter::for('login', fn (Request $request): Limit => Limit::perMinute(30)->by((string) $request->ip()));
+        RateLimiter::for('mfa-challenge', fn (Request $request): Limit => Limit::perMinute(10)->by((string) $request->ip()));
+        RateLimiter::for('password-reset', fn (Request $request): Limit => Limit::perMinute(10)->by((string) $request->ip()));
+
+        // Por IP y, además, por correo: así no se puede llenar de correos la bandeja de una persona desde varias IP.
+        // El límite por correo no depende de que la cuenta exista, así que tampoco revela qué correos hay.
+        RateLimiter::for('password-forgot', fn (Request $request): array => [
+            Limit::perMinute(5)->by((string) $request->ip()),
+            Limit::perHour(10)->by('email:'.sha1(mb_strtolower(trim((string) $request->input('email'))))),
+        ]);
+
+        // Gestión de MFA (ya autenticado): por usuario.
+        RateLimiter::for('mfa-manage', fn (Request $request): Limit => Limit::perMinute(5)->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
+        RateLimiter::for('mfa-confirm', fn (Request $request): Limit => Limit::perMinute(10)->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
     }
 }

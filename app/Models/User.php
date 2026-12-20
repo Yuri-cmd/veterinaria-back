@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use App\Core\Audit\Auditable;
+use App\Modules\Auth\Infrastructure\Notifications\ResetPasswordNotification;
 use App\Modules\Organization\Models\Branch;
 use App\Modules\Organization\Models\Organization;
+use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -17,7 +19,7 @@ use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable(['name', 'email', 'password', 'status', 'organization_id'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'mfa_secret', 'mfa_recovery_codes', 'mfa_last_timestep'])]
 class User extends Authenticatable
 {
     public const STATUS_ACTIVE = 'active';
@@ -54,6 +56,43 @@ class User extends Authenticatable
     }
 
     /**
+     * La verificación en dos pasos solo cuenta cuando el alta se confirmó con un primer código.
+     */
+    public function hasMfaEnabled(): bool
+    {
+        return $this->mfaEnabledAt() !== null && $this->mfa_secret !== null;
+    }
+
+    public function mfaEnabledAt(): ?CarbonInterface
+    {
+        $value = $this->getAttribute('mfa_enabled_at');
+
+        return $value instanceof CarbonInterface ? $value : null;
+    }
+
+    /**
+     * Huellas de los códigos de recuperación aún sin usar (ya descifradas).
+     *
+     * @return list<string>
+     */
+    public function mfaRecoveryCodeHashes(): array
+    {
+        $codes = $this->getAttribute('mfa_recovery_codes');
+
+        return is_array($codes) ? array_values(array_filter($codes, is_string(...))) : [];
+    }
+
+    /**
+     * El correo de recuperación lo arma el módulo Auth (enlace al frontend, en español).
+     *
+     * @param  string  $token
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ResetPasswordNotification($token));
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -64,6 +103,9 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_platform_admin' => 'boolean',
+            'mfa_secret' => 'encrypted',
+            'mfa_enabled_at' => 'datetime',
+            'mfa_recovery_codes' => 'encrypted:array',
         ];
     }
 }

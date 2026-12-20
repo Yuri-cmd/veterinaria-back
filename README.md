@@ -28,6 +28,12 @@ Servicios locales: Redis en `127.0.0.1:6379` (cliente Predis) y Mailpit con SMTP
 Usuario de desarrollo (solo se crea con APP_ENV=local): `dev@vms.test` / `secreto-123`.
 La autenticación es por cookie (Sanctum SPA): primero `GET /sanctum/csrf-cookie` y luego `POST /api/v1/auth/login`. Tras 5 intentos fallidos el acceso se bloquea de forma progresiva (1 min, 5 min, 15 min, 1 h).
 
+### Recuperación de contraseña y MFA
+- Los correos de desarrollo llegan a Mailpit (http://127.0.0.1:8025). El enlace apunta a `FRONTEND_URL` (por defecto `http://127.0.0.1:5173`) en `/restablecer-contrasena`.
+- `APP_LOCALE=es` deja los correos y los errores de validación en español.
+- MFA con TOTP (`pragmarx/google2fa`). `AUTH_MFA_ENFORCED=false` por defecto; con `true`, los roles de `auth.mfa_required_roles` (administrador de clínica y director médico) solo pueden usar `/auth/*` hasta activar MFA. No la actives hasta tener la pantalla de alta en el frontend.
+- Cada ruta sensible tiene su propio límite de peticiones (`login`, `mfa-challenge`, `password-forgot`, `password-reset`, `mfa-manage`, `mfa-confirm`), definidos en `AppServiceProvider`.
+
 ## Comprobar que funciona
 - Salud del sistema: http://127.0.0.1:8000/api/v1/health (200 si base de datos, caché y almacenamiento responden; 503 si alguno falla).
 - Documentación de la API (solo fuera de producción): http://127.0.0.1:8000/docs/api
