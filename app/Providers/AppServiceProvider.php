@@ -2,9 +2,12 @@
 
 namespace App\Providers;
 
+use App\Core\Tenancy\TenantContext;
+use App\Modules\Organization\Http\Commands\OnboardOrganizationCommand;
 use Illuminate\Auth\AuthManager;
 use Illuminate\Auth\SessionGuard;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -14,7 +17,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // "scoped": se reinicia en cada petición y en cada job, así el contexto de una clínica no se filtra a otra.
+        $this->app->scoped(TenantContext::class);
     }
 
     /**
@@ -24,6 +28,26 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->registerBlueprintMacros();
         $this->limitRememberDuration();
+        $this->registerPlatformGate();
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([OnboardOrganizationCommand::class]);
+        }
+    }
+
+    /**
+     * Los permisos "platform.*" son solo del personal de la plataforma (users.is_platform_admin), nunca de un rol de clínica.
+     * El resto de permisos no se decide aquí: el super_admin no tiene acceso clínico (§34).
+     */
+    private function registerPlatformGate(): void
+    {
+        Gate::before(function ($user, string $ability): ?bool {
+            if (str_starts_with($ability, 'platform.')) {
+                return (bool) ($user->is_platform_admin ?? false);
+            }
+
+            return null;
+        });
     }
 
     /**

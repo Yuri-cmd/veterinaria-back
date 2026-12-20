@@ -2,7 +2,9 @@
 
 namespace App\Modules\Auth\Http\Resources;
 
+use App\Core\Tenancy\TenantContext;
 use App\Models\User;
+use App\Modules\Auth\Application\BuildSessionPayload;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -12,14 +14,19 @@ use Illuminate\Http\Resources\Json\JsonResource;
 final class AuthUserResource extends JsonResource
 {
     /**
-     * @return array{id: string, name: string, email: string}
+     * @return array{
+     *     id: string, name: string, email: string, is_platform_admin: bool,
+     *     organization: array{id: string, name: string, ruc: string, timezone: string, currency: string, locale: string}|null,
+     *     branches: list<array{id: string, name: string, code: string}>,
+     *     active_branch_id: string|null,
+     *     roles: list<string>, permissions: list<string>, features: list<string>
+     * }
      */
     public function toArray(Request $request): array
     {
-        return [
-            'id' => $this->id,
-            'name' => $this->name,
-            'email' => $this->email,
-        ];
+        /** @var User $user */
+        $user = $this->resource;
+
+        return app(BuildSessionPayload::class)->handle($user, app(TenantContext::class)->branchId());
     }
 }

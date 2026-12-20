@@ -2,6 +2,7 @@
 
 use App\Core\Http\Middleware\AssignRequestId;
 use App\Core\Http\ProblemDetails;
+use App\Core\Tenancy\ResolveTenant;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -20,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Cada respuesta lleva X-Request-Id para correlacionar logs y soporte (R17).
         $middleware->prepend(AssignRequestId::class);
         $middleware->statefulApi();
+        $middleware->alias(['tenant' => ResolveTenant::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         Integration::handles($exceptions);

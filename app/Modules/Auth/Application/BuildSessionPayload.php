@@ -1,0 +1,73 @@
+<?php
+
+namespace App\Modules\Auth\Application;
+
+use App\Models\User;
+use App\Modules\Organization\Models\Branch;
+use Spatie\Permission\PermissionRegistrar;
+
+/**
+ * Lo que el frontend necesita saber de la sesión: usuario, organización, sedes, permisos y funciones del plan.
+ * El frontend solo refleja esto; la autorización real la valida siempre el backend.
+ */
+final class BuildSessionPayload
+{
+    public function __construct(private readonly PermissionRegistrar $registrar) {}
+
+    /**
+     * @return array{
+     *     id: string, name: string, email: string, is_platform_admin: bool,
+     *     organization: array{id: string, name: string, ruc: string, timezone: string, currency: string, locale: string}|null,
+     *     branches: list<array{id: string, name: string, code: string}>,
+     *     active_branch_id: string|null,
+     *     roles: list<string>, permissions: list<string>, features: list<string>
+     * }
+     */
+    public function handle(User $user, ?string $activeBranchId = null): array
+    {
+        $organization = null;
+        $branches = [];
+        $roles = [];
+        $permissions = [];
+
+        if ($user->organization_id !== null) {
+            $this->registrar->setPermissionsTeamId($user->organization_id);
+            $user->unsetRelation('roles')->unsetRelation('permissions');
+
+            $organization = $user->organization;
+            $roles = $user->getRoleNames()->values()->all();
+            $permissions = $user->getAllPermissions()->pluck('name')->sort()->values()->all();
+
+            $query = Branch::query()->withoutGlobalScopes()->where('organization_id', $user->organization_id)->orderBy('name');
+
+            if (! in_array('admin.branches.all_access', $permissions, true)) {
+                $query->whereIn('id', $user->branchScopes()->pluck('branches.id'));
+            }
+
+            $branches = $query->get(['id', 'name', 'code'])
+                ->map(fn (Branch $b): array => ['id' => $b->id, 'name' => $b->name, 'code' => $b->code])
+                ->all();
+        }
+
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'is_platform_admin' => (bool) $user->is_platform_admin,
+            'organization' => $organization === null ? null : [
+                'id' => $organization->id,
+                'name' => $organization->trade_name ?? $organization->legal_name,
+                'ruc' => $organization->ruc,
+                'timezone' => $organization->timezone,
+                'currency' => $organization->currency,
+                'locale' => $organization->locale,
+            ],
+            'branches' => $branches,
+            'active_branch_id' => $activeBranchId,
+            'roles' => $roles,
+            'permissions' => $permissions,
+            // Se completa con organization_features cuando exista el catálogo de planes (R5).
+            'features' => [],
+        ];
+    }
+}

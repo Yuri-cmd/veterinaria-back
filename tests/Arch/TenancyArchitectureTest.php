@@ -1,0 +1,77 @@
+<?php
+
+use App\Core\Tenancy\BelongsToOrganization;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Routing\Route;
+use Illuminate\Support\Facades\Route as RouteFacade;
+
+/**
+ * Modelos que NO llevan BelongsToOrganization, con su justificación. Agregar uno aquí exige revisión.
+ */
+const MODELOS_SIN_TENANT = [
+    'App\Modules\Organization\Models\Organization' => 'Es el tenant: la raíz del aislamiento.',
+];
+
+/**
+ * Rutas públicas o que no necesitan permiso de negocio. Todo lo demás debe declarar autenticación, tenant y `can:`.
+ */
+const RUTAS_ABIERTAS = [
+    'api/v1/health' => 'Monitoreo; no expone datos.',
+    'api/v1/auth/login' => 'Inicio de sesión.',
+    'sanctum/csrf-cookie' => 'Cookie CSRF.',
+    'up' => 'Health check de Laravel.',
+    '/' => 'Página base.',
+];
+
+/** Rutas con sesión pero sin permiso específico: cualquier usuario autenticado puede usarlas sobre sí mismo. */
+const RUTAS_DE_SESION = [
+    'api/v1/auth/logout',
+    'api/v1/auth/me',
+];
+
+it('todo modelo de módulo usa BelongsToOrganization o está justificado en la lista blanca', function (): void {
+    $archivos = glob(app_path('Modules/*/Models/*.php')) ?: [];
+
+    expect($archivos)->not->toBeEmpty();
+
+    foreach ($archivos as $archivo) {
+        $modulo = basename(dirname($archivo, 2));
+        $clase = "App\\Modules\\{$modulo}\\Models\\".basename($archivo, '.php');
+
+        if (! is_subclass_of($clase, Model::class)) {
+            continue;
+        }
+
+        $usaTrait = in_array(BelongsToOrganization::class, class_uses_recursive($clase), true);
+
+        expect($usaTrait || array_key_exists($clase, MODELOS_SIN_TENANT))
+            ->toBeTrue("{$clase} debe usar BelongsToOrganization o justificarse en MODELOS_SIN_TENANT.");
+    }
+});
+
+it('toda ruta de la API exige autenticación, tenant y permiso, salvo las justificadas', function (): void {
+    $rutas = collect(RouteFacade::getRoutes()->getRoutes())
+        ->filter(fn (Route $r) => str_starts_with($r->uri(), 'api/'));
+
+    expect($rutas)->not->toBeEmpty();
+
+    foreach ($rutas as $ruta) {
+        $uri = $ruta->uri();
+
+        if (array_key_exists($uri, RUTAS_ABIERTAS)) {
+            continue;
+        }
+
+        $middleware = $ruta->gatherMiddleware();
+
+        expect($middleware)->toContain('auth:sanctum', "{$uri} debe exigir sesión.");
+        expect($middleware)->toContain('tenant', "{$uri} debe resolver el tenant.");
+
+        if (in_array($uri, RUTAS_DE_SESION, true)) {
+            continue;
+        }
+
+        $conPermiso = collect($middleware)->contains(fn ($m) => is_string($m) && str_starts_with($m, 'can:'));
+        expect($conPermiso)->toBeTrue("{$uri} debe declarar un permiso con can:.");
+    }
+});
