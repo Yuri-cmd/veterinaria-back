@@ -2,13 +2,20 @@
 
 namespace App\Providers;
 
+use App\Core\Audit\Console\VerifyAuditChainCommand;
 use App\Core\Tenancy\TenantContext;
+use App\Modules\Auth\Infrastructure\Listeners\RecordAuthorizationChange;
 use App\Modules\Organization\Http\Commands\OnboardOrganizationCommand;
 use Illuminate\Auth\AuthManager;
 use Illuminate\Auth\SessionGuard;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Spatie\Permission\Events\PermissionAttachedEvent;
+use Spatie\Permission\Events\PermissionDetachedEvent;
+use Spatie\Permission\Events\RoleAttachedEvent;
+use Spatie\Permission\Events\RoleDetachedEvent;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -29,9 +36,20 @@ class AppServiceProvider extends ServiceProvider
         $this->registerBlueprintMacros();
         $this->limitRememberDuration();
         $this->registerPlatformGate();
+        $this->registerAuthorizationAudit();
 
         if ($this->app->runningInConsole()) {
-            $this->commands([OnboardOrganizationCommand::class]);
+            $this->commands([OnboardOrganizationCommand::class, VerifyAuditChainCommand::class]);
+        }
+    }
+
+    /**
+     * Cambios de roles y permisos (eventos de Spatie) a la bitácora y a los eventos de seguridad.
+     */
+    private function registerAuthorizationAudit(): void
+    {
+        foreach ([RoleAttachedEvent::class, RoleDetachedEvent::class, PermissionAttachedEvent::class, PermissionDetachedEvent::class] as $event) {
+            Event::listen($event, [RecordAuthorizationChange::class, 'handle']);
         }
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Auth\Http\Controllers;
 
+use App\Core\Audit\SecurityEventLogger;
 use App\Modules\Auth\Application\Actions\AttemptLogin;
 use App\Modules\Auth\Domain\Exceptions\AccountLocked;
 use App\Modules\Auth\Domain\Exceptions\InvalidCredentials;
@@ -22,7 +23,7 @@ final class LoginController
      * @throws ValidationException
      * @throws HttpException
      */
-    public function __invoke(LoginRequest $request, AttemptLogin $attemptLogin): AuthUserResource
+    public function __invoke(LoginRequest $request, AttemptLogin $attemptLogin, SecurityEventLogger $security): AuthUserResource
     {
         try {
             $user = $attemptLogin->handle(
@@ -38,6 +39,8 @@ final class LoginController
 
         Auth::guard('web')->login($user, $request->boolean('remember'));
         $request->session()->regenerate();
+
+        $security->record('login_succeeded', userId: $user->id, organizationId: $user->organization_id, metadata: ['remember' => $request->boolean('remember')]);
 
         return new AuthUserResource($user);
     }

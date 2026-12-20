@@ -2,6 +2,7 @@
 
 namespace App\Modules\Auth\Application\Actions;
 
+use App\Core\Audit\SecurityEventLogger;
 use App\Models\User;
 use App\Modules\Auth\Domain\Exceptions\AccountLocked;
 use App\Modules\Auth\Domain\Exceptions\InvalidCredentials;
@@ -15,7 +16,10 @@ final class AttemptLogin
 {
     private static ?string $dummyHash = null;
 
-    public function __construct(private readonly LoginThrottle $throttle) {}
+    public function __construct(
+        private readonly LoginThrottle $throttle,
+        private readonly SecurityEventLogger $security,
+    ) {}
 
     /**
      * @throws AccountLocked
@@ -27,6 +31,8 @@ final class AttemptLogin
 
         $locked = $this->throttle->secondsLocked($email, $ip);
         if ($locked > 0) {
+            $this->security->record('login_locked', SecurityEventLogger::WARNING, metadata: ['email_hash' => self::emailHash($email), 'seconds_remaining' => $locked]);
+
             throw new AccountLocked($locked);
         }
 
@@ -38,6 +44,8 @@ final class AttemptLogin
 
         if ($user === null || ! $passwordMatches || ! $user->isActive()) {
             $this->throttle->hit($email, $ip);
+            // El correo no se guarda en claro: solo su huella, para poder agrupar intentos sin exponer datos.
+            $this->security->record('login_failed', SecurityEventLogger::WARNING, $user?->id, $user?->organization_id, ['email_hash' => self::emailHash($email)]);
 
             throw new InvalidCredentials;
         }
@@ -49,6 +57,11 @@ final class AttemptLogin
         }
 
         return $user;
+    }
+
+    private static function emailHash(string $email): string
+    {
+        return substr(hash('sha256', $email), 0, 16);
     }
 
     private static function dummyHash(): string

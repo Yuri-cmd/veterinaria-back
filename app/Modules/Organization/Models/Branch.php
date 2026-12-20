@@ -2,6 +2,7 @@
 
 namespace App\Modules\Organization\Models;
 
+use App\Core\Audit\Auditable;
 use App\Core\Tenancy\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['organization_id', 'name', 'code', 'address', 'status'])]
 class Branch extends Model
 {
-    use BelongsToOrganization, HasUlids;
+    use Auditable, BelongsToOrganization, HasUlids;
 
     public const STATUS_ACTIVE = 'active';
 

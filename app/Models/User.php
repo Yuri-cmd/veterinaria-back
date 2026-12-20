@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Core\Audit\Auditable;
 use App\Modules\Organization\Models\Branch;
 use App\Modules\Organization\Models\Organization;
 use Database\Factories\UserFactory;
@@ -24,7 +25,7 @@ class User extends Authenticatable
     public const STATUS_SUSPENDED = 'suspended';
 
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasRoles, HasUlids, Notifiable;
+    use Auditable, HasFactory, HasRoles, HasUlids, Notifiable;
 
     /**
      * Solo un usuario activo puede iniciar sesión (la baja revoca el acceso, ver C12).
