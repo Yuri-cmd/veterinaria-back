@@ -92,3 +92,17 @@ it('consultar la bitácora no la modifica', function (): void {
 
     expect(DB::table('audit_logs')->count())->toBe($antes);
 });
+
+it('incluye el nombre del usuario que hizo el cambio, solo de su organización', function (): void {
+    $a = clinicaConAuditor('20123456786', 'alfa');
+
+    // Un cambio hecho con la sesión del auditor queda con su user_id.
+    $this->actingAs($a['auditor']);
+    $a['auditor']->forceFill(['name' => 'Auditora Renombrada'])->save();
+
+    $respuesta = $this->actingAs($a['auditor'])->getJson('/api/v1/audit/logs?action=updated&per_page=100')->assertOk();
+    $propios = collect($respuesta->json('data'))->where('user_id', $a['auditor']->id);
+
+    expect($propios)->not->toBeEmpty()
+        ->and($propios->pluck('user_name')->unique()->all())->toBe(['Auditora Renombrada']);
+});

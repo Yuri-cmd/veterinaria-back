@@ -4,6 +4,8 @@ namespace App\Modules\Audit\Http\Controllers;
 
 use App\Core\Audit\Models\AuditLog;
 use App\Core\Audit\Models\SecurityEvent;
+use App\Core\Tenancy\TenantContext;
+use App\Models\User;
 use App\Modules\Audit\Http\Requests\ListAuditRequest;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,6 +18,8 @@ use Illuminate\Http\JsonResponse;
  */
 final class AuditLogController
 {
+    public function __construct(private readonly TenantContext $tenant) {}
+
     public function logs(ListAuditRequest $request): JsonResponse
     {
         $query = AuditLog::query()->orderByDesc('seq');
@@ -71,8 +75,18 @@ final class AuditLogController
      */
     private function respond(CursorPaginator $page): JsonResponse
     {
+        $items = collect($page->items());
+
+        // Nombres de los usuarios de la página en una sola consulta, siempre dentro de la organización activa.
+        $names = User::query()
+            ->where('organization_id', $this->tenant->organizationId())
+            ->whereIn('id', $items->pluck('user_id')->filter()->unique()->values()->all())
+            ->pluck('name', 'id');
+
         return response()->json([
-            'data' => $page->items(),
+            'data' => $items
+                ->map(fn (Model $item): array => [...$item->toArray(), 'user_name' => $names[$item->getAttribute('user_id')] ?? null])
+                ->all(),
             'meta' => ['per_page' => $page->perPage(), 'has_more' => $page->hasMorePages(), 'next_cursor' => $page->nextCursor()?->encode()],
         ]);
     }
