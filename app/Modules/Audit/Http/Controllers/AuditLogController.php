@@ -35,6 +35,20 @@ final class AuditLogController
         return $this->respond($query->cursorPaginate($request->integer('per_page', 25))->withQueryString());
     }
 
+    /**
+     * Usuarios de la organización activa, para elegir a quién filtrar en la bitácora. Solo id y nombre.
+     */
+    public function actors(): JsonResponse
+    {
+        $users = User::query()
+            ->where('organization_id', $this->tenant->organizationId())
+            ->orderBy('name')
+            ->limit(500)
+            ->get(['id', 'name']);
+
+        return response()->json(['data' => $users]);
+    }
+
     public function securityEvents(ListAuditRequest $request): JsonResponse
     {
         $query = SecurityEvent::query()->orderByDesc('occurred_at')->orderByDesc('id');

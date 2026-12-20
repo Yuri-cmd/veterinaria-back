@@ -106,3 +106,27 @@ it('incluye el nombre del usuario que hizo el cambio, solo de su organización',
     expect($propios)->not->toBeEmpty()
         ->and($propios->pluck('user_name')->unique()->all())->toBe(['Auditora Renombrada']);
 });
+
+it('lista los usuarios de la organización para filtrar, sin datos sensibles ni de otras clínicas', function (): void {
+    $a = clinicaConAuditor('20123456786', 'alfa');
+    $b = clinicaConAuditor('20100070970', 'beta');
+
+    $respuesta = $this->actingAs($a['auditor'])->getJson('/api/v1/audit/actors')->assertOk();
+    $ids = collect($respuesta->json('data'))->pluck('id');
+
+    expect($ids)->toContain($a['auditor']->id)
+        ->and($ids)->not->toContain($b['auditor']->id)
+        ->and(array_keys($respuesta->json('data.0')))->toBe(['id', 'name']);
+});
+
+it('el listado de usuarios para filtrar exige audit.log.view', function (): void {
+    $a = clinicaConAuditor('20123456786', 'alfa');
+    $groomer = User::query()->create([
+        'name' => 'Estética', 'email' => 'estetica@alfa.test', 'password' => 'secreto-123',
+        'status' => User::STATUS_ACTIVE, 'organization_id' => $a['organization']->id,
+    ]);
+    app(PermissionRegistrar::class)->setPermissionsTeamId($a['organization']->id);
+    $groomer->assignRole('groomer');
+
+    $this->actingAs($groomer)->getJson('/api/v1/audit/actors')->assertForbidden();
+});
