@@ -36,7 +36,7 @@ final class LoginController
             throw new HttpException(429, 'Demasiados intentos.', headers: ['Retry-After' => (string) $locked->secondsRemaining]);
         }
 
-        Auth::guard('web')->login($user);
+        Auth::guard('web')->login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
         return new AuthUserResource($user);

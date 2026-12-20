@@ -263,6 +263,9 @@
                     "password": {
                         "type": "string",
                         "maxLength": 1024
+                    },
+                    "remember": {
+                        "type": "boolean"
                     }
                 },
                 "required": [

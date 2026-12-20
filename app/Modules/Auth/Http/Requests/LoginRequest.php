@@ -14,6 +14,7 @@ final class LoginRequest extends FormRequest
         return [
             'email' => ['required', 'string', 'email:rfc', 'max:255'],
             'password' => ['required', 'string', 'max:1024'],
+            'remember' => ['sometimes', 'boolean'],
         ];
     }
 

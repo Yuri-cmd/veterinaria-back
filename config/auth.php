@@ -114,4 +114,16 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Duración de "Mantener sesión iniciada"
+    |--------------------------------------------------------------------------
+    |
+    | Minutos de vida de la cookie de "recordarme". Laravel usa 400 días por defecto;
+    | para un sistema clínico con estaciones compartidas se limita a 14 días.
+    |
+    */
+
+    'remember_minutes' => (int) env('AUTH_REMEMBER_MINUTES', 20160),
+
 ];

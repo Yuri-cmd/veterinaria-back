@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use Illuminate\Auth\AuthManager;
+use Illuminate\Auth\SessionGuard;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\ServiceProvider;
 
@@ -21,6 +23,22 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->registerBlueprintMacros();
+        $this->limitRememberDuration();
+    }
+
+    /**
+     * "Mantener sesión iniciada" dura lo que indique auth.remember_minutes (14 días por defecto),
+     * no los 400 días que trae Laravel.
+     */
+    private function limitRememberDuration(): void
+    {
+        $this->app->afterResolving('auth', function (AuthManager $auth): void {
+            $guard = $auth->guard('web');
+
+            if ($guard instanceof SessionGuard) {
+                $guard->setRememberDuration((int) config('auth.remember_minutes'));
+            }
+        });
     }
 
     /**
