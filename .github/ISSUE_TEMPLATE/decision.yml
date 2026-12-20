@@ -1,0 +1,21 @@
+name: Decisión
+description: Decisión con impacto estructural (puede terminar en un ADR)
+title: "[Decisión] "
+labels: ["decisión"]
+body:
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto
+    validations:
+      required: true
+  - type: textarea
+    id: opciones
+    attributes:
+      label: Opciones consideradas
+    validations:
+      required: true
+  - type: textarea
+    id: recomendacion
+    attributes:
+      label: Recomendación

@@ -16,6 +16,12 @@ use Throwable;
  */
 final class HealthController
 {
+    /**
+     * Estado de las dependencias del sistema.
+     *
+     * @response array{status: 'ok'|'degraded', checks: array{database: array{status: 'ok'|'fail'}, cache: array{status: 'ok'|'fail'}, storage: array{status: 'ok'|'fail'}}}
+     * @response 503 array{status: 'ok'|'degraded', checks: array{database: array{status: 'ok'|'fail'}, cache: array{status: 'ok'|'fail'}, storage: array{status: 'ok'|'fail'}}}
+     */
     public function __invoke(): JsonResponse
     {
         $checks = [

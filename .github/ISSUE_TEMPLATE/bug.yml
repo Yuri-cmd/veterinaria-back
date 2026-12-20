@@ -1,0 +1,26 @@
+name: Bug
+description: Algo no funciona como debería
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: que
+    attributes:
+      label: Qué pasó
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos para reproducir
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Resultado esperado
+  - type: input
+    id: contexto
+    attributes:
+      label: Entorno / request id
+      description: Si es de la API, pega el X-Request-Id de la respuesta.

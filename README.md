@@ -1,58 +1,40 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# VMS – Backend (Laravel)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API del Sistema Integral de Gestión Veterinaria. Monolito modular en `app/Modules/*`, API versionada en `/api/v1`, errores en formato RFC 9457.
 
-## About Laravel
+## Requisitos
+- PHP 8.5 con `pdo_mysql`, `intl`, `gd` y `sodium` (en Laragon: `C:\laragon\bin\php\php-8.5.x...`).
+- Composer 2, MySQL 8.0 y Redis (ambos incluidos en Laragon).
+- Mailpit (incluido en Laragon) para ver los correos en local.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+> En Windows el `php` del PATH puede ser otra versión. Usa la ruta completa del PHP 8.5 o ponlo primero en el PATH.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
+## Levantar en local
 ```bash
-composer require laravel/boost --dev
+composer install --ignore-platform-req=ext-pcntl --ignore-platform-req=ext-posix
+cp .env.example .env
+php artisan key:generate
+```
+Crea las bases `vms` y `vms_test` en MySQL (utf8mb4, collation `utf8mb4_0900_ai_ci`) y luego:
+```bash
+php artisan migrate
+php artisan serve        # http://127.0.0.1:8000
+```
+Los flags `--ignore-platform-req` solo hacen falta en Windows: Horizon necesita `pcntl` y `posix`, que existen solo en Linux. En local las colas se procesan con `php artisan queue:work`; Horizon corre en el servidor.
 
-php artisan boost:install
+Servicios locales: Redis en `127.0.0.1:6379` (cliente Predis) y Mailpit con SMTP en `1025` y panel en http://127.0.0.1:8025.
+
+## Comprobar que funciona
+- Salud del sistema: http://127.0.0.1:8000/api/v1/health (200 si base de datos, caché y almacenamiento responden; 503 si alguno falla).
+- Documentación de la API (solo fuera de producción): http://127.0.0.1:8000/docs/api
+
+## Calidad
+```bash
+vendor/bin/pint                      # formato
+vendor/bin/phpstan analyse           # análisis estático (Larastan, nivel 6)
+php artisan test                     # Pest (usa la base vms_test)
+php artisan scramble:export --path=storage/api/openapi.json   # contrato OpenAPI para el frontend
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Arquitectura y convenciones
+Ver `docs/09-arquitectura-backend.md` y `docs/05-convenciones.md` en el repositorio de documentación del proyecto.

@@ -1,0 +1,26 @@
+name: Tarea de hito
+description: Trabajo planificado dentro de un hito (H00–H07)
+title: "[Hito] "
+labels: ["tarea"]
+body:
+  - type: input
+    id: hito
+    attributes:
+      label: Hito
+      placeholder: H02 – Agenda
+    validations:
+      required: true
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: Objetivo
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Criterios de aceptación
+      description: Casillas verificables; incluye las pruebas críticas (C01–C22) que apliquen.
+      placeholder: "- [ ] ..."
+    validations:
+      required: true
