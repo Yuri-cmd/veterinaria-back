@@ -30,7 +30,9 @@ final class ProblemDetails
             'request_id' => $request->attributes->get('request_id'),
         ] + $extra;
 
-        return response()->json($body, $status, ['Content-Type' => 'application/problem+json']);
+        $headers = $exception instanceof HttpExceptionInterface && $status < 500 ? $exception->getHeaders() : [];
+
+        return response()->json($body, $status, $headers + ['Content-Type' => 'application/problem+json']);
     }
 
     /**
@@ -70,6 +72,7 @@ final class ProblemDetails
             404 => 'La ruta solicitada no existe.',
             405 => 'El método HTTP no está permitido para esta ruta.',
             409 => 'La operación entra en conflicto con el estado actual del recurso.',
+            419 => 'La sesión de seguridad venció. Recarga la página e inténtalo de nuevo.',
             429 => 'Has enviado demasiadas peticiones. Intenta más tarde.',
             default => 'La petición no pudo procesarse.',
         };
@@ -82,6 +85,7 @@ final class ProblemDetails
             404 => 'No encontrado',
             405 => 'Método no permitido',
             409 => 'Conflicto',
+            419 => 'Sesión de seguridad vencida',
             429 => 'Demasiadas peticiones',
             default => 'Error de la petición',
         };

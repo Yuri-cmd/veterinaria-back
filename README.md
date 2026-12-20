@@ -17,12 +17,16 @@ php artisan key:generate
 ```
 Crea las bases `vms` y `vms_test` en MySQL (utf8mb4, collation `utf8mb4_0900_ai_ci`) y luego:
 ```bash
-php artisan migrate
+php artisan migrate --seed   # --seed crea el usuario de desarrollo (solo en APP_ENV=local)
 php artisan serve        # http://127.0.0.1:8000
 ```
 Los flags `--ignore-platform-req` solo hacen falta en Windows: Horizon necesita `pcntl` y `posix`, que existen solo en Linux. En local las colas se procesan con `php artisan queue:work`; Horizon corre en el servidor.
 
 Servicios locales: Redis en `127.0.0.1:6379` (cliente Predis) y Mailpit con SMTP en `1025` y panel en http://127.0.0.1:8025.
+
+## Acceso en local
+Usuario de desarrollo (solo se crea con APP_ENV=local): `dev@vms.test` / `secreto-123`.
+La autenticación es por cookie (Sanctum SPA): primero `GET /sanctum/csrf-cookie` y luego `POST /api/v1/auth/login`. Tras 5 intentos fallidos el acceso se bloquea de forma progresiva (1 min, 5 min, 15 min, 1 h).
 
 ## Comprobar que funciona
 - Salud del sistema: http://127.0.0.1:8000/api/v1/health (200 si base de datos, caché y almacenamiento responden; 503 si alguno falla).

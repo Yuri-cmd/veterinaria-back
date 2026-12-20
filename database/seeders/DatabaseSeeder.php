@@ -3,23 +3,25 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
      * Seed the application's database.
+     *
+     * Solo crea el usuario de desarrollo en el entorno local: nunca siembra credenciales conocidas
+     * en staging ni producción.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        if (! app()->environment('local')) {
+            return;
+        }
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        User::query()->updateOrCreate(
+            ['email' => 'dev@vms.test'],
+            ['name' => 'Usuario de desarrollo', 'password' => 'secreto-123', 'status' => User::STATUS_ACTIVE],
+        );
     }
 }
