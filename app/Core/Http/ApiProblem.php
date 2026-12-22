@@ -16,6 +16,8 @@ final class ApiProblem extends RuntimeException implements HttpExceptionInterfac
         string $detail,
         public readonly string $problemCode,
         public readonly string $title = 'No se pudo completar la operación',
+        /** @var array<string, mixed> Campos adicionales del problem+json (p. ej. versión actual y conflictos). */
+        public readonly array $extensions = [],
     ) {
         parent::__construct($detail);
     }

@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Model;
  * con los valores antes y después. Los campos sensibles nunca se guardan.
  *
  * Un modelo puede declarar `protected array $auditExclude = [...]` para omitir campos adicionales.
+ * `auditNextChangeAs()` cambia la acción y el motivo del próximo cambio (p. ej. "status.changed" con su motivo):
+ * así una transición queda en una sola entrada y no como un "updated" genérico.
  *
  * @mixin Model
  */
@@ -16,6 +18,28 @@ trait Auditable
 {
     /** Campos que jamás se guardan en la bitácora. */
     private const ALWAYS_EXCLUDED = ['password', 'remember_token', 'created_at', 'updated_at', 'deleted_at'];
+
+    /** @var array{0: string, 1: string|null}|null */
+    private ?array $pendingAudit = null;
+
+    /** La próxima modificación se registra con esta acción y este motivo en lugar de "updated". */
+    public function auditNextChangeAs(string $action, ?string $reason = null): static
+    {
+        $this->pendingAudit = [$action, $reason];
+
+        return $this;
+    }
+
+    /**
+     * @return array{0: string, 1: string|null}
+     */
+    public function pullPendingAudit(): array
+    {
+        $pending = $this->pendingAudit ?? ['updated', null];
+        $this->pendingAudit = null;
+
+        return $pending;
+    }
 
     public static function bootAuditable(): void
     {
@@ -30,6 +54,7 @@ trait Auditable
         });
 
         static::updated(function (Model $model): void {
+            [$action, $reason] = method_exists($model, 'pullPendingAudit') ? $model->pullPendingAudit() : ['updated', null];
             $changed = array_keys($model->getChanges());
             $new = self::auditValues($model, $model->getChanges());
 
@@ -40,11 +65,12 @@ trait Auditable
             $old = self::auditValues($model, array_intersect_key($model->getRawOriginal(), array_flip($changed)));
 
             app(AuditLogger::class)->record(
-                action: 'updated',
+                action: $action,
                 auditableType: $model->getMorphClass(),
                 auditableId: (string) $model->getKey(),
                 old: $old,
                 new: $new,
+                reason: $reason,
                 organizationId: self::resolveAuditOrganization($model),
             );
         });

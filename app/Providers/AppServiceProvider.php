@@ -39,6 +39,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Tablas de apoyo que solo existen en las pruebas (piezas del Core sin módulo de negocio).
+        if ($this->app->environment('testing')) {
+            $this->loadMigrationsFrom(base_path('tests/Support/migrations'));
+        }
+
         $this->registerBlueprintMacros();
         $this->limitRememberDuration();
         $this->registerPlatformGate();
@@ -101,6 +106,12 @@ class AppServiceProvider extends ServiceProvider
             /** @var Blueprint $this */
             $this->dateTime('created_at', 6)->nullable();
             $this->dateTime('updated_at', 6)->nullable();
+        });
+
+        // Bloqueo optimista (R2): ver App\Core\Concurrency\HasLockVersion.
+        Blueprint::macro('lockVersion', function (): void {
+            /** @var Blueprint $this */
+            $this->unsignedInteger('lock_version')->default(0);
         });
     }
 

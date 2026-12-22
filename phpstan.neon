@@ -4,6 +4,8 @@ includes:
 parameters:
     paths:
         - app
+        # El modelo de apoyo de las pruebas usa los traits del Core (bloqueo optimista, adendas): así se analizan.
+        - tests/Support
     level: 6
     ignoreErrors:
         # BelongsToBranch es parte del núcleo de H01 y lo usarán los modelos de sede desde H02 (agenda, pacientes).

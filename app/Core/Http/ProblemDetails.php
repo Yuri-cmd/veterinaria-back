@@ -42,7 +42,7 @@ final class ProblemDetails
     {
         return match (true) {
             $exception instanceof ApiProblem => [
-                $exception->getStatusCode(), $exception->title, $exception->getMessage(), ['code' => $exception->problemCode],
+                $exception->getStatusCode(), $exception->title, $exception->getMessage(), ['code' => $exception->problemCode] + $exception->extensions,
             ],
             $exception instanceof ValidationException => [
                 422, 'Datos no válidos', 'Revisa los campos marcados.', ['errors' => $exception->errors()],
