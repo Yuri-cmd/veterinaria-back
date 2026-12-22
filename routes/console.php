@@ -12,4 +12,5 @@ Artisan::command('inspire', function () {
 Schedule::command('vms:audit:verify')->hourly()->withoutOverlapping()->onOneServer();
 
 // Limpia del registro las sesiones que ya vencieron (no cierra ninguna activa).
+Schedule::command('vms:credentials:check')->dailyAt('06:00')->withoutOverlapping()->onOneServer();
 Schedule::command('vms:sessions:prune')->dailyAt('03:00')->withoutOverlapping()->onOneServer();

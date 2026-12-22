@@ -26,6 +26,13 @@ class User extends Authenticatable
 
     public const STATUS_SUSPENDED = 'suspended';
 
+    /**
+     * El mismo valor por defecto que la columna, para que un usuario recién creado se vea activo sin recargarlo.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = ['status' => self::STATUS_ACTIVE];
+
     /** @use HasFactory<UserFactory> */
     use Auditable, HasFactory, HasRoles, HasUlids, Notifiable;
 

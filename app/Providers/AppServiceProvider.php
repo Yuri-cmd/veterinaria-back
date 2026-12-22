@@ -10,6 +10,7 @@ use App\Modules\Auth\Application\Listeners\ResetSessionLockOnLogin;
 use App\Modules\Auth\Console\PruneSessionsCommand;
 use App\Modules\Auth\Infrastructure\Listeners\RecordAuthorizationChange;
 use App\Modules\Organization\Http\Commands\OnboardOrganizationCommand;
+use App\Modules\Staff\Console\CheckCredentialsCommand;
 use Illuminate\Auth\AuthManager;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\SessionGuard;
@@ -43,6 +44,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Columnas que usan catálogos: un elemento referenciado no se puede eliminar (§29).
+        $references = $this->app->make(CatalogReferences::class);
+        $references->register('document_type', 'staff', 'document_type');
+        $references->register('specialty', 'staff_specialties', 'specialty_code');
+
         // Tablas de apoyo que solo existen en las pruebas (piezas del Core sin módulo de negocio).
         if ($this->app->environment('testing')) {
             $this->loadMigrationsFrom(base_path('tests/Support/migrations'));
@@ -56,7 +62,7 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(Login::class, [ResetSessionLockOnLogin::class, 'handle']);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([OnboardOrganizationCommand::class, VerifyAuditChainCommand::class, PruneSessionsCommand::class, ImportUbigeoCommand::class]);
+            $this->commands([OnboardOrganizationCommand::class, VerifyAuditChainCommand::class, PruneSessionsCommand::class, ImportUbigeoCommand::class, CheckCredentialsCommand::class]);
         }
     }
 

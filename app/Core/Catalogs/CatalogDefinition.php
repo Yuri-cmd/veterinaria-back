@@ -19,6 +19,7 @@ final class CatalogDefinition
         'administration_route' => ['label' => 'Vías de administración', 'parent' => null, 'clinic_editable' => false],
         'sex' => ['label' => 'Sexo', 'parent' => null, 'clinic_editable' => false],
         'reproductive_status' => ['label' => 'Estado reproductivo', 'parent' => null, 'clinic_editable' => false],
+        'specialty' => ['label' => 'Especialidades', 'parent' => null, 'clinic_editable' => true],
     ];
 
     /**

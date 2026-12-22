@@ -2,6 +2,7 @@
 
 namespace App\Core\Tenancy;
 
+use App\Core\Http\ApiProblem;
 use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
@@ -31,6 +32,11 @@ final class ResolveTenant
 
         if ($user === null) {
             return $next($request);
+        }
+
+        // Una cuenta suspendida (p. ej. por baja de personal, C12) no opera aunque conserve una sesión abierta.
+        if (! $user->isActive()) {
+            throw new ApiProblem(401, 'Tu cuenta está desactivada. Consulta con la administración de tu clínica.', 'account_inactive', 'No autenticado');
         }
 
         $requested = $request->header(self::BRANCH_HEADER);
