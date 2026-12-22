@@ -28,6 +28,8 @@ class DatabaseSeeder extends Seeder
         }
 
         if (User::query()->where('email', 'dev@vms.test')->exists()) {
+            $this->call(DemoInboxSeeder::class);
+
             return;
         }
 
@@ -53,6 +55,8 @@ class DatabaseSeeder extends Seeder
             $this->devUser($organizationId, 'Marco Vargas', 'laboratorio@vms.test', 'lab_technician', [$demo['branch']]);
             $this->devUser($organizationId, 'Elena Ríos', 'auditor@vms.test', 'auditor', []);
         });
+
+        $this->call(DemoInboxSeeder::class);
     }
 
     /**

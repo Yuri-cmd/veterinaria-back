@@ -13,6 +13,9 @@ final class PermissionCatalog
 {
     public const ALL_BRANCHES = 'admin.branches.all_access';
 
+    /** Todo rol tiene bandeja de trabajo (tareas y alertas propias o de su rol). */
+    public const INBOX = 'tasks.inbox.view';
+
     /** Permisos exclusivos del personal de la plataforma (users.is_platform_admin); no se asignan por rol de clínica. */
     public const PLATFORM = [
         'platform.organizations.manage',
@@ -52,6 +55,7 @@ final class PermissionCatalog
         'audit' => ['audit.log.view', 'privacy.request.view', 'privacy.request.manage'],
         'audit_view' => ['audit.log.view', 'privacy.request.view'],
         'restricted_notes' => ['clinical.note.view_restricted'],
+        'inbox' => [self::INBOX],
     ];
 
     /** @var array<string, list<string>> grupos por rol base (semilla editable por organización) */
@@ -107,6 +111,9 @@ final class PermissionCatalog
 
         foreach (self::ROLES[$role] ?? [] as $group) {
             array_push($permissions, ...$groups[$group]);
+        }
+        if (isset(self::ROLES[$role])) {
+            $permissions[] = self::INBOX;
         }
 
         // Quien ve la clínica entera (director médico, auditor, administrador) ve todas sus sedes.

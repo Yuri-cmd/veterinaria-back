@@ -35,6 +35,9 @@ La autenticación es por cookie (Sanctum SPA): primero `GET /sanctum/csrf-cookie
 - Sesiones y bloqueo (R13): `AUTH_IDLE_LOCK_MINUTES` (15 por defecto; cada organización lo ajusta con `PUT /api/v1/organization/security`, 0 = nunca). Con la sesión bloqueada la API responde 423 `session_locked` salvo `auth/me`, `unlock`, `logout` y las rutas de acceso. `GET /api/v1/auth/me` no cuenta como actividad. El comando `vms:sessions:prune` (diario, 03:00) limpia el registro de sesiones vencidas.
 - Cada ruta sensible tiene su propio límite de peticiones (`login`, `mfa-challenge`, `password-forgot`, `password-reset`, `mfa-manage`, `mfa-confirm`), definidos en `AppServiceProvider`.
 
+## Datos de ejemplo de la bandeja
+En `local`, `php artisan db:seed` crea con `DemoInboxSeeder` 4 tareas y 3 alertas marcadas "(ejemplo)" en la clínica demo. Es idempotente.
+
 ## Comprobar que funciona
 - Salud del sistema: http://127.0.0.1:8000/api/v1/health (200 si base de datos, caché y almacenamiento responden; 503 si alguno falla).
 - Documentación de la API (solo fuera de producción): http://127.0.0.1:8000/docs/api
