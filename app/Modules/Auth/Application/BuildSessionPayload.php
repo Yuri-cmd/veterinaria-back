@@ -3,6 +3,7 @@
 namespace App\Modules\Auth\Application;
 
 use App\Core\Features\Features;
+use App\Core\Support\SupportAccess;
 use App\Models\User;
 use App\Modules\Auth\Application\Mfa\MfaPolicy;
 use App\Modules\Auth\Application\Sessions\IdleLockPolicy;
@@ -24,11 +25,12 @@ final class BuildSessionPayload
         private readonly SessionLock $lock,
         private readonly Request $request,
         private readonly Features $features,
+        private readonly SupportAccess $support,
     ) {}
 
     /**
      * @return array{
-     *     id: string, name: string, email: string, is_platform_admin: bool,
+     *     id: string, name: string, email: string, is_platform_admin: bool, support_access: array{organization_id: string, expires_at: string}|null,
      *     organization: array{id: string, name: string, ruc: string, timezone: string, currency: string, locale: string}|null,
      *     branches: list<array{id: string, name: string, code: string}>,
      *     active_branch_id: string|null,
@@ -68,6 +70,7 @@ final class BuildSessionPayload
             'name' => $user->name,
             'email' => $user->email,
             'is_platform_admin' => (bool) $user->is_platform_admin,
+            'support_access' => $this->supportAccess($user),
             'organization' => $organization === null ? null : [
                 'id' => $organization->id,
                 'name' => $organization->trade_name ?? $organization->legal_name,
@@ -96,5 +99,15 @@ final class BuildSessionPayload
                 'locked' => $this->request->hasSession() && $this->lock->isLocked($this->request->session()),
             ],
         ];
+    }
+
+    /**
+     * @return array{organization_id: string, expires_at: string}|null
+     */
+    private function supportAccess(User $user): ?array
+    {
+        $grant = $this->support->activeFor($user);
+
+        return $grant === null ? null : ['organization_id' => $grant->organization_id, 'expires_at' => $grant->expires_at->toIso8601ZuluString('microsecond')];
     }
 }

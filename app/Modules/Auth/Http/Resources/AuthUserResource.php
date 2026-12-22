@@ -15,7 +15,7 @@ final class AuthUserResource extends JsonResource
 {
     /**
      * @return array{
-     *     id: string, name: string, email: string, is_platform_admin: bool,
+     *     id: string, name: string, email: string, is_platform_admin: bool, support_access: array{organization_id: string, expires_at: string}|null,
      *     organization: array{id: string, name: string, ruc: string, timezone: string, currency: string, locale: string}|null,
      *     branches: list<array{id: string, name: string, code: string}>,
      *     active_branch_id: string|null,

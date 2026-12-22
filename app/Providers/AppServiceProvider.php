@@ -6,7 +6,9 @@ use App\Core\Audit\Console\VerifyAuditChainCommand;
 use App\Core\Catalogs\CatalogReferences;
 use App\Core\Catalogs\Console\ImportUbigeoCommand;
 use App\Core\Features\Features;
+use App\Core\Support\SupportAccess;
 use App\Core\Tenancy\TenantContext;
+use App\Models\User;
 use App\Modules\Auth\Application\Listeners\ResetSessionLockOnLogin;
 use App\Modules\Auth\Console\PruneSessionsCommand;
 use App\Modules\Auth\Infrastructure\Listeners\RecordAuthorizationChange;
@@ -37,6 +39,7 @@ class AppServiceProvider extends ServiceProvider
         // "scoped": se reinicia en cada petición y en cada job, así el contexto de una clínica no se filtra a otra.
         $this->app->scoped(TenantContext::class);
         $this->app->scoped(Features::class);
+        $this->app->scoped(SupportAccess::class);
         // Registro global: cada módulo declara al arrancar qué columnas usan cada catálogo.
         $this->app->singleton(CatalogReferences::class);
     }
@@ -87,6 +90,12 @@ class AppServiceProvider extends ServiceProvider
         Gate::before(function ($user, string $ability): ?bool {
             if (str_starts_with($ability, 'platform.')) {
                 return (bool) ($user->is_platform_admin ?? false);
+            }
+
+            // Acceso de emergencia (R6): con un permiso vigente, solo lectura; nada que modifique.
+            if (($user->is_platform_admin ?? false) && str_ends_with($ability, '.view') && $user instanceof User
+                && app(SupportAccess::class)->activeFor($user) !== null) {
+                return true;
             }
 
             return null;

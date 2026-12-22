@@ -2,7 +2,10 @@
 
 namespace App\Core\Tenancy;
 
+use App\Core\Audit\AccessLogger;
 use App\Core\Http\ApiProblem;
+use App\Core\Support\SupportAccess;
+use App\Core\Support\SupportAccessGrant;
 use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
@@ -23,6 +26,7 @@ final class ResolveTenant
     public function __construct(
         private readonly TenantContext $tenant,
         private readonly PermissionRegistrar $registrar,
+        private readonly SupportAccess $support,
     ) {}
 
     public function handle(Request $request, Closure $next): Response
@@ -41,10 +45,20 @@ final class ResolveTenant
 
         $requested = $request->header(self::BRANCH_HEADER);
 
-        // El personal de la plataforma no pertenece a ninguna clínica: no tiene tenant ni sede.
+        // El personal de la plataforma no pertenece a ninguna clínica: no tiene tenant ni sede, salvo con un acceso de
+        // emergencia vigente (R6): entonces opera dentro de esa clínica, en solo lectura (Gate::before) y auditado.
         if ($user->organization_id === null) {
-            abort_if($requested !== null, 403, 'La sede activa no aplica a este usuario.');
-            $this->tenant->clear();
+            $grant = $this->support->activeFor($user);
+            if ($grant === null) {
+                abort_if($requested !== null, 403, 'La sede activa no aplica a este usuario.');
+                $this->tenant->clear();
+
+                return $next($request);
+            }
+
+            $this->tenant->set($grant->organization_id, null, null);
+            $this->registrar->setPermissionsTeamId($grant->organization_id);
+            $this->recordSupportRequest($request, $grant);
 
             return $next($request);
         }
@@ -81,5 +95,16 @@ final class ResolveTenant
         $this->tenant->set($organizationId, $branchId, $allowed);
 
         return $next($request);
+    }
+
+    /** Cada petición hecha con un acceso de soporte queda en el registro de accesos de la clínica (§31). */
+    private function recordSupportRequest(Request $request, SupportAccessGrant $grant): void
+    {
+        app(AccessLogger::class)->record(
+            AccessLogger::VIEW,
+            'support_request',
+            mb_substr($request->method().' '.$request->path(), 0, 64),
+            $grant->reason,
+        );
     }
 }

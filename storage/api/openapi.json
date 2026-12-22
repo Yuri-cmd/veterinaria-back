@@ -3930,6 +3930,270 @@
                 }
             }
         },
+        "/platform/support-access": {
+            "get": {
+                "operationId": "platform.support.current",
+                "summary": "Plataforma: el acceso vigente propio, si lo hay",
+                "tags": [
+                    "SupportAccess"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": [
+                                                "object",
+                                                "null"
+                                            ],
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "organization_id": {
+                                                    "type": "string"
+                                                },
+                                                "reason": {
+                                                    "type": "string"
+                                                },
+                                                "expires_at": {
+                                                    "type": "string"
+                                                },
+                                                "revoked_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "active": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "organization_id",
+                                                "reason",
+                                                "expires_at",
+                                                "revoked_at",
+                                                "active"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "platform.support.open",
+                "summary": "Plataforma: abrir un acceso a una cl\u00ednica",
+                "tags": [
+                    "SupportAccess"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "organization_id": {
+                                        "type": "string",
+                                        "minLength": 26,
+                                        "maxLength": 26
+                                    },
+                                    "reason": {
+                                        "type": "string",
+                                        "maxLength": 500
+                                    },
+                                    "minutes": {
+                                        "type": "integer",
+                                        "minimum": 5,
+                                        "maximum": 120
+                                    }
+                                },
+                                "required": [
+                                    "organization_id",
+                                    "reason"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "organization_id": {
+                                                    "type": "string"
+                                                },
+                                                "reason": {
+                                                    "type": "string"
+                                                },
+                                                "expires_at": {
+                                                    "type": "string"
+                                                },
+                                                "revoked_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "active": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "organization_id",
+                                                "reason",
+                                                "expires_at",
+                                                "revoked_at",
+                                                "active"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/platform/support-access/{grant}": {
+            "delete": {
+                "operationId": "platform.support.close",
+                "summary": "Plataforma: cerrar el propio acceso",
+                "tags": [
+                    "SupportAccess"
+                ],
+                "parameters": [
+                    {
+                        "name": "grant",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/support-access": {
+            "get": {
+                "operationId": "support.index",
+                "summary": "Cl\u00ednica: accesos de soporte recientes a su organizaci\u00f3n",
+                "tags": [
+                    "SupportAccess"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/support-access/{grant}/revoke": {
+            "post": {
+                "operationId": "support.revoke",
+                "summary": "Cl\u00ednica: revocar un acceso de soporte a su organizaci\u00f3n",
+                "tags": [
+                    "SupportAccess"
+                ],
+                "parameters": [
+                    {
+                        "name": "grant",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/ubigeo": {
             "get": {
                 "operationId": "ubigeo.index",
@@ -4157,6 +4421,24 @@
                     "is_platform_admin": {
                         "type": "boolean"
                     },
+                    "support_access": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "organization_id": {
+                                "type": "string"
+                            },
+                            "expires_at": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "organization_id",
+                            "expires_at"
+                        ]
+                    },
                     "organization": {
                         "type": [
                             "object",
@@ -4287,6 +4569,7 @@
                     "name",
                     "email",
                     "is_platform_admin",
+                    "support_access",
                     "organization",
                     "branches",
                     "active_branch_id",

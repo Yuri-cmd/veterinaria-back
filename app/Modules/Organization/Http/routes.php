@@ -5,6 +5,7 @@ use App\Modules\Organization\Http\Controllers\CalendarController;
 use App\Modules\Organization\Http\Controllers\FacilityController;
 use App\Modules\Organization\Http\Controllers\OrganizationSecurityController;
 use App\Modules\Organization\Http\Controllers\PlatformPlanController;
+use App\Modules\Organization\Http\Controllers\SupportAccessController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth:sanctum', 'tenant'])->group(function (): void {
@@ -29,6 +30,17 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function (): void {
         Route::put('branches/{branch}/hours', [CalendarController::class, 'setHours'])->name('branches.hours.update');
         Route::post('holidays', [CalendarController::class, 'storeHoliday'])->name('holidays.store');
         Route::delete('holidays/{holiday}', [CalendarController::class, 'destroyHoliday'])->name('holidays.destroy');
+    });
+
+    Route::prefix('platform/support-access')->name('platform.support.')->middleware('can:platform.support.break_glass')->group(function (): void {
+        Route::get('/', [SupportAccessController::class, 'current'])->name('current');
+        Route::post('/', [SupportAccessController::class, 'open'])->name('open');
+        Route::delete('{grant}', [SupportAccessController::class, 'close'])->name('close');
+    });
+
+    Route::middleware('can:admin.organization.manage')->group(function (): void {
+        Route::get('support-access', [SupportAccessController::class, 'index'])->name('support.index');
+        Route::post('support-access/{grant}/revoke', [SupportAccessController::class, 'revoke'])->name('support.revoke');
     });
 
     Route::prefix('platform')->name('platform.')->middleware('can:platform.plans.manage')->group(function (): void {
