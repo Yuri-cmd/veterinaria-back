@@ -5,6 +5,7 @@ namespace App\Modules\Auth\Http\Controllers;
 use App\Core\Audit\SecurityEventLogger;
 use App\Modules\Auth\Application\Actions\AttemptLogin;
 use App\Modules\Auth\Application\Mfa\MfaPendingLogin;
+use App\Modules\Auth\Application\Sessions\SessionRegistry;
 use App\Modules\Auth\Domain\Exceptions\AccountLocked;
 use App\Modules\Auth\Domain\Exceptions\InvalidCredentials;
 use App\Modules\Auth\Http\Requests\LoginRequest;
@@ -27,7 +28,7 @@ final class LoginController
      * @throws ValidationException
      * @throws HttpException
      */
-    public function __invoke(LoginRequest $request, AttemptLogin $attemptLogin, SecurityEventLogger $security, MfaPendingLogin $pending): AuthUserResource|JsonResponse
+    public function __invoke(LoginRequest $request, AttemptLogin $attemptLogin, SecurityEventLogger $security, MfaPendingLogin $pending, SessionRegistry $sessions): AuthUserResource|JsonResponse
     {
         try {
             $user = $attemptLogin->handle(
@@ -50,6 +51,8 @@ final class LoginController
 
         Auth::guard('web')->login($user, $request->boolean('remember'));
         $request->session()->regenerate();
+        // El dispositivo aparece en "sesiones activas" desde el inicio, no solo tras su primera petición.
+        $sessions->touch($request, $user);
 
         $security->record('login_succeeded', userId: $user->id, organizationId: $user->organization_id, metadata: ['remember' => $request->boolean('remember')]);
 

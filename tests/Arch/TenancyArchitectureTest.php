@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Route as RouteFacade;
  */
 const MODELOS_SIN_TENANT = [
     'App\Modules\Organization\Models\Organization' => 'Es el tenant: la raíz del aislamiento.',
+    'App\Modules\Auth\Models\UserSession' => 'Pertenece a un usuario y se consulta siempre acotada a user_id (el usuario ya es de una sola organización).',
 ];
 
 /**
@@ -35,6 +36,13 @@ const RUTAS_DE_SESION = [
     'api/v1/auth/mfa/confirm',
     'api/v1/auth/mfa/disable',
     'api/v1/auth/mfa/recovery-codes',
+    'api/v1/auth/sessions',
+    'api/v1/auth/sessions/revoke-others',
+    'api/v1/auth/sessions/{session}/revoke',
+    'api/v1/auth/lock',
+    'api/v1/auth/unlock',
+    'api/v1/auth/pin',
+    'api/v1/auth/pin/remove',
 ];
 
 it('todo modelo de módulo usa BelongsToOrganization o está justificado en la lista blanca', function (): void {

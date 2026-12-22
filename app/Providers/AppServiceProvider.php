@@ -4,9 +4,12 @@ namespace App\Providers;
 
 use App\Core\Audit\Console\VerifyAuditChainCommand;
 use App\Core\Tenancy\TenantContext;
+use App\Modules\Auth\Application\Listeners\ResetSessionLockOnLogin;
+use App\Modules\Auth\Console\PruneSessionsCommand;
 use App\Modules\Auth\Infrastructure\Listeners\RecordAuthorizationChange;
 use App\Modules\Organization\Http\Commands\OnboardOrganizationCommand;
 use Illuminate\Auth\AuthManager;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\SessionGuard;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Schema\Blueprint;
@@ -41,9 +44,10 @@ class AppServiceProvider extends ServiceProvider
         $this->registerPlatformGate();
         $this->registerAuthorizationAudit();
         $this->registerRateLimiters();
+        Event::listen(Login::class, [ResetSessionLockOnLogin::class, 'handle']);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([OnboardOrganizationCommand::class, VerifyAuditChainCommand::class]);
+            $this->commands([OnboardOrganizationCommand::class, VerifyAuditChainCommand::class, PruneSessionsCommand::class]);
         }
     }
 
@@ -120,5 +124,10 @@ class AppServiceProvider extends ServiceProvider
         // Gestión de MFA (ya autenticado): por usuario.
         RateLimiter::for('mfa-manage', fn (Request $request): Limit => Limit::perMinute(5)->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
         RateLimiter::for('mfa-confirm', fn (Request $request): Limit => Limit::perMinute(10)->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
+
+        // Sesiones y PIN (ya autenticado): por usuario.
+        RateLimiter::for('session-manage', fn (Request $request): Limit => Limit::perMinute(10)->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
+        RateLimiter::for('session-unlock', fn (Request $request): Limit => Limit::perMinute(10)->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
+        RateLimiter::for('pin-manage', fn (Request $request): Limit => Limit::perMinute(5)->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
     }
 }

@@ -4,6 +4,7 @@ namespace App\Modules\Auth\Application\Actions;
 
 use App\Core\Audit\SecurityEventLogger;
 use App\Models\User;
+use App\Modules\Auth\Application\Sessions\SessionRegistry;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -14,7 +15,10 @@ use Illuminate\Support\Str;
  */
 final class ResetPassword
 {
-    public function __construct(private readonly SecurityEventLogger $security) {}
+    public function __construct(
+        private readonly SecurityEventLogger $security,
+        private readonly SessionRegistry $sessions,
+    ) {}
 
     /**
      * @param  array{email: string, token: string, password: string}  $data
@@ -41,7 +45,10 @@ final class ResetPassword
             return false;
         }
 
-        $this->security->record('password_reset_completed', SecurityEventLogger::WARNING, $user->id, $user->organization_id);
+        // Todas las sesiones abiertas dejan de valer: quien tuviera la contraseña vieja queda fuera.
+        $closed = $this->sessions->revokeAll($user);
+
+        $this->security->record('password_reset_completed', SecurityEventLogger::WARNING, $user->id, $user->organization_id, ['sessions_closed' => $closed]);
 
         return true;
     }

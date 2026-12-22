@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Modules\Auth\Application\Mfa\MfaPendingLogin;
 use App\Modules\Auth\Application\Mfa\MfaThrottle;
 use App\Modules\Auth\Application\Mfa\MfaVerifier;
+use App\Modules\Auth\Application\Sessions\SessionRegistry;
 use App\Modules\Auth\Http\Requests\MfaCodeRequest;
 use App\Modules\Auth\Http\Resources\AuthUserResource;
 use Illuminate\Support\Facades\Auth;
@@ -28,6 +29,7 @@ final class MfaChallengeController
         MfaVerifier $verifier,
         MfaThrottle $throttle,
         SecurityEventLogger $security,
+        SessionRegistry $sessions,
     ): AuthUserResource {
         $state = $pending->get($request);
         $user = $state === null ? null : User::query()->find($state['user_id']);
@@ -57,6 +59,7 @@ final class MfaChallengeController
 
         Auth::guard('web')->login($user, $state['remember']);
         $request->session()->regenerate();
+        $sessions->touch($request, $user);
 
         $security->record('login_succeeded', userId: $user->id, organizationId: $user->organization_id, metadata: ['remember' => $state['remember'], 'mfa' => $method]);
 

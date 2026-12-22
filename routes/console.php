@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 
 // Integridad de la bitácora de auditoría (R6, C17): si una cadena está rota deja un evento crítico.
 Schedule::command('vms:audit:verify')->hourly()->withoutOverlapping()->onOneServer();
+
+// Limpia del registro las sesiones que ya vencieron (no cierra ninguna activa).
+Schedule::command('vms:sessions:prune')->dailyAt('03:00')->withoutOverlapping()->onOneServer();

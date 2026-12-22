@@ -19,7 +19,7 @@ use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable(['name', 'email', 'password', 'status', 'organization_id'])]
-#[Hidden(['password', 'remember_token', 'mfa_secret', 'mfa_recovery_codes', 'mfa_last_timestep'])]
+#[Hidden(['password', 'remember_token', 'mfa_secret', 'mfa_recovery_codes', 'mfa_last_timestep', 'pin_hash'])]
 class User extends Authenticatable
 {
     public const STATUS_ACTIVE = 'active';
@@ -82,6 +82,18 @@ class User extends Authenticatable
         return is_array($codes) ? array_values(array_filter($codes, is_string(...))) : [];
     }
 
+    public function hasPin(): bool
+    {
+        return is_string($this->getAttribute('pin_hash')) && $this->getAttribute('pin_hash') !== '';
+    }
+
+    public function pinSetAt(): ?CarbonInterface
+    {
+        $value = $this->getAttribute('pin_set_at');
+
+        return $value instanceof CarbonInterface ? $value : null;
+    }
+
     /**
      * El correo de recuperación lo arma el módulo Auth (enlace al frontend, en español).
      *
@@ -106,6 +118,7 @@ class User extends Authenticatable
             'mfa_secret' => 'encrypted',
             'mfa_enabled_at' => 'datetime',
             'mfa_recovery_codes' => 'encrypted:array',
+            'pin_set_at' => 'datetime',
         ];
     }
 }

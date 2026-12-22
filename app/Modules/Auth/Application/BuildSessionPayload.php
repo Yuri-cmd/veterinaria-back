@@ -4,7 +4,10 @@ namespace App\Modules\Auth\Application;
 
 use App\Models\User;
 use App\Modules\Auth\Application\Mfa\MfaPolicy;
+use App\Modules\Auth\Application\Sessions\IdleLockPolicy;
+use App\Modules\Auth\Application\Sessions\SessionLock;
 use App\Modules\Organization\Models\Branch;
+use Illuminate\Http\Request;
 use Spatie\Permission\PermissionRegistrar;
 
 /**
@@ -16,6 +19,9 @@ final class BuildSessionPayload
     public function __construct(
         private readonly PermissionRegistrar $registrar,
         private readonly MfaPolicy $mfa,
+        private readonly IdleLockPolicy $idle,
+        private readonly SessionLock $lock,
+        private readonly Request $request,
     ) {}
 
     /**
@@ -25,7 +31,8 @@ final class BuildSessionPayload
      *     branches: list<array{id: string, name: string, code: string}>,
      *     active_branch_id: string|null,
      *     roles: list<string>, permissions: list<string>, features: list<string>,
-     *     mfa: array{enabled: bool, required: bool, enrollment_required: bool}
+     *     mfa: array{enabled: bool, required: bool, enrollment_required: bool},
+     *     security: array{pin_enabled: bool, idle_lock_minutes: int, locked: bool}
      * }
      */
     public function handle(User $user, ?string $activeBranchId = null): array
@@ -78,6 +85,12 @@ final class BuildSessionPayload
                 'enabled' => $user->hasMfaEnabled(),
                 'required' => $this->mfa->isRequired($user),
                 'enrollment_required' => $this->mfa->mustEnrollNow($user),
+            ],
+            // Estaciones compartidas (R13): el frontend bloquea la pantalla con estos datos; el servidor lo impone.
+            'security' => [
+                'pin_enabled' => $user->hasPin(),
+                'idle_lock_minutes' => $this->idle->minutesFor($user),
+                'locked' => $this->request->hasSession() && $this->lock->isLocked($this->request->session()),
             ],
         ];
     }

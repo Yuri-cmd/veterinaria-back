@@ -32,6 +32,7 @@ La autenticación es por cookie (Sanctum SPA): primero `GET /sanctum/csrf-cookie
 - Los correos de desarrollo llegan a Mailpit (http://127.0.0.1:8025). El enlace apunta a `FRONTEND_URL` (por defecto `http://127.0.0.1:5173`) en `/restablecer-contrasena`.
 - `APP_LOCALE=es` deja los correos y los errores de validación en español.
 - MFA con TOTP (`pragmarx/google2fa`). `AUTH_MFA_ENFORCED=false` por defecto; con `true`, los roles de `auth.mfa_required_roles` (administrador de clínica y director médico) solo pueden usar `/auth/*` hasta activar MFA. No la actives hasta tener la pantalla de alta en el frontend.
+- Sesiones y bloqueo (R13): `AUTH_IDLE_LOCK_MINUTES` (15 por defecto; cada organización lo ajusta con `PUT /api/v1/organization/security`, 0 = nunca). Con la sesión bloqueada la API responde 423 `session_locked` salvo `auth/me`, `unlock`, `logout` y las rutas de acceso. `GET /api/v1/auth/me` no cuenta como actividad. El comando `vms:sessions:prune` (diario, 03:00) limpia el registro de sesiones vencidas.
 - Cada ruta sensible tiene su propio límite de peticiones (`login`, `mfa-challenge`, `password-forgot`, `password-reset`, `mfa-manage`, `mfa-confirm`), definidos en `AppServiceProvider`.
 
 ## Comprobar que funciona

@@ -141,4 +141,17 @@ return [
     'mfa_issuer' => env('MFA_ISSUER', 'VMS Veterinaria'),
     'mfa_pending_minutes' => 5,
 
+    /*
+    |--------------------------------------------------------------------------
+    | Estaciones compartidas: bloqueo por inactividad y PIN (R13)
+    |--------------------------------------------------------------------------
+    |
+    | `idle_lock_minutes` es el valor por defecto; cada organización fija el suyo (0 = sin bloqueo). El bloqueo lo
+    | decide el servidor: con la sesión bloqueada la API responde 423 salvo para ver la sesión, desbloquear o salir.
+    | El PIN solo desbloquea una sesión ya iniciada por su dueño; nunca sirve para iniciar sesión.
+    |
+    */
+    'idle_lock_minutes' => (int) env('AUTH_IDLE_LOCK_MINUTES', 15),
+    'session_touch_seconds' => 60,
+
 ];

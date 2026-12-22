@@ -20,7 +20,8 @@ final class AuthUserResource extends JsonResource
      *     branches: list<array{id: string, name: string, code: string}>,
      *     active_branch_id: string|null,
      *     roles: list<string>, permissions: list<string>, features: list<string>,
-     *     mfa: array{enabled: bool, required: bool, enrollment_required: bool}
+     *     mfa: array{enabled: bool, required: bool, enrollment_required: bool},
+     *     security: array{pin_enabled: bool, idle_lock_minutes: int, locked: bool}
      * }
      */
     public function toArray(Request $request): array

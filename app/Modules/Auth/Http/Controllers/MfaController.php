@@ -10,12 +10,12 @@ use App\Modules\Auth\Application\Actions\RegenerateRecoveryCodes;
 use App\Modules\Auth\Application\Mfa\MfaPolicy;
 use App\Modules\Auth\Application\Mfa\MfaVerifier;
 use App\Modules\Auth\Domain\Exceptions\InvalidMfaCode;
+use App\Modules\Auth\Http\Controllers\Concerns\ConfirmsPassword;
 use App\Modules\Auth\Http\Requests\MfaCodeRequest;
 use App\Modules\Auth\Http\Requests\MfaPasswordAndCodeRequest;
 use App\Modules\Auth\Http\Requests\MfaPasswordRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -24,6 +24,8 @@ use Illuminate\Validation\ValidationException;
  */
 final class MfaController
 {
+    use ConfirmsPassword;
+
     public function show(Request $request, MfaPolicy $policy, MfaVerifier $verifier): JsonResponse
     {
         $user = $this->user($request);
@@ -89,15 +91,5 @@ final class MfaController
         assert($user instanceof User);
 
         return $user;
-    }
-
-    /**
-     * @throws ValidationException
-     */
-    private function assertPassword(User $user, string $password): void
-    {
-        if (! Hash::check($password, $user->password)) {
-            throw ValidationException::withMessages(['password' => ['La contraseña no es correcta.']]);
-        }
     }
 }
