@@ -38,6 +38,9 @@ La autenticación es por cookie (Sanctum SPA): primero `GET /sanctum/csrf-cookie
 ## Datos de ejemplo de la bandeja
 En `local`, `php artisan db:seed` crea con `DemoInboxSeeder` 4 tareas y 3 alertas marcadas "(ejemplo)" en la clínica demo. Es idempotente.
 
+## Ubigeo completo
+Las migraciones cargan los 25 departamentos. Para provincias y distritos, descarga el CSV oficial del INEI (columnas `ubigeo, departamento, provincia, distrito`) y ejecuta `php artisan vms:ubigeo:import ruta/al/archivo.csv`. Se puede repetir sin duplicar.
+
 ## Comprobar que funciona
 - Salud del sistema: http://127.0.0.1:8000/api/v1/health (200 si base de datos, caché y almacenamiento responden; 503 si alguno falla).
 - Documentación de la API (solo fuera de producción): http://127.0.0.1:8000/docs/api

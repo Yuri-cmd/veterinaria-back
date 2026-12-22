@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Core\Audit\Console\VerifyAuditChainCommand;
+use App\Core\Catalogs\CatalogReferences;
+use App\Core\Catalogs\Console\ImportUbigeoCommand;
 use App\Core\Tenancy\TenantContext;
 use App\Modules\Auth\Application\Listeners\ResetSessionLockOnLogin;
 use App\Modules\Auth\Console\PruneSessionsCommand;
@@ -32,6 +34,8 @@ class AppServiceProvider extends ServiceProvider
     {
         // "scoped": se reinicia en cada petición y en cada job, así el contexto de una clínica no se filtra a otra.
         $this->app->scoped(TenantContext::class);
+        // Registro global: cada módulo declara al arrancar qué columnas usan cada catálogo.
+        $this->app->singleton(CatalogReferences::class);
     }
 
     /**
@@ -52,7 +56,7 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(Login::class, [ResetSessionLockOnLogin::class, 'handle']);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([OnboardOrganizationCommand::class, VerifyAuditChainCommand::class, PruneSessionsCommand::class]);
+            $this->commands([OnboardOrganizationCommand::class, VerifyAuditChainCommand::class, PruneSessionsCommand::class, ImportUbigeoCommand::class]);
         }
     }
 
