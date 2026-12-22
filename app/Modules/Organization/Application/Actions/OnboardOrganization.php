@@ -2,6 +2,8 @@
 
 namespace App\Modules\Organization\Application\Actions;
 
+use App\Core\Features\ApplyPlan;
+use App\Core\Features\FeatureCatalog;
 use App\Core\Tenancy\TenantContext;
 use App\Models\User;
 use App\Modules\Auth\Application\Actions\SeedOrganizationRoles;
@@ -22,7 +24,7 @@ final class OnboardOrganization
     ) {}
 
     /**
-     * @param  array{legal_name: string, trade_name?: string|null, ruc: string, branch_name: string, branch_code: string, admin_name: string, admin_email: string, admin_password: string}  $data
+     * @param  array{legal_name: string, trade_name?: string|null, ruc: string, branch_name: string, branch_code: string, admin_name: string, admin_email: string, admin_password: string, plan?: string}  $data
      * @return array{organization: Organization, branch: Branch, admin: User}
      */
     public function handle(array $data): array
@@ -35,6 +37,7 @@ final class OnboardOrganization
             ]);
 
             $this->seedRoles->handle($organization->id);
+            app(ApplyPlan::class)->handle($organization->id, $data['plan'] ?? FeatureCatalog::DEFAULT_PLAN);
 
             return $this->tenant->runAs($organization->id, function () use ($organization, $data): array {
                 $branch = Branch::query()->create([

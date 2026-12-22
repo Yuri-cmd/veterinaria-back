@@ -1,5 +1,6 @@
 <?php
 
+use App\Core\Features\FeatureCatalog;
 use App\Models\User;
 use App\Modules\Auth\Domain\PermissionCatalog;
 use App\Modules\Organization\Application\Actions\OnboardOrganization;
@@ -119,7 +120,8 @@ it('/me entrega organización, sedes, roles y permisos del usuario', function ()
         ->assertJsonPath('data.roles', ['clinic_admin'])
         ->assertJsonPath('data.is_platform_admin', false)
         ->assertJsonFragment(['admin.branches.view'])
-        ->assertJsonPath('data.features', []);
+        ->assertJsonPath('data.features', collect(FeatureCatalog::PLANS['complete']['features'])->sort()->values()->all())
+        ->assertJsonPath('data.features_read_only', []);
 });
 
 it('el catálogo de permisos usa el formato modulo.recurso.accion y está sembrado', function (): void {

@@ -1,5 +1,6 @@
 <?php
 
+use App\Core\Features\RequireFeature;
 use App\Core\Http\Middleware\AssignRequestId;
 use App\Core\Http\ProblemDetails;
 use App\Core\Tenancy\ResolveTenant;
@@ -23,7 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Cada respuesta lleva X-Request-Id para correlacionar logs y soporte (R17).
         $middleware->prepend(AssignRequestId::class);
         $middleware->statefulApi();
-        $middleware->alias(['tenant' => ResolveTenant::class]);
+        $middleware->alias(['tenant' => ResolveTenant::class, 'feature' => RequireFeature::class]);
         // Quien debe tener MFA y no la tiene solo ve /auth/*. (Sanctum ya invalida las demás sesiones al cambiar la contraseña.)
         $middleware->api(append: [ManageSession::class, EnforceMfaEnrollment::class]);
     })

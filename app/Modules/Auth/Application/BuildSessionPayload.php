@@ -2,6 +2,7 @@
 
 namespace App\Modules\Auth\Application;
 
+use App\Core\Features\Features;
 use App\Models\User;
 use App\Modules\Auth\Application\Mfa\MfaPolicy;
 use App\Modules\Auth\Application\Sessions\IdleLockPolicy;
@@ -22,6 +23,7 @@ final class BuildSessionPayload
         private readonly IdleLockPolicy $idle,
         private readonly SessionLock $lock,
         private readonly Request $request,
+        private readonly Features $features,
     ) {}
 
     /**
@@ -30,7 +32,7 @@ final class BuildSessionPayload
      *     organization: array{id: string, name: string, ruc: string, timezone: string, currency: string, locale: string}|null,
      *     branches: list<array{id: string, name: string, code: string}>,
      *     active_branch_id: string|null,
-     *     roles: list<string>, permissions: list<string>, features: list<string>,
+     *     roles: list<string>, permissions: list<string>, features: list<string>, features_read_only: list<string>,
      *     mfa: array{enabled: bool, required: bool, enrollment_required: bool},
      *     security: array{pin_enabled: bool, idle_lock_minutes: int, locked: bool}
      * }
@@ -78,8 +80,9 @@ final class BuildSessionPayload
             'active_branch_id' => $activeBranchId,
             'roles' => $roles,
             'permissions' => $permissions,
-            // Se completa con organization_features cuando exista el catálogo de planes (R5).
-            'features' => [],
+            // Módulos contratados (R5): `features` los activos; `features_read_only` los desactivados que aún se consultan.
+            'features' => $organization === null ? [] : $this->features->summary($organization->id)['enabled'],
+            'features_read_only' => $organization === null ? [] : $this->features->summary($organization->id)['read_only'],
             // `enrollment_required`: debe activar MFA ya (exigencia encendida, rol sensible, aún sin MFA).
             'mfa' => [
                 'enabled' => $user->hasMfaEnabled(),

@@ -2995,6 +2995,387 @@
                 }
             }
         },
+        "/platform/plans": {
+            "get": {
+                "operationId": "platform.plans.index",
+                "tags": [
+                    "PlatformPlan"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "plans": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "features": {
+                                                                "type": "string"
+                                                            },
+                                                            "limits": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label",
+                                                            "features",
+                                                            "limits"
+                                                        ]
+                                                    }
+                                                },
+                                                "features": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "plans",
+                                                "features"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/platform/organizations/{organization}/plan": {
+            "get": {
+                "operationId": "platform.organizations.plan.show",
+                "tags": [
+                    "PlatformPlan"
+                ],
+                "parameters": [
+                    {
+                        "name": "organization",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "organization_id": {
+                                                    "type": "string"
+                                                },
+                                                "plan": {},
+                                                "limits": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "max_branches": {},
+                                                        "max_users": {},
+                                                        "storage_quota_mb": {}
+                                                    },
+                                                    "required": [
+                                                        "max_branches",
+                                                        "max_users",
+                                                        "storage_quota_mb"
+                                                    ]
+                                                },
+                                                "enabled": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "read_only": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                }
+                                            },
+                                            "required": [
+                                                "organization_id",
+                                                "plan",
+                                                "limits",
+                                                "enabled",
+                                                "read_only"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "platform.organizations.plan.update",
+                "tags": [
+                    "PlatformPlan"
+                ],
+                "parameters": [
+                    {
+                        "name": "organization",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "plan": {
+                                        "type": "string",
+                                        "enum": [
+                                            "essential",
+                                            "professional",
+                                            "complete"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "plan"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "organization_id": {
+                                                    "type": "string"
+                                                },
+                                                "plan": {},
+                                                "limits": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "max_branches": {},
+                                                        "max_users": {},
+                                                        "storage_quota_mb": {}
+                                                    },
+                                                    "required": [
+                                                        "max_branches",
+                                                        "max_users",
+                                                        "storage_quota_mb"
+                                                    ]
+                                                },
+                                                "enabled": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "read_only": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                }
+                                            },
+                                            "required": [
+                                                "organization_id",
+                                                "plan",
+                                                "limits",
+                                                "enabled",
+                                                "read_only"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/platform/organizations/{organization}/features": {
+            "put": {
+                "operationId": "platform.organizations.features.update",
+                "tags": [
+                    "PlatformPlan"
+                ],
+                "parameters": [
+                    {
+                        "name": "organization",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "feature": {
+                                        "type": "string",
+                                        "enum": [
+                                            "laboratory",
+                                            "imaging",
+                                            "surgery",
+                                            "hospitalization",
+                                            "pharmacy",
+                                            "billing",
+                                            "grooming",
+                                            "boarding",
+                                            "client_portal",
+                                            "notifications",
+                                            "reports",
+                                            "ai_assistant"
+                                        ]
+                                    },
+                                    "enabled": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "feature",
+                                    "enabled"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "organization_id": {
+                                                    "type": "string"
+                                                },
+                                                "plan": {},
+                                                "limits": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "max_branches": {},
+                                                        "max_users": {},
+                                                        "storage_quota_mb": {}
+                                                    },
+                                                    "required": [
+                                                        "max_branches",
+                                                        "max_users",
+                                                        "storage_quota_mb"
+                                                    ]
+                                                },
+                                                "enabled": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "read_only": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                }
+                                            },
+                                            "required": [
+                                                "organization_id",
+                                                "plan",
+                                                "limits",
+                                                "enabled",
+                                                "read_only"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/auth/reset-password": {
             "post": {
                 "operationId": "auth.password.update",
@@ -3856,6 +4237,12 @@
                             "type": "string"
                         }
                     },
+                    "features_read_only": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
                     "mfa": {
                         "type": "object",
                         "properties": {
@@ -3906,6 +4293,7 @@
                     "roles",
                     "permissions",
                     "features",
+                    "features_read_only",
                     "mfa",
                     "security"
                 ],
