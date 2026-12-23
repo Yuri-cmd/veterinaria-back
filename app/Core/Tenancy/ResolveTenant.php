@@ -81,6 +81,7 @@ final class ResolveTenant
             $belongs = DB::table('branches')
                 ->where('organization_id', $organizationId)
                 ->where('id', $requested)
+                ->where('status', 'active')
                 ->exists();
 
             $permitted = $allowed === null || in_array($requested, $allowed, true);

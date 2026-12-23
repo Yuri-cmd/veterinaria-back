@@ -13,7 +13,7 @@ class PlatformOrganizationController extends Controller
 {
     public function index(): JsonResponse
     {
-        $branches = DB::table('branches')->select('organization_id', DB::raw('count(*) as total'))->groupBy('organization_id')->pluck('total', 'organization_id');
+        $branches = DB::table('branches')->where('status', 'active')->select('organization_id', DB::raw('count(*) as total'))->groupBy('organization_id')->pluck('total', 'organization_id');
         $users = DB::table('users')->where('status', 'active')->whereNotNull('organization_id')
             ->select('organization_id', DB::raw('count(*) as total'))->groupBy('organization_id')->pluck('total', 'organization_id');
         $modules = DB::table('organization_features')->where('enabled', true)

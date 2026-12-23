@@ -23,9 +23,8 @@ final class PlanLimits
         }
 
         $query = DB::table($definition['table'])->where('organization_id', $organizationId);
-        if ($resource === 'users') {
-            $query->where('status', 'active');
-        }
+        // Solo cuentan las sedes y los usuarios activos: desactivar uno libera su lugar en el plan.
+        $query->where('status', 'active');
         if ($query->count() >= (int) $limit) {
             throw new ApiProblem(403, "Tu plan permite hasta {$limit} {$definition['label']}. Para agregar más, amplía el plan.", 'plan_limit_reached', 'Límite del plan alcanzado', ['limit' => (int) $limit, 'resource' => $resource]);
         }

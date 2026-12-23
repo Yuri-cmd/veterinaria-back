@@ -17,7 +17,8 @@ use Illuminate\Database\Eloquent\Model;
 trait Auditable
 {
     /** Campos que jamás se guardan en la bitácora. */
-    private const ALWAYS_EXCLUDED = ['password', 'remember_token', 'created_at', 'updated_at', 'deleted_at'];
+    /** `lock_version` es un contador técnico (R2): cambia en cada edición y no dice nada de lo que cambió. */
+    private const ALWAYS_EXCLUDED = ['password', 'remember_token', 'lock_version', 'created_at', 'updated_at', 'deleted_at'];
 
     /** @var array{0: string, 1: string|null}|null */
     private ?array $pendingAudit = null;

@@ -361,13 +361,12 @@
         "/branches": {
             "get": {
                 "operationId": "branches.index",
-                "summary": "Sedes de la organizaci\u00f3n activa (el filtro lo aplica el global scope, no este controlador)",
                 "tags": [
                     "Branch"
                 ],
                 "responses": {
                     "200": {
-                        "description": "",
+                        "description": "Array of `BranchResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -376,7 +375,7 @@
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/components/schemas/Branch"
+                                                "$ref": "#/components/schemas/BranchResource"
                                             }
                                         }
                                     },
@@ -386,6 +385,109 @@
                                 }
                             }
                         }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "branches.store",
+                "tags": [
+                    "Branch"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveBranchRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`BranchResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/BranchResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/branches/{branch}": {
+            "put": {
+                "operationId": "branches.update",
+                "summary": "Se resuelve aqu\u00ed y no con route-model binding: el binding corre antes de saber la cl\u00ednica activa.\nUna sede inactiva conserva todo su historial: no se borra, solo deja de ofrecerse",
+                "tags": [
+                    "Branch"
+                ],
+                "parameters": [
+                    {
+                        "name": "branch",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveBranchRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`BranchResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/BranchResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     },
                     "403": {
                         "$ref": "#/components/responses/AuthorizationException"
@@ -5328,6 +5430,9 @@
                             "null"
                         ],
                         "format": "date-time"
+                    },
+                    "lock_version": {
+                        "type": "integer"
                     }
                 },
                 "required": [
@@ -5338,9 +5443,45 @@
                     "address",
                     "status",
                     "created_at",
-                    "updated_at"
+                    "updated_at",
+                    "lock_version"
                 ],
                 "title": "Branch"
+            },
+            "BranchResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "address": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "lock_version": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "code",
+                    "address",
+                    "status",
+                    "lock_version"
+                ],
+                "title": "BranchResource"
             },
             "CancelTaskRequest": {
                 "type": "object",
@@ -5717,6 +5858,44 @@
                     "kind"
                 ],
                 "title": "SaveAreaRequest"
+            },
+            "SaveBranchRequest": {
+                "type": "object",
+                "properties": {
+                    "lock_version": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "name": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 150
+                    },
+                    "code": {
+                        "type": "string",
+                        "pattern": "^[A-Z0-9-]+$",
+                        "maxLength": 20
+                    },
+                    "address": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 255
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "active",
+                            "inactive"
+                        ]
+                    }
+                },
+                "required": [
+                    "name",
+                    "code"
+                ],
+                "title": "SaveBranchRequest"
             },
             "SaveResourceRequest": {
                 "type": "object",

@@ -3,6 +3,7 @@
 namespace App\Modules\Access\Application;
 
 use App\Core\Audit\SecurityEventLogger;
+use App\Core\Features\PlanLimits;
 use App\Core\Http\ApiProblem;
 use App\Core\Tenancy\TenantContext;
 use App\Models\User;
@@ -19,6 +20,7 @@ final class SetUserStatus
         private readonly AccessRules $rules,
         private readonly SessionRegistry $sessions,
         private readonly SecurityEventLogger $security,
+        private readonly PlanLimits $limits,
     ) {}
 
     public function suspend(User $actor, User $user, string $note): User
@@ -52,6 +54,8 @@ final class SetUserStatus
         if ($user->isActive()) {
             throw new ApiProblem(409, 'Este usuario ya está activo.', 'user_already_active', 'Usuario ya activo');
         }
+
+        $this->limits->assertCanAdd('users', (string) $this->tenant->organizationId());
 
         $user->status = User::STATUS_ACTIVE;
         $user->auditNextChangeAs('user.reactivated');

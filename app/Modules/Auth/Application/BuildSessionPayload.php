@@ -55,7 +55,8 @@ final class BuildSessionPayload
             $roles = $user->getRoleNames()->values()->all();
             $permissions = $user->getAllPermissions()->pluck('name')->sort()->values()->all();
 
-            $query = Branch::query()->withoutGlobalScopes()->where('organization_id', $user->organization_id)->orderBy('name');
+            $query = Branch::query()->withoutGlobalScopes()->where('organization_id', $user->organization_id)
+                ->where('status', Branch::STATUS_ACTIVE)->orderBy('name');
 
             if (! in_array('admin.branches.all_access', $permissions, true)) {
                 $query->whereIn('id', $user->branchScopes()->pluck('branches.id'));

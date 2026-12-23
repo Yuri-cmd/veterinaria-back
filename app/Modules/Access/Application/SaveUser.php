@@ -2,6 +2,7 @@
 
 namespace App\Modules\Access\Application;
 
+use App\Core\Features\PlanLimits;
 use App\Core\Tenancy\TenantContext;
 use App\Models\User;
 use App\Modules\Auth\Application\Actions\RequestPasswordReset;
@@ -17,6 +18,7 @@ final class SaveUser
         private readonly TenantContext $tenant,
         private readonly AccessRules $rules,
         private readonly RequestPasswordReset $invitation,
+        private readonly PlanLimits $limits,
     ) {}
 
     /**
@@ -25,6 +27,7 @@ final class SaveUser
     public function create(array $data): User
     {
         $organizationId = (string) $this->tenant->organizationId();
+        $this->limits->assertCanAdd('users', $organizationId);
         $this->rules->assertBranchesAssigned($data['roles'], $data['branch_ids'], $organizationId);
 
         $user = DB::transaction(function () use ($data, $organizationId): User {

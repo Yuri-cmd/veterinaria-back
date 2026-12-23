@@ -32,7 +32,7 @@ class UserController extends Controller
     public function options(): JsonResponse
     {
         $roles = Role::query()->where('organization_id', $this->tenant->organizationId())->orderBy('name')->pluck('name');
-        $branches = Branch::query()->orderBy('name')->get(['id', 'name', 'code']);
+        $branches = Branch::query()->where('status', Branch::STATUS_ACTIVE)->orderBy('name')->get(['id', 'name', 'code']);
 
         return response()->json(['data' => ['roles' => $roles, 'branches' => $branches]]);
     }

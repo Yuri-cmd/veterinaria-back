@@ -119,6 +119,7 @@ function filasAjenas(array $z = []): array
     $recursoNuevo = ['name' => 'Intruso', 'code' => 'INT', 'type' => 'consulting_room', 'capacity' => 1, 'is_exclusive' => true];
 
     return [
+        'PUT branches/{branch}' => ['PUT', "branches/{$id('branch')}", ['name' => 'Hackeada', 'lock_version' => 0], [404]],
         'PUT areas/{area}' => ['PUT', "areas/{$id('area')}", ['name' => 'Hackeada', 'lock_version' => 0], [404]],
         'PUT resources/{resource}' => ['PUT', "resources/{$id('resource')}", ['name' => 'Hackeado', 'lock_version' => 0], [404]],
         'GET branches/{branch}/areas' => ['GET', "branches/{$id('branch')}/areas", [], [404]],
@@ -203,6 +204,7 @@ function escriturasPropias(string $sedeAlfa): array
 {
     return [
         'POST branches/{branch}/areas' => ['POST', "branches/{$sedeAlfa}/areas", ['name' => 'Zona Alfa', 'code' => 'ZA', 'kind' => 'consultation']],
+        'POST branches' => ['POST', 'branches', ['name' => 'Sede Alfa Norte', 'code' => 'ALFA-NORTE']],
         'POST holidays' => ['POST', 'holidays', ['date' => '2026-12-24', 'name' => 'Nochebuena Alfa']],
         'POST staff' => ['POST', 'staff', ['full_name' => 'Persona Alfa', 'document_type' => 'dni', 'document_number' => '70000003']],
         'POST catalogs/{catalog}' => ['POST', 'catalogs/species', ['code' => 'alfa_especie', 'name' => 'Especie Alfa']],

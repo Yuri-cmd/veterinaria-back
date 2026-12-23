@@ -25,6 +25,8 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function (): void {
     });
 
     Route::middleware('can:admin.branches.manage')->group(function (): void {
+        Route::post('branches', [BranchController::class, 'store'])->name('branches.store');
+        Route::put('branches/{branch}', [BranchController::class, 'update'])->name('branches.update');
         Route::post('branches/{branch}/areas', [FacilityController::class, 'storeArea'])->name('branches.areas.store');
         Route::put('areas/{area}', [FacilityController::class, 'updateArea'])->name('areas.update');
         Route::post('branches/{branch}/resources', [FacilityController::class, 'storeResource'])->name('branches.resources.store');

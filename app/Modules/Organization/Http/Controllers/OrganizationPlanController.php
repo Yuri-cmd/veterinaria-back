@@ -31,20 +31,15 @@ class OrganizationPlanController extends Controller
             'plan_label' => FeatureCatalog::PLANS[$plan]['label'] ?? $plan,
             'limits' => [
                 'branches' => ['used' => $this->count('branches', $organizationId), 'limit' => $organization->getAttribute('max_branches')],
-                'users' => ['used' => $this->count('users', $organizationId, true), 'limit' => $organization->getAttribute('max_users')],
+                'users' => ['used' => $this->count('users', $organizationId), 'limit' => $organization->getAttribute('max_users')],
                 'storage_mb' => ['used' => null, 'limit' => $organization->getAttribute('storage_quota_mb')],
             ],
             'modules' => $modules,
         ]]);
     }
 
-    private function count(string $table, string $organizationId, bool $onlyActive = false): int
+    private function count(string $table, string $organizationId): int
     {
-        $query = DB::table($table)->where('organization_id', $organizationId);
-        if ($onlyActive) {
-            $query->where('status', 'active');
-        }
-
-        return $query->count();
+        return DB::table($table)->where('organization_id', $organizationId)->where('status', 'active')->count();
     }
 }
