@@ -1,0 +1,350 @@
+<?php
+
+use App\Core\Catalogs\Catalogs;
+use App\Core\Support\SupportAccess;
+use App\Core\Tasks\Alerts;
+use App\Core\Tasks\AlertSeverity;
+use App\Core\Tasks\Assignee;
+use App\Core\Tasks\Tasks;
+use App\Core\Tenancy\TenantContext;
+use App\Models\User;
+use App\Modules\Organization\Application\Actions\OnboardOrganization;
+use App\Modules\Organization\Models\Area;
+use App\Modules\Organization\Models\Holiday;
+use App\Modules\Organization\Models\Resource;
+use App\Modules\Staff\Application\Actions\ManageCredentials;
+use App\Modules\Staff\Models\Staff;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use Spatie\Permission\PermissionRegistrar;
+
+/*
+ * C01: una clínica nunca ve ni toca los datos de otra, en NINGÚN endpoint de /api/v1.
+ *
+ * La prueba tiene cuatro partes y un guardián:
+ *  1. Endpoints con identificadores de la otra clínica: deben responder como si no existieran.
+ *  2. Listados: la respuesta no contiene nada de la otra clínica.
+ *  3. Escrituras sobre la propia clínica: no cambian ni una fila de la otra.
+ *  4. Guardián: cada ruta de /api/v1 debe estar en alguna de las tablas de abajo, o declarada exenta con su razón.
+ *     Si agregas un endpoint y no lo cubres aquí, esta prueba falla.
+ */
+
+beforeEach(function (): void {
+    config(['sanctum.stateful' => ['spa.test']]);
+    $this->withHeader('Origin', 'http://spa.test');
+});
+
+/** Crea la clínica alfa (la que actúa) y la clínica zeta (la ajena, con datos de todo tipo). */
+function dosClinicas(): array
+{
+    $crear = fn (string $ruc, string $prefijo): array => app(OnboardOrganization::class)->handle([
+        'legal_name' => "Clínica {$prefijo} S.A.C.", 'ruc' => $ruc,
+        'branch_name' => "Sede {$prefijo}", 'branch_code' => strtoupper($prefijo),
+        'admin_name' => "Administrador {$prefijo}", 'admin_email' => "admin@{$prefijo}.test", 'admin_password' => 'secreto-123',
+    ]);
+    $alfa = $crear('20123456786', 'alfa');
+    $zeta = $crear('20987654321', 'zeta');
+    $orgZeta = $zeta['organization']->id;
+
+    app(PermissionRegistrar::class)->setPermissionsTeamId($orgZeta);
+    $vetZeta = User::query()->create([
+        'name' => 'Veterinaria Zeta', 'email' => 'vet@zeta.test', 'password' => 'secreto-123',
+        'status' => User::STATUS_ACTIVE, 'organization_id' => $orgZeta,
+    ]);
+    $vetZeta->assignRole('veterinarian');
+
+    $soporte = User::query()->create(['name' => 'Soporte', 'email' => 'soporte@vms.test', 'password' => 'secreto-123']);
+    $soporte->forceFill(['is_platform_admin' => true])->save();
+
+    $dentroDeZeta = fn (Closure $callback): mixed => app(TenantContext::class)->runAs($orgZeta, $callback);
+    $area = $dentroDeZeta(fn (): Area => Area::query()->create(['branch_id' => $zeta['branch']->id, 'name' => 'Zona Zeta', 'code' => 'ZZ', 'kind' => 'consultation']));
+    $recurso = $dentroDeZeta(fn (): Resource => Resource::query()->create([
+        'branch_id' => $zeta['branch']->id, 'name' => 'Sala Zeta', 'code' => 'ZR', 'type' => 'consulting_room', 'capacity' => 1, 'is_exclusive' => true,
+    ]));
+    $feriado = $dentroDeZeta(fn (): Holiday => Holiday::query()->create(['date' => '2026-12-30', 'name' => 'Feriado Zeta']));
+    $ficha = $dentroDeZeta(fn (): Staff => Staff::query()->create(['full_name' => 'Persona Zeta', 'document_type' => 'dni', 'document_number' => '70000001']));
+    $credencial = $dentroDeZeta(fn () => app(ManageCredentials::class)->add($ficha, 'ZETA-1', '2027-12-31'));
+    $tarea = $dentroDeZeta(fn () => app(Tasks::class)->open('demo.task', 'Tarea Zeta', Assignee::role('clinic_admin')));
+    $alerta = $dentroDeZeta(fn () => app(Alerts::class)->raise('demo.alert', 'pruebas', AlertSeverity::Warning, 'Alerta Zeta', Assignee::role('clinic_admin')));
+    $dentroDeZeta(fn () => app(Catalogs::class)->create('species', ['code' => 'zeta_especie', 'name' => 'Especie Zeta']));
+    $acceso = app(SupportAccess::class)->grant($soporte, $orgZeta, 'Ticket 4821: la clínica no puede cerrar la caja.');
+    $sesion = (string) Str::ulid();
+    DB::table('user_sessions')->insert([
+        'id' => $sesion, 'user_id' => $zeta['admin']->id, 'session_hash' => hash('sha256', 'zeta'), 'session_token' => 'zeta',
+        'created_at' => now(), 'last_seen_at' => now(),
+    ]);
+
+    return [
+        'alfa' => $alfa,
+        'zeta' => $zeta,
+        // Todo lo que identifica a zeta: ninguna respuesta a alfa puede contener alguno de estos textos.
+        'ids' => [
+            'org' => $orgZeta, 'branch' => $zeta['branch']->id, 'admin' => $zeta['admin']->id, 'user' => $vetZeta->id,
+            'area' => $area->id, 'resource' => $recurso->id, 'holiday' => $feriado->id, 'staff' => $ficha->id,
+            'credential' => $credencial->id, 'task' => $tarea->id, 'alert' => $alerta->id, 'grant' => $acceso->id, 'session' => $sesion,
+        ],
+        'marcas' => ['Zona Zeta', 'Sala Zeta', 'Feriado Zeta', 'Persona Zeta', 'ZETA-1', 'Tarea Zeta', 'Alerta Zeta', 'Especie Zeta', 'zeta_especie', 'vet@zeta.test', 'admin@zeta.test', 'Veterinaria Zeta', 'Sede zeta', 'Clínica zeta'],
+    ];
+}
+
+/** Mismo formato que `route:list`: "MÉTODO ruta/{param}" sin el prefijo /api/v1. */
+function rutasDeLaApi(): array
+{
+    $rutas = [];
+    foreach (Route::getRoutes()->getRoutes() as $ruta) {
+        if (! str_starts_with($ruta->uri(), 'api/v1/')) {
+            continue;
+        }
+        foreach (array_diff($ruta->methods(), ['HEAD']) as $metodo) {
+            $rutas[] = $metodo.' '.substr($ruta->uri(), strlen('api/v1/'));
+        }
+    }
+    sort($rutas);
+
+    return $rutas;
+}
+
+/**
+ * 1. Endpoints que reciben un identificador de la otra clínica. Cada fila: [método, URL, cuerpo, estados aceptables].
+ *
+ * @param  array<string, string>  $z  identificadores de la clínica ajena (vacío para el guardián)
+ * @return array<string, array{0: string, 1: string, 2: array<string, mixed>, 3: list<int>}>
+ */
+function filasAjenas(array $z = []): array
+{
+    $id = fn (string $clave): string => $z[$clave] ?? 'X';
+    $areaNueva = ['name' => 'Intrusa', 'code' => 'INT', 'kind' => 'consultation'];
+    $recursoNuevo = ['name' => 'Intruso', 'code' => 'INT', 'type' => 'consulting_room', 'capacity' => 1, 'is_exclusive' => true];
+
+    return [
+        'PUT areas/{area}' => ['PUT', "areas/{$id('area')}", ['name' => 'Hackeada', 'lock_version' => 0], [404]],
+        'PUT resources/{resource}' => ['PUT', "resources/{$id('resource')}", ['name' => 'Hackeado', 'lock_version' => 0], [404]],
+        'GET branches/{branch}/areas' => ['GET', "branches/{$id('branch')}/areas", [], [404]],
+        'POST branches/{branch}/areas' => ['POST', "branches/{$id('branch')}/areas", $areaNueva, [404]],
+        'GET branches/{branch}/resources' => ['GET', "branches/{$id('branch')}/resources", [], [404]],
+        'POST branches/{branch}/resources' => ['POST', "branches/{$id('branch')}/resources", $recursoNuevo, [404]],
+        'GET branches/{branch}/hours' => ['GET', "branches/{$id('branch')}/hours", [], [404]],
+        'PUT branches/{branch}/hours' => ['PUT', "branches/{$id('branch')}/hours", ['ranges' => []], [404]],
+        'GET branches/{branch}/calendar' => ['GET', "branches/{$id('branch')}/calendar?date=2026-12-24", [], [404]],
+        'DELETE holidays/{holiday}' => ['DELETE', "holidays/{$id('holiday')}", [], [404]],
+        'GET staff/{staff}' => ['GET', "staff/{$id('staff')}", [], [404]],
+        'PUT staff/{staff}' => ['PUT', "staff/{$id('staff')}", ['full_name' => 'Hackeada Zeta', 'lock_version' => 0], [404]],
+        'POST staff/{staff}/credentials' => ['POST', "staff/{$id('staff')}/credentials", ['number' => 'HACK-1'], [404]],
+        'POST staff/{staff}/credentials/{credential}/verify' => ['POST', "staff/{$id('staff')}/credentials/{$id('credential')}/verify", ['decision' => 'verified'], [404]],
+        'POST staff/{staff}/offboard' => ['POST', "staff/{$id('staff')}/offboard", ['note' => 'Intento ajeno'], [404]],
+        // Datos propios que apuntan a la otra clínica: se rechazan con un error de validación, no se aceptan.
+        'POST staff' => ['POST', 'staff', ['full_name' => 'Ficha Intrusa', 'document_type' => 'dni', 'document_number' => '70000002', 'user_id' => $id('user')], [422]],
+        'POST holidays' => ['POST', 'holidays', ['date' => '2026-12-24', 'name' => 'Feriado Intruso', 'branch_id' => $id('branch')], [404]],
+        'POST users' => ['POST', 'users', ['name' => 'Usuaria Intrusa', 'email' => 'intrusa@alfa.test', 'roles' => ['receptionist'], 'branch_ids' => [$id('branch')]], [422]],
+        'PUT users/{user}' => ['PUT', "users/{$id('user')}", ['name' => 'Hackeada'], [404]],
+        'POST users/{user}/suspend' => ['POST', "users/{$id('user')}/suspend", ['note' => 'Intento ajeno'], [404]],
+        'POST users/{user}/activate' => ['POST', "users/{$id('user')}/activate", [], [404]],
+        // Los roles se buscan por nombre dentro de la clínica activa: uno que solo existe fuera no se encuentra.
+        'PUT roles/{role}' => ['PUT', 'roles/rol_de_zeta', ['permissions' => []], [404]],
+        'POST inbox/tasks/{task}/start' => ['POST', "inbox/tasks/{$id('task')}/start", ['lock_version' => 0], [404]],
+        'POST inbox/tasks/{task}/complete' => ['POST', "inbox/tasks/{$id('task')}/complete", ['lock_version' => 0], [404]],
+        'POST inbox/tasks/{task}/cancel' => ['POST', "inbox/tasks/{$id('task')}/cancel", ['lock_version' => 0, 'note' => 'Intento ajeno'], [404]],
+        'POST inbox/alerts/{alert}/acknowledge' => ['POST', "inbox/alerts/{$id('alert')}/acknowledge", [], [404]],
+        'POST support-access/{grant}/revoke' => ['POST', "support-access/{$id('grant')}/revoke", [], [404]],
+        // Un elemento de catálogo propio de la otra clínica no existe para esta.
+        'PUT catalogs/{catalog}/{code}' => ['PUT', 'catalogs/species/zeta_especie', ['name' => 'Hackeada', 'lock_version' => 0], [404]],
+        'DELETE catalogs/{catalog}/{code}' => ['DELETE', 'catalogs/species/zeta_especie', [], [404]],
+        'POST catalogs/{catalog}/{code}/activate' => ['POST', 'catalogs/species/zeta_especie/activate', [], [404]],
+        'POST catalogs/{catalog}/{code}/deactivate' => ['POST', 'catalogs/species/zeta_especie/deactivate', [], [404]],
+        // Las sesiones son de cada usuario: la de otra persona (de otra clínica) no se puede cerrar.
+        'POST auth/sessions/{session}/revoke' => ['POST', "auth/sessions/{$id('session')}/revoke", ['password' => 'secreto-123'], [404]],
+        // Operaciones de la plataforma: una clínica no tiene el permiso ni siquiera sobre sí misma.
+        'GET platform/plans' => ['GET', 'platform/plans', [], [403]],
+        'GET platform/organizations/{organization}/plan' => ['GET', "platform/organizations/{$id('org')}/plan", [], [403]],
+        'PUT platform/organizations/{organization}/plan' => ['PUT', "platform/organizations/{$id('org')}/plan", ['plan' => 'essential'], [403]],
+        'PUT platform/organizations/{organization}/features' => ['PUT', "platform/organizations/{$id('org')}/features", ['feature' => 'x', 'enabled' => false], [403]],
+        'GET platform/support-access' => ['GET', 'platform/support-access', [], [403]],
+        'POST platform/support-access' => ['POST', 'platform/support-access', ['organization_id' => $id('org'), 'reason' => 'Ticket 9999: intento desde la clínica.'], [403]],
+        'DELETE platform/support-access/{grant}' => ['DELETE', "platform/support-access/{$id('grant')}", [], [403]],
+    ];
+}
+
+/**
+ * 2. Listados y consultas de la clínica activa: lo que devuelven no puede contener nada de la ajena.
+ *
+ * @return array<string, string> ruta => URL a consultar con datos propios
+ */
+function listadosPropios(string $sedeAlfa): array
+{
+    return [
+        'GET users' => 'users',
+        'GET users/options' => 'users/options',
+        'GET roles' => 'roles',
+        'GET staff' => 'staff?status=active',
+        'GET branches' => 'branches',
+        'GET holidays' => 'holidays?year=2026',
+        'GET support-access' => 'support-access',
+        'GET audit/logs' => 'audit/logs?per_page=100',
+        'GET audit/security-events' => 'audit/security-events?per_page=100',
+        'GET audit/actors' => 'audit/actors',
+        'GET inbox/tasks' => 'inbox/tasks?status=pending',
+        'GET inbox/alerts' => 'inbox/alerts',
+        'GET inbox/summary' => 'inbox/summary',
+        'GET catalogs/{catalog}' => 'catalogs/species?include_inactive=1',
+        // Con una sede propia, las consultas por sede solo muestran lo de esa sede.
+        'GET_PROPIA branches/{branch}/areas' => "branches/{$sedeAlfa}/areas?include_inactive=1",
+        'GET_PROPIA branches/{branch}/resources' => "branches/{$sedeAlfa}/resources?include_inactive=1",
+        'GET_PROPIA branches/{branch}/hours' => "branches/{$sedeAlfa}/hours",
+        'GET_PROPIA branches/{branch}/calendar' => "branches/{$sedeAlfa}/calendar?date=2026-12-30",
+    ];
+}
+
+/** 3. Escrituras sobre la propia clínica: [método, URL, cuerpo]. No deben cambiar nada en la ajena. */
+function escriturasPropias(string $sedeAlfa): array
+{
+    return [
+        'POST branches/{branch}/areas' => ['POST', "branches/{$sedeAlfa}/areas", ['name' => 'Zona Alfa', 'code' => 'ZA', 'kind' => 'consultation']],
+        'POST holidays' => ['POST', 'holidays', ['date' => '2026-12-24', 'name' => 'Nochebuena Alfa']],
+        'POST staff' => ['POST', 'staff', ['full_name' => 'Persona Alfa', 'document_type' => 'dni', 'document_number' => '70000003']],
+        'POST catalogs/{catalog}' => ['POST', 'catalogs/species', ['code' => 'alfa_especie', 'name' => 'Especie Alfa']],
+        'PUT organization/security' => ['PUT', 'organization/security', ['idle_lock_minutes' => 10]],
+    ];
+}
+
+/**
+ * Rutas sin datos de ninguna clínica o que solo operan sobre la sesión de quien consulta. Cada una dice por qué.
+ *
+ * @return array<string, string>
+ */
+function rutasExentas(): array
+{
+    $propia = 'opera solo sobre la cuenta y la sesión de quien consulta (cubierto en tests/Feature/Auth)';
+    $global = 'datos globales del sistema, iguales para todas las clínicas';
+
+    return [
+        'GET health' => 'estado del servicio, sin datos de clínicas',
+        'GET facility-types' => $global,
+        'GET ubigeo' => $global,
+        'GET catalogs' => $global.' (definiciones de catálogos)',
+        'GET auth/me' => $propia, 'GET auth/mfa' => $propia, 'GET auth/pin' => $propia, 'GET auth/sessions' => $propia,
+        'POST auth/forgot-password' => $propia, 'POST auth/lock' => $propia, 'POST auth/login' => $propia, 'POST auth/logout' => $propia,
+        'POST auth/mfa/challenge' => $propia, 'POST auth/mfa/confirm' => $propia, 'POST auth/mfa/disable' => $propia,
+        'POST auth/mfa/recovery-codes' => $propia, 'POST auth/mfa/setup' => $propia, 'POST auth/pin' => $propia,
+        'POST auth/pin/remove' => $propia, 'POST auth/reset-password' => $propia, 'POST auth/sessions/revoke-others' => $propia,
+        'POST auth/unlock' => $propia,
+    ];
+}
+
+/** Resumen de lo que hay en la clínica ajena: si algo cambia, una operación de alfa la tocó. */
+function huellaDe(string $organizationId): array
+{
+    $huella = [];
+    foreach (['areas', 'resources', 'holidays', 'staff', 'credentials', 'tasks', 'alerts', 'support_access_grants', 'catalog_items', 'users', 'branches', 'organizations', 'audit_logs', 'security_events', 'access_logs', 'reason_codes'] as $tabla) {
+        if (! Schema::hasTable($tabla)) {
+            continue;
+        }
+        $columna = $tabla === 'organizations' ? 'id' : 'organization_id';
+        if (! Schema::hasColumn($tabla, $columna)) {
+            continue;
+        }
+        $filas = DB::table($tabla)->where($columna, $organizationId)->orderBy(Schema::hasColumn($tabla, 'id') ? 'id' : $columna)->get();
+        $huella[$tabla] = md5($filas->toJson());
+    }
+    $huella['branch_hours'] = md5(DB::table('branch_hours')->whereIn('branch_id', DB::table('branches')->where('organization_id', $organizationId)->pluck('id'))->get()->toJson());
+    $huella['user_sessions'] = md5(DB::table('user_sessions')->whereIn('user_id', DB::table('users')->where('organization_id', $organizationId)->pluck('id'))->get()->toJson());
+
+    return $huella;
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+
+it('1. los endpoints con identificadores de otra clínica responden como si no existieran', function (): void {
+    $c = dosClinicas();
+    $this->actingAs($c['alfa']['admin']);
+    $antes = huellaDe($c['ids']['org']);
+    $fallos = [];
+
+    foreach (filasAjenas($c['ids']) as $ruta => [$metodo, $url, $cuerpo, $aceptables]) {
+        $estado = $this->json($metodo, "/api/v1/{$url}", $cuerpo)->status();
+        if (! in_array($estado, $aceptables, true)) {
+            $fallos[] = "{$ruta}: respondió {$estado} y se esperaba ".implode(' o ', $aceptables);
+        }
+    }
+
+    expect($fallos)->toBe([], "Fugas de aislamiento:\n".implode("\n", $fallos));
+    expect(huellaDe($c['ids']['org']))->toBe($antes, 'Un intento de alfa modificó datos de zeta');
+});
+
+it('2. los listados de la clínica activa no contienen nada de la otra', function (): void {
+    $c = dosClinicas();
+    $this->actingAs($c['alfa']['admin']);
+    $sede = $c['alfa']['branch']->id;
+    $fugas = [];
+    $revisados = 0;
+
+    foreach (listadosPropios($sede) as $ruta => $url) {
+        $respuesta = $this->getJson("/api/v1/{$url}");
+        expect($respuesta->status())->toBe(200, "{$ruta} no respondió 200");
+        $texto = json_encode($respuesta->json(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $revisados++;
+
+        foreach ([...array_values($c['ids']), ...$c['marcas']] as $marca) {
+            if (str_contains((string) $texto, (string) $marca)) {
+                $fugas[] = "{$ruta} contiene «{$marca}», que es de otra clínica";
+            }
+        }
+    }
+
+    expect($revisados)->toBeGreaterThan(15)->and($fugas)->toBe([], "Fugas en listados:\n".implode("\n", $fugas));
+});
+
+it('2b. los listados sí muestran lo propio (la prueba de fugas no pasa por estar vacía)', function (): void {
+    $c = dosClinicas();
+    $this->actingAs($c['alfa']['admin']);
+
+    expect(json_encode($this->getJson('/api/v1/users')->json()))->toContain('admin@alfa.test');
+    expect(json_encode($this->getJson('/api/v1/branches')->json()))->toContain($c['alfa']['branch']->id);
+    expect(json_encode($this->getJson('/api/v1/audit/logs?per_page=100')->json()))->toContain($c['alfa']['organization']->id !== '' ? 'created' : '');
+});
+
+it('3. las escrituras sobre la propia clínica no tocan ni una fila de la otra', function (): void {
+    $c = dosClinicas();
+    $this->actingAs($c['alfa']['admin']);
+    $antes = huellaDe($c['ids']['org']);
+    $sede = $c['alfa']['branch']->id;
+
+    foreach (escriturasPropias($sede) as $ruta => [$metodo, $url, $cuerpo]) {
+        $estado = $this->json($metodo, "/api/v1/{$url}", $cuerpo)->status();
+        expect($estado)->toBeIn([200, 201], "{$ruta} debía poder escribir en la propia clínica (respondió {$estado})");
+    }
+
+    expect(huellaDe($c['ids']['org']))->toBe($antes, 'Una escritura de alfa modificó datos de zeta');
+});
+
+it('4. guardián: todo endpoint de la API está cubierto por una de las tablas o declarado exento', function (): void {
+    $cubiertas = array_keys(filasAjenas());
+    foreach (array_keys(listadosPropios('X')) as $ruta) {
+        $cubiertas[] = str_replace('GET_PROPIA ', 'GET ', $ruta);
+    }
+    foreach (array_keys(escriturasPropias('X')) as $ruta) {
+        $cubiertas[] = $ruta;
+    }
+    $cubiertas = [...$cubiertas, ...array_keys(rutasExentas())];
+
+    $reales = rutasDeLaApi();
+    $sinCubrir = array_values(array_diff($reales, $cubiertas));
+    $obsoletas = array_values(array_diff($cubiertas, $reales));
+
+    expect($sinCubrir)->toBe([], "Endpoints sin prueba de aislamiento (agrégalos a tests/Feature/Tenancy/EndpointIsolationTest.php):\n".implode("\n", $sinCubrir));
+    expect($obsoletas)->toBe([], "Filas de la prueba que ya no corresponden a ninguna ruta:\n".implode("\n", $obsoletas));
+});
+
+it('5. con un acceso de soporte abierto, solo se ve la clínica del acceso y en solo lectura', function (): void {
+    $c = dosClinicas();
+    // El acceso de soporte creado por dosClinicas() es sobre zeta: el personal de soporte ve zeta, nunca alfa.
+    $soporte = User::query()->where('email', 'soporte@vms.test')->firstOrFail();
+    $this->actingAs($soporte);
+
+    $texto = json_encode($this->getJson('/api/v1/staff?status=active')->assertOk()->json(), JSON_UNESCAPED_UNICODE);
+    expect($texto)->toContain('Persona Zeta')->not->toContain('Persona Alfa');
+    $this->putJson('/api/v1/staff/'.$c['ids']['staff'], ['full_name' => 'Cambio desde soporte', 'lock_version' => 0])->assertForbidden();
+    $this->getJson('/api/v1/users')->assertForbidden();
+    $this->getJson('/api/v1/branches/'.$c['alfa']['branch']->id.'/areas')->assertNotFound();
+});
