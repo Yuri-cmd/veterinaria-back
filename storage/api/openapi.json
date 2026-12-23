@@ -2764,6 +2764,132 @@
                 }
             }
         },
+        "/organization/plan": {
+            "get": {
+                "operationId": "organization.plan.show",
+                "tags": [
+                    "OrganizationPlan"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "plan": {
+                                                    "type": "string"
+                                                },
+                                                "plan_label": {
+                                                    "type": "string"
+                                                },
+                                                "limits": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "branches": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "used": {
+                                                                    "type": "integer",
+                                                                    "minimum": 0
+                                                                },
+                                                                "limit": {}
+                                                            },
+                                                            "required": [
+                                                                "used",
+                                                                "limit"
+                                                            ]
+                                                        },
+                                                        "users": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "used": {
+                                                                    "type": "integer",
+                                                                    "minimum": 0
+                                                                },
+                                                                "limit": {}
+                                                            },
+                                                            "required": [
+                                                                "used",
+                                                                "limit"
+                                                            ]
+                                                        },
+                                                        "storage_mb": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "used": {
+                                                                    "type": "null"
+                                                                },
+                                                                "limit": {}
+                                                            },
+                                                            "required": [
+                                                                "used",
+                                                                "limit"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "branches",
+                                                        "users",
+                                                        "storage_mb"
+                                                    ]
+                                                },
+                                                "modules": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "status": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "active",
+                                                                    "read_only",
+                                                                    "none"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label",
+                                                            "status"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "plan",
+                                                "plan_label",
+                                                "limits",
+                                                "modules"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/organization/security": {
             "put": {
                 "operationId": "organization.security.update",
@@ -2988,6 +3114,109 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/platform/organizations": {
+            "get": {
+                "operationId": "platform.organizations.index",
+                "tags": [
+                    "PlatformOrganization"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "name": {},
+                                                    "ruc": {},
+                                                    "status": {},
+                                                    "plan": {
+                                                        "type": "string"
+                                                    },
+                                                    "plan_label": {
+                                                        "type": "string"
+                                                    },
+                                                    "branches": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "used": {
+                                                                "type": "integer"
+                                                            },
+                                                            "limit": {}
+                                                        },
+                                                        "required": [
+                                                            "used",
+                                                            "limit"
+                                                        ]
+                                                    },
+                                                    "users": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "used": {
+                                                                "type": "integer"
+                                                            },
+                                                            "limit": {}
+                                                        },
+                                                        "required": [
+                                                            "used",
+                                                            "limit"
+                                                        ]
+                                                    },
+                                                    "modules_enabled": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "name",
+                                                    "ruc",
+                                                    "status",
+                                                    "plan",
+                                                    "plan_label",
+                                                    "branches",
+                                                    "users",
+                                                    "modules_enabled"
+                                                ]
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "modules_total": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "modules_total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"

@@ -28,6 +28,7 @@ class DatabaseSeeder extends Seeder
         }
 
         if (User::query()->where('email', 'dev@vms.test')->exists()) {
+            $this->devPlatformUser();
             $this->call([DemoInboxSeeder::class, DemoFacilitiesSeeder::class]);
 
             return;
@@ -56,7 +57,25 @@ class DatabaseSeeder extends Seeder
             $this->devUser($organizationId, 'Elena Ríos', 'auditor@vms.test', 'auditor', []);
         });
 
+        $this->devPlatformUser();
         $this->call([DemoInboxSeeder::class, DemoFacilitiesSeeder::class]);
+    }
+
+    /** Personal de la plataforma (soporte): sin clínica propia, administra planes y accesos de emergencia. Solo en local. */
+    private function devPlatformUser(): void
+    {
+        if (User::query()->where('email', 'plataforma@vms.test')->exists()) {
+            return;
+        }
+
+        $user = User::query()->create([
+            'name' => 'Soporte de la plataforma',
+            'email' => 'plataforma@vms.test',
+            'password' => self::DEV_PASSWORD,
+            'status' => User::STATUS_ACTIVE,
+            'organization_id' => null,
+        ]);
+        $user->forceFill(['is_platform_admin' => true])->save();
     }
 
     /**

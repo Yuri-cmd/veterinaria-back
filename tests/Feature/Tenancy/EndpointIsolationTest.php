@@ -156,6 +156,7 @@ function filasAjenas(array $z = []): array
         // Las sesiones son de cada usuario: la de otra persona (de otra clínica) no se puede cerrar.
         'POST auth/sessions/{session}/revoke' => ['POST', "auth/sessions/{$id('session')}/revoke", ['password' => 'secreto-123'], [404]],
         // Operaciones de la plataforma: una clínica no tiene el permiso ni siquiera sobre sí misma.
+        'GET platform/organizations' => ['GET', 'platform/organizations', [], [403]],
         'GET platform/plans' => ['GET', 'platform/plans', [], [403]],
         'GET platform/organizations/{organization}/plan' => ['GET', "platform/organizations/{$id('org')}/plan", [], [403]],
         'PUT platform/organizations/{organization}/plan' => ['PUT', "platform/organizations/{$id('org')}/plan", ['plan' => 'essential'], [403]],
@@ -181,6 +182,7 @@ function listadosPropios(string $sedeAlfa): array
         'GET branches' => 'branches',
         'GET holidays' => 'holidays?year=2026',
         'GET support-access' => 'support-access',
+        'GET organization/plan' => 'organization/plan',
         'GET audit/logs' => 'audit/logs?per_page=100',
         'GET audit/security-events' => 'audit/security-events?per_page=100',
         'GET audit/actors' => 'audit/actors',
