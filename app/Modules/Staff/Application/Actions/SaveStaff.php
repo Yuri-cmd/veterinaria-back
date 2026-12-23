@@ -36,7 +36,10 @@ final class SaveStaff
     public function update(Staff $staff, array $data, int $expectedVersion): Staff
     {
         $this->assertDocument($data['document_type'] ?? $staff->document_type, $data['document_number'] ?? $staff->document_number);
-        if (array_key_exists('user_id', $data)) {
+        if (array_key_exists('user_id', $data) && $data['user_id'] !== $staff->user_id) {
+            if (! $staff->isActive()) {
+                throw ValidationException::withMessages(['user_id' => ['Una persona dada de baja no puede cambiar su acceso.']]);
+            }
             $this->assertUser($data['user_id'], $staff->id);
         }
 
@@ -93,6 +96,9 @@ final class SaveStaff
         $organizationId = app(TenantContext::class)->organizationId();
         if ($user === null || $user->organization_id !== $organizationId) {
             throw ValidationException::withMessages(['user_id' => ['El usuario no existe en esta clínica.']]);
+        }
+        if (! $user->isActive()) {
+            throw ValidationException::withMessages(['user_id' => ['Ese usuario está suspendido. Reactívalo antes de vincularlo.']]);
         }
         $taken = Staff::query()->where('user_id', $userId)->when($staffId !== null, fn ($query) => $query->whereKeyNot($staffId))->exists();
         if ($taken) {

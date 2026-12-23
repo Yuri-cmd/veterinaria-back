@@ -4256,6 +4256,44 @@
                 }
             }
         },
+        "/staff/linkable-users": {
+            "get": {
+                "operationId": "staff.linkable-users",
+                "summary": "Usuarios de acceso que a\u00fan no est\u00e1n vinculados a ninguna ficha: lo que se ofrece al vincular. Solo nombre y correo",
+                "tags": [
+                    "Staff"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/User"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/staff/{staff}": {
             "get": {
                 "operationId": "staff.show",
@@ -6038,6 +6076,32 @@
                             "null"
                         ]
                     },
+                    "user": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "email": {
+                                "type": "string"
+                            },
+                            "status": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "email",
+                            "status"
+                        ]
+                    },
                     "status": {
                         "type": "string"
                     },
@@ -6079,6 +6143,7 @@
                     "document_number",
                     "job_title",
                     "user_id",
+                    "user",
                     "status",
                     "hired_at",
                     "terminated_at",

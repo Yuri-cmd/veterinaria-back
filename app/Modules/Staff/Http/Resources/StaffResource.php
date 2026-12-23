@@ -23,6 +23,7 @@ class StaffResource extends JsonResource
             'document_number' => $this->document_number,
             'job_title' => $this->job_title,
             'user_id' => $this->user_id,
+            'user' => $this->user === null ? null : ['id' => $this->user->id, 'name' => $this->user->name, 'email' => $this->user->email, 'status' => $this->user->status],
             'status' => $this->status,
             'hired_at' => $this->hired_at?->toDateString(),
             'terminated_at' => $this->terminated_at?->toIso8601ZuluString('microsecond'),

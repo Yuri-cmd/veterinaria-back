@@ -180,6 +180,7 @@ function listadosPropios(string $sedeAlfa): array
         'GET users/options' => 'users/options',
         'GET roles' => 'roles',
         'GET staff' => 'staff?status=active',
+        'GET staff/linkable-users' => 'staff/linkable-users',
         'GET branches' => 'branches',
         'GET holidays' => 'holidays?year=2026',
         'GET support-access' => 'support-access',

@@ -189,3 +189,73 @@ it('no se elimina una especialidad asignada a alguien', function (): void {
 
     $this->deleteJson('/api/v1/catalogs/specialty/acupuntura')->assertStatus(409)->assertJsonPath('code', 'catalog_item_in_use');
 });
+
+it('la ficha muestra con qué usuario de acceso está vinculada', function (): void {
+    $c = clinicaConPersonal();
+    $ficha = fichaDe($c, $c['vet']);
+    $this->actingAs($c['admin']);
+
+    $this->getJson("/api/v1/staff/{$ficha->id}")->assertOk()
+        ->assertJsonPath('data.user.email', $c['vet']->email)
+        ->assertJsonPath('data.user.name', $c['vet']->name)
+        ->assertJsonMissingPath('data.user.password');
+    $lista = $this->getJson('/api/v1/staff?status=active')->assertOk()->json('data');
+    expect($lista[0]['user']['email'])->toBe($c['vet']->email);
+});
+
+it('ofrece para vincular solo usuarios activos de la clínica que aún no tienen ficha', function (): void {
+    $c = clinicaConPersonal();
+    fichaDe($c, $c['vet']);
+    $suspendido = User::query()->create([
+        'name' => 'Suspendido', 'email' => 'susp@alfa.test', 'password' => 'secreto-123',
+        'status' => User::STATUS_SUSPENDED, 'organization_id' => $c['organization']->id,
+    ]);
+    $this->actingAs($c['admin']);
+
+    $correos = collect($this->getJson('/api/v1/staff/linkable-users')->assertOk()->json('data'))->pluck('email')->all();
+
+    expect($correos)->toContain($c['recepcion']->email, $c['director']->email, $c['admin']->email)
+        ->not->toContain($c['vet']->email)
+        ->not->toContain($suspendido->email);
+    $this->getJson('/api/v1/staff/linkable-users')->assertOk()->assertJsonMissingPath('data.0.password');
+});
+
+it('vincula y desvincula un usuario de acceso desde la ficha', function (): void {
+    $c = clinicaConPersonal();
+    $this->actingAs($c['admin']);
+    $ficha = $this->postJson('/api/v1/staff', ['full_name' => 'Rosa Quispe', 'document_type' => 'dni', 'document_number' => '45678913'])
+        ->assertCreated()->assertJsonPath('data.user', null)->json('data');
+
+    $vinculada = $this->putJson("/api/v1/staff/{$ficha['id']}", ['user_id' => $c['recepcion']->id, 'lock_version' => 0])
+        ->assertOk()->assertJsonPath('data.user.email', $c['recepcion']->email)->json('data');
+
+    $this->putJson("/api/v1/staff/{$ficha['id']}", ['user_id' => null, 'lock_version' => $vinculada['lock_version']])
+        ->assertOk()->assertJsonPath('data.user', null);
+});
+
+it('un usuario no se vincula a dos fichas, ni suspendido, ni a una persona dada de baja', function (): void {
+    $c = clinicaConPersonal();
+    fichaDe($c, $c['vet']);
+    $suspendido = User::query()->create([
+        'name' => 'Suspendido', 'email' => 'susp@alfa.test', 'password' => 'secreto-123',
+        'status' => User::STATUS_SUSPENDED, 'organization_id' => $c['organization']->id,
+    ]);
+    $this->actingAs($c['admin']);
+    $otra = $this->postJson('/api/v1/staff', ['full_name' => 'Otra Persona', 'document_type' => 'dni', 'document_number' => '45678914'])->json('data');
+
+    $this->putJson("/api/v1/staff/{$otra['id']}", ['user_id' => $c['vet']->id, 'lock_version' => 0])
+        ->assertUnprocessable()->assertJsonValidationErrors('user_id');
+    $this->putJson("/api/v1/staff/{$otra['id']}", ['user_id' => $suspendido->id, 'lock_version' => 0])
+        ->assertUnprocessable()->assertJsonValidationErrors('user_id');
+
+    $this->postJson("/api/v1/staff/{$otra['id']}/offboard", ['note' => 'Renuncia voluntaria'])->assertOk();
+    $baja = Staff::query()->withoutGlobalScopes()->whereKey($otra['id'])->first();
+    $this->putJson("/api/v1/staff/{$otra['id']}", ['user_id' => $c['recepcion']->id, 'lock_version' => $baja->lock_version])
+        ->assertUnprocessable()->assertJsonValidationErrors('user_id');
+});
+
+it('solo quien administra el personal consulta los usuarios vinculables', function (): void {
+    $c = clinicaConPersonal();
+
+    $this->actingAs($c['recepcion'])->getJson('/api/v1/staff/linkable-users')->assertForbidden();
+});
