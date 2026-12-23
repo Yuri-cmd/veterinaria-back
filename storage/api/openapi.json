@@ -5238,7 +5238,16 @@
                             "null"
                         ],
                         "properties": {
+                            "id": {
+                                "type": "string"
+                            },
                             "organization_id": {
+                                "type": "string"
+                            },
+                            "organization_name": {
+                                "type": "string"
+                            },
+                            "reason": {
                                 "type": "string"
                             },
                             "expires_at": {
@@ -5246,7 +5255,10 @@
                             }
                         },
                         "required": [
+                            "id",
                             "organization_id",
+                            "organization_name",
+                            "reason",
                             "expires_at"
                         ]
                     },

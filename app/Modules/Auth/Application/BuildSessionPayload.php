@@ -10,6 +10,7 @@ use App\Modules\Auth\Application\Sessions\IdleLockPolicy;
 use App\Modules\Auth\Application\Sessions\SessionLock;
 use App\Modules\Auth\Domain\PermissionCatalog;
 use App\Modules\Organization\Models\Branch;
+use App\Modules\Organization\Models\Organization;
 use Illuminate\Http\Request;
 use Spatie\Permission\PermissionRegistrar;
 
@@ -31,7 +32,7 @@ final class BuildSessionPayload
 
     /**
      * @return array{
-     *     id: string, name: string, email: string, is_platform_admin: bool, support_access: array{organization_id: string, expires_at: string}|null,
+     *     id: string, name: string, email: string, is_platform_admin: bool, support_access: array{id: string, organization_id: string, organization_name: string, reason: string, expires_at: string}|null,
      *     organization: array{id: string, name: string, ruc: string, timezone: string, currency: string, locale: string}|null,
      *     branches: list<array{id: string, name: string, code: string}>,
      *     active_branch_id: string|null,
@@ -109,12 +110,24 @@ final class BuildSessionPayload
     }
 
     /**
-     * @return array{organization_id: string, expires_at: string}|null
+     * @return array{id: string, organization_id: string, organization_name: string, reason: string, expires_at: string}|null
      */
     private function supportAccess(User $user): ?array
     {
         $grant = $this->support->activeFor($user);
 
-        return $grant === null ? null : ['organization_id' => $grant->organization_id, 'expires_at' => $grant->expires_at->toIso8601ZuluString('microsecond')];
+        if ($grant === null) {
+            return null;
+        }
+
+        $organization = Organization::query()->find($grant->organization_id);
+
+        return [
+            'id' => $grant->id,
+            'organization_id' => $grant->organization_id,
+            'organization_name' => $organization instanceof Organization ? (string) ($organization->trade_name ?? $organization->legal_name) : '',
+            'reason' => $grant->reason,
+            'expires_at' => $grant->expires_at->toIso8601ZuluString('microsecond'),
+        ];
     }
 }

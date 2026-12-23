@@ -79,7 +79,11 @@ it('con el acceso abierto el soporte consulta la clínica, pero no modifica nada
     $this->postJson("/api/v1/branches/{$clinica['branch']->id}/areas", ['name' => 'X', 'code' => 'X', 'kind' => 'other'])->assertForbidden();
     $this->postJson('/api/v1/staff', [])->assertForbidden();
 
-    $this->getJson('/api/v1/auth/me')->assertJsonPath('data.support_access.organization_id', $clinica['organization']->id);
+    $sesion = $this->getJson('/api/v1/auth/me')->assertOk()->json('data.support_access');
+    expect($sesion['organization_id'])->toBe($clinica['organization']->id)
+        ->and($sesion['organization_name'])->not->toBe('')
+        ->and($sesion['reason'])->toBe(MOTIVO)
+        ->and($sesion['id'])->toBeString();
 });
 
 it('solo ve la clínica del acceso, no otras', function (): void {
