@@ -73,3 +73,14 @@ it('la plataforma lista todas las clínicas con su plan y su uso; una clínica n
         ->and(collect($data)->pluck('plan')->sort()->values()->all())->toBe(['complete', 'essential'])
         ->and(collect($data)->firstWhere('plan', 'essential')['branches'])->toBe(['used' => 1, 'limit' => 1]);
 });
+
+it('la sesión del personal de la plataforma lista sus permisos de plataforma y ninguno de clínica', function (): void {
+    $plataforma = User::factory()->create(['organization_id' => null, 'status' => 'active']);
+    $plataforma->forceFill(['is_platform_admin' => true])->save();
+    $this->actingAs($plataforma);
+
+    $session = $this->getJson('/api/v1/auth/me')->assertOk()->json('data');
+
+    expect($session['permissions'])->toBe(['platform.organizations.manage', 'platform.plans.manage', 'platform.support.break_glass'])
+        ->and($session['organization'])->toBeNull();
+});

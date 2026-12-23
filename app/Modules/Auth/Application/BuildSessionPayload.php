@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Modules\Auth\Application\Mfa\MfaPolicy;
 use App\Modules\Auth\Application\Sessions\IdleLockPolicy;
 use App\Modules\Auth\Application\Sessions\SessionLock;
+use App\Modules\Auth\Domain\PermissionCatalog;
 use App\Modules\Organization\Models\Branch;
 use Illuminate\Http\Request;
 use Spatie\Permission\PermissionRegistrar;
@@ -63,6 +64,11 @@ final class BuildSessionPayload
             $branches = $query->get(['id', 'name', 'code'])
                 ->map(fn (Branch $b): array => ['id' => $b->id, 'name' => $b->name, 'code' => $b->code])
                 ->all();
+        }
+
+        // El personal de la plataforma no tiene rol de clínica: sus permisos los concede el Gate (users.is_platform_admin).
+        if ($user->is_platform_admin) {
+            $permissions = PermissionCatalog::PLATFORM;
         }
 
         return [
