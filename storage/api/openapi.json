@@ -3801,13 +3801,17 @@
                                                     },
                                                     "locked": {
                                                         "type": "boolean"
+                                                    },
+                                                    "custom": {
+                                                        "type": "boolean"
                                                     }
                                                 },
                                                 "required": [
                                                     "name",
                                                     "permissions",
                                                     "users_count",
-                                                    "locked"
+                                                    "locked",
+                                                    "custom"
                                                 ]
                                             }
                                         },
@@ -3839,11 +3843,84 @@
                         "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
+            },
+            "post": {
+                "operationId": "roles.store",
+                "summary": "Crea un perfil propio de la cl\u00ednica, vac\u00edo o copiando los permisos de otro",
+                "tags": [
+                    "Role"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreRoleRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "permissions": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "users_count": {
+                                                    "type": "integer",
+                                                    "const": 0
+                                                },
+                                                "locked": {
+                                                    "type": "boolean"
+                                                },
+                                                "custom": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "name",
+                                                "permissions",
+                                                "users_count",
+                                                "locked",
+                                                "custom"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
             }
         },
         "/roles/{role}": {
             "put": {
                 "operationId": "roles.update",
+                "summary": "Cambia los permisos de un perfil y, si es propio de la cl\u00ednica, tambi\u00e9n su nombre",
                 "tags": [
                     "Role"
                 ],
@@ -3858,7 +3935,6 @@
                     }
                 ],
                 "requestBody": {
-                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
@@ -3890,13 +3966,17 @@
                                                 },
                                                 "locked": {
                                                     "type": "boolean"
+                                                },
+                                                "custom": {
+                                                    "type": "boolean"
                                                 }
                                             },
                                             "required": [
                                                 "name",
                                                 "permissions",
                                                 "users_count",
-                                                "locked"
+                                                "locked",
+                                                "custom"
                                             ]
                                         }
                                     },
@@ -3915,6 +3995,34 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "roles.destroy",
+                "summary": "Borra un perfil propio. Solo si nadie lo tiene: quitarlo en silencio dejar\u00eda a esas personas sin accesos",
+                "tags": [
+                    "Role"
+                ],
+                "parameters": [
+                    {
+                        "name": "role",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
             }
@@ -6234,6 +6342,28 @@
                 ],
                 "title": "StoreHolidayRequest"
             },
+            "StoreRoleRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "pattern": "^[\\pL\\pN][\\pL\\pN \\-]*$",
+                        "minLength": 3,
+                        "maxLength": 60
+                    },
+                    "copy_from": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 60
+                    }
+                },
+                "required": [
+                    "name"
+                ],
+                "title": "StoreRoleRequest"
+            },
             "StoreStaffRequest": {
                 "type": "object",
                 "properties": {
@@ -6546,6 +6676,13 @@
             "UpdateRoleRequest": {
                 "type": "object",
                 "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Cambiar solo el nombre (perfil personalizado) o solo los permisos, o ambos; algo hay que cambiar.",
+                        "pattern": "^[\\pL\\pN][\\pL\\pN \\-]*$",
+                        "minLength": 3,
+                        "maxLength": 60
+                    },
                     "permissions": {
                         "type": "array",
                         "items": {
@@ -6608,9 +6745,6 @@
                         "maxItems": 300
                     }
                 },
-                "required": [
-                    "permissions"
-                ],
                 "title": "UpdateRoleRequest"
             },
             "UpdateStaffRequest": {

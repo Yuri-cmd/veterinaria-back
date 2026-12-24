@@ -144,6 +144,7 @@ function filasAjenas(array $z = []): array
         'POST users/{user}/activate' => ['POST', "users/{$id('user')}/activate", [], [404]],
         // Los roles se buscan por nombre dentro de la clínica activa: uno que solo existe fuera no se encuentra.
         'PUT roles/{role}' => ['PUT', 'roles/rol_de_zeta', ['permissions' => []], [404]],
+        'DELETE roles/{role}' => ['DELETE', 'roles/rol_de_zeta', [], [404]],
         'POST inbox/tasks/{task}/start' => ['POST', "inbox/tasks/{$id('task')}/start", ['lock_version' => 0], [404]],
         'POST inbox/tasks/{task}/complete' => ['POST', "inbox/tasks/{$id('task')}/complete", ['lock_version' => 0], [404]],
         'POST inbox/tasks/{task}/cancel' => ['POST', "inbox/tasks/{$id('task')}/cancel", ['lock_version' => 0, 'note' => 'Intento ajeno'], [404]],
@@ -210,6 +211,7 @@ function escriturasPropias(string $sedeAlfa): array
         'POST staff' => ['POST', 'staff', ['full_name' => 'Persona Alfa', 'document_type' => 'dni', 'document_number' => '70000003']],
         'POST catalogs/{catalog}' => ['POST', 'catalogs/species', ['code' => 'alfa_especie', 'name' => 'Especie Alfa']],
         'PUT organization/security' => ['PUT', 'organization/security', ['idle_lock_minutes' => 10]],
+        'POST roles' => ['POST', 'roles', ['name' => 'Perfil Alfa']],
     ];
 }
 

@@ -213,3 +213,94 @@ it('el rol de administración está protegido y no se conceden permisos de plata
     $this->putJson('/api/v1/roles/receptionist', ['permissions' => ['platform.plans.manage']])->assertUnprocessable()->assertJsonValidationErrors('permissions.0');
     $this->putJson('/api/v1/roles/rol_ajeno', ['permissions' => []])->assertNotFound();
 });
+
+it('crea un perfil propio, vacío o copiando otro, y siempre con la bandeja y los catálogos', function (): void {
+    $clinica = clinicaConUsuarios();
+    $this->actingAs($clinica['admin']);
+
+    $vacio = $this->postJson('/api/v1/roles', ['name' => '  Auxiliar   de farmacia '])->assertCreated()
+        ->assertJsonPath('data.name', 'Auxiliar de farmacia')->assertJsonPath('data.custom', true)->assertJsonPath('data.users_count', 0);
+    expect($vacio->json('data.permissions'))->toBe(['catalogs.catalog.view', 'tasks.inbox.view']);
+
+    $copia = $this->postJson('/api/v1/roles', ['name' => 'Recepción extendida', 'copy_from' => 'receptionist'])->assertCreated();
+    expect($copia->json('data.permissions'))->toContain('clients.client.view', 'tasks.inbox.view');
+
+    $lista = collect($this->getJson('/api/v1/roles')->json('data'));
+    expect($lista->firstWhere('name', 'receptionist')['custom'])->toBeFalse()
+        ->and($lista->firstWhere('name', 'Auxiliar de farmacia')['custom'])->toBeTrue();
+    expect(DB::table('audit_logs')->where('action', 'role.created')->where('organization_id', $clinica['organization']->id)->count())->toBe(2);
+});
+
+it('no acepta nombres repetidos, parecidos a un perfil base ni con símbolos', function (): void {
+    $clinica = clinicaConUsuarios();
+    $this->actingAs($clinica['admin']);
+
+    $this->postJson('/api/v1/roles', ['name' => 'Auxiliar'])->assertCreated();
+    $this->postJson('/api/v1/roles', ['name' => 'auxiliar'])->assertUnprocessable()->assertJsonValidationErrors('name');
+    $this->postJson('/api/v1/roles', ['name' => 'Receptionist'])->assertUnprocessable()->assertJsonValidationErrors('name');
+    $this->postJson('/api/v1/roles', ['name' => 'Rol <script>'])->assertUnprocessable()->assertJsonValidationErrors('name');
+    $this->postJson('/api/v1/roles', ['name' => 'ab'])->assertUnprocessable()->assertJsonValidationErrors('name');
+    $this->postJson('/api/v1/roles', ['name' => 'Copiado', 'copy_from' => 'clinic_admin'])->assertUnprocessable()->assertJsonValidationErrors('copy_from');
+    $this->postJson('/api/v1/roles', ['name' => 'Copiado', 'copy_from' => 'rol_ajeno'])->assertNotFound();
+});
+
+it('renombra un perfil propio, pero no uno base', function (): void {
+    $clinica = clinicaConUsuarios();
+    $this->actingAs($clinica['admin']);
+    $this->postJson('/api/v1/roles', ['name' => 'Auxiliar'])->assertCreated();
+
+    $this->putJson('/api/v1/roles/Auxiliar', ['name' => 'Auxiliar clínico'])->assertOk()
+        ->assertJsonPath('data.name', 'Auxiliar clínico')->assertJsonPath('data.permissions', ['catalogs.catalog.view', 'tasks.inbox.view']);
+    $this->putJson('/api/v1/roles/receptionist', ['name' => 'Recepción'])->assertUnprocessable()->assertJsonPath('code', 'role_not_renamable');
+    $this->putJson('/api/v1/roles/Auxiliar clínico', ['name' => 'Receptionist'])->assertUnprocessable()->assertJsonValidationErrors('name');
+    expect(DB::table('audit_logs')->where('action', 'role.renamed')->count())->toBe(1);
+});
+
+it('un perfil propio conserva la bandeja y los catálogos aunque se desmarquen', function (): void {
+    $clinica = clinicaConUsuarios();
+    $this->actingAs($clinica['admin']);
+    $this->postJson('/api/v1/roles', ['name' => 'Auxiliar'])->assertCreated();
+
+    $this->putJson('/api/v1/roles/Auxiliar', ['permissions' => ['clients.client.view']])->assertOk()
+        ->assertJsonPath('data.permissions', ['catalogs.catalog.view', 'clients.client.view', 'tasks.inbox.view']);
+});
+
+it('solo se borra un perfil propio y que nadie tenga', function (): void {
+    $clinica = clinicaConUsuarios();
+    $this->actingAs($clinica['admin']);
+    $this->postJson('/api/v1/roles', ['name' => 'Auxiliar'])->assertCreated();
+    $this->postJson('/api/v1/roles', ['name' => 'Pasante'])->assertCreated();
+    $this->putJson("/api/v1/users/{$clinica['recepcion']->id}", ['roles' => ['Pasante'], 'branch_ids' => [$clinica['branchId']]])->assertOk();
+
+    $this->deleteJson('/api/v1/roles/Pasante')->assertConflict()->assertJsonPath('code', 'role_in_use');
+    $this->deleteJson('/api/v1/roles/receptionist')->assertForbidden();
+    $this->deleteJson('/api/v1/roles/clinic_admin')->assertForbidden();
+    $this->deleteJson('/api/v1/roles/Auxiliar')->assertNoContent();
+    $this->deleteJson('/api/v1/roles/Auxiliar')->assertNotFound();
+    expect(collect($this->getJson('/api/v1/roles')->json('data'))->pluck('name'))->not->toContain('Auxiliar')->toContain('Pasante');
+    expect(DB::table('audit_logs')->where('action', 'role.deleted')->count())->toBe(1);
+});
+
+it('un perfil propio se puede asignar a un usuario y sus permisos le aplican', function (): void {
+    $clinica = clinicaConUsuarios();
+    $this->actingAs($clinica['admin']);
+    $this->postJson('/api/v1/roles', ['name' => 'Solo clientes'])->assertCreated();
+    $this->putJson('/api/v1/roles/Solo clientes', ['permissions' => ['clients.client.view']])->assertOk();
+    $this->putJson("/api/v1/users/{$clinica['recepcion']->id}", ['roles' => ['Solo clientes'], 'branch_ids' => [$clinica['branchId']]])->assertOk();
+
+    app(PermissionRegistrar::class)->setPermissionsTeamId($clinica['organization']->id);
+    $recepcion = $clinica['recepcion']->fresh();
+    expect($recepcion->can('clients.client.view'))->toBeTrue()->and($recepcion->can('clients.client.create'))->toBeFalse();
+});
+
+it('los perfiles propios de una clínica no existen en otra', function (): void {
+    $alfa = clinicaConUsuarios();
+    $beta = clinicaConUsuarios('20987654321', 'beta');
+    $this->actingAs($alfa['admin']);
+    $this->postJson('/api/v1/roles', ['name' => 'Auxiliar'])->assertCreated();
+
+    $this->actingAs($beta['admin']);
+    expect(collect($this->getJson('/api/v1/roles')->json('data'))->pluck('name'))->not->toContain('Auxiliar');
+    $this->deleteJson('/api/v1/roles/Auxiliar')->assertNotFound();
+    $this->postJson('/api/v1/roles', ['name' => 'Auxiliar'])->assertCreated();
+});
