@@ -3324,6 +3324,70 @@
                         "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
+            },
+            "post": {
+                "operationId": "platform.organizations.store",
+                "summary": "Alta de una cl\u00ednica desde la plataforma: organizaci\u00f3n, primera sede, administrador y roles base.\nEl administrador no recibe contrase\u00f1a: le llega un enlace para crear la suya",
+                "tags": [
+                    "PlatformOrganization"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OnboardOrganizationRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "name": {},
+                                                "ruc": {
+                                                    "type": "string"
+                                                },
+                                                "admin_email": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "ruc",
+                                                "admin_email"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
             }
         },
         "/platform/plans": {
@@ -5863,6 +5927,58 @@
                     "note"
                 ],
                 "title": "OffboardStaffRequest"
+            },
+            "OnboardOrganizationRequest": {
+                "type": "object",
+                "properties": {
+                    "legal_name": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 200
+                    },
+                    "trade_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 200
+                    },
+                    "ruc": {
+                        "type": "string"
+                    },
+                    "branch_name": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 150
+                    },
+                    "admin_name": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 150
+                    },
+                    "admin_email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 190
+                    },
+                    "plan": {
+                        "type": "string",
+                        "enum": [
+                            "essential",
+                            "professional",
+                            "complete"
+                        ]
+                    }
+                },
+                "required": [
+                    "legal_name",
+                    "ruc",
+                    "branch_name",
+                    "admin_name",
+                    "admin_email",
+                    "plan"
+                ],
+                "title": "OnboardOrganizationRequest"
             },
             "ResetPasswordRequest": {
                 "type": "object",

@@ -159,6 +159,7 @@ function filasAjenas(array $z = []): array
         'POST auth/sessions/{session}/revoke' => ['POST', "auth/sessions/{$id('session')}/revoke", ['password' => 'secreto-123'], [404]],
         // Operaciones de la plataforma: una clínica no tiene el permiso ni siquiera sobre sí misma.
         'GET platform/organizations' => ['GET', 'platform/organizations', [], [403]],
+        'POST platform/organizations' => ['POST', 'platform/organizations', ['legal_name' => 'Clínica Intrusa', 'ruc' => '20100070970', 'branch_name' => 'Sede', 'admin_name' => 'Intruso', 'admin_email' => 'intruso@alfa.test', 'plan' => 'complete'], [403]],
         'GET platform/plans' => ['GET', 'platform/plans', [], [403]],
         'GET platform/organizations/{organization}/plan' => ['GET', "platform/organizations/{$id('org')}/plan", [], [403]],
         'PUT platform/organizations/{organization}/plan' => ['PUT', "platform/organizations/{$id('org')}/plan", ['plan' => 'essential'], [403]],

@@ -10,6 +10,7 @@ use App\Modules\Auth\Application\Actions\SeedOrganizationRoles;
 use App\Modules\Organization\Models\Branch;
 use App\Modules\Organization\Models\Organization;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Spatie\Permission\PermissionRegistrar;
 
 /**
@@ -24,7 +25,7 @@ final class OnboardOrganization
     ) {}
 
     /**
-     * @param  array{legal_name: string, trade_name?: string|null, ruc: string, branch_name: string, branch_code: string, admin_name: string, admin_email: string, admin_password: string, plan?: string}  $data
+     * @param  array{legal_name: string, trade_name?: string|null, ruc: string, branch_name: string, branch_code: string, admin_name: string, admin_email: string, admin_password?: string|null, plan?: string}  $data
      * @return array{organization: Organization, branch: Branch, admin: User}
      */
     public function handle(array $data): array
@@ -48,7 +49,8 @@ final class OnboardOrganization
                 $admin = User::query()->create([
                     'name' => $data['admin_name'],
                     'email' => mb_strtolower(trim($data['admin_email'])),
-                    'password' => $data['admin_password'],
+                    // Sin contraseña (alta desde pantalla), la persona crea la suya con el enlace de invitación.
+                    'password' => $data['admin_password'] ?? Str::random(48),
                     'status' => User::STATUS_ACTIVE,
                     'organization_id' => $organization->id,
                 ]);

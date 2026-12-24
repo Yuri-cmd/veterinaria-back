@@ -49,6 +49,7 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function (): void {
 
     Route::prefix('platform')->name('platform.')->middleware('can:platform.plans.manage')->group(function (): void {
         Route::get('organizations', [PlatformOrganizationController::class, 'index'])->name('organizations.index');
+        Route::post('organizations', [PlatformOrganizationController::class, 'store'])->middleware('can:platform.organizations.manage')->name('organizations.store');
         Route::get('plans', [PlatformPlanController::class, 'catalog'])->name('plans.index');
         Route::get('organizations/{organization}/plan', [PlatformPlanController::class, 'show'])->name('organizations.plan.show');
         Route::put('organizations/{organization}/plan', [PlatformPlanController::class, 'setPlan'])->name('organizations.plan.update');
