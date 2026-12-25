@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Support\CommittedTestCase;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)
@@ -9,3 +10,9 @@ pest()->extend(TestCase::class)
 
 pest()->extend(TestCase::class)
     ->in('Arch');
+
+pest()->extend(CommittedTestCase::class)
+    ->afterEach(fn () => $this->truncateAfterTest())
+    ->in('Committed');
+
+require_once __DIR__.'/Support/ClientFixtures.php';

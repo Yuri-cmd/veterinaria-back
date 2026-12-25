@@ -8,6 +8,7 @@ use App\Core\Tasks\Assignee;
 use App\Core\Tasks\Tasks;
 use App\Core\Tenancy\TenantContext;
 use App\Models\User;
+use App\Modules\Clients\Application\Actions\SaveClient;
 use App\Modules\Organization\Application\Actions\OnboardOrganization;
 use App\Modules\Organization\Models\Area;
 use App\Modules\Organization\Models\Holiday;
@@ -66,6 +67,7 @@ function dosClinicas(): array
     $feriado = $dentroDeZeta(fn (): Holiday => Holiday::query()->create(['date' => '2026-12-30', 'name' => 'Feriado Zeta']));
     $ficha = $dentroDeZeta(fn (): Staff => Staff::query()->create(['full_name' => 'Persona Zeta', 'document_type' => 'dni', 'document_number' => '70000001']));
     $credencial = $dentroDeZeta(fn () => app(ManageCredentials::class)->add($ficha, 'ZETA-1', '2027-12-31'));
+    $cliente = $dentroDeZeta(fn () => app(SaveClient::class)->create(['kind' => 'person', 'full_name' => 'Cliente Zeta', 'document_type' => 'dni', 'document_number' => '70000009', 'contacts' => [['type' => 'phone', 'value' => '955000111']]], true));
     $tarea = $dentroDeZeta(fn () => app(Tasks::class)->open('demo.task', 'Tarea Zeta', Assignee::role('clinic_admin')));
     $alerta = $dentroDeZeta(fn () => app(Alerts::class)->raise('demo.alert', 'pruebas', AlertSeverity::Warning, 'Alerta Zeta', Assignee::role('clinic_admin')));
     $dentroDeZeta(fn () => app(Catalogs::class)->create('species', ['code' => 'zeta_especie', 'name' => 'Especie Zeta']));
@@ -83,9 +85,9 @@ function dosClinicas(): array
         'ids' => [
             'org' => $orgZeta, 'branch' => $zeta['branch']->id, 'admin' => $zeta['admin']->id, 'user' => $vetZeta->id,
             'area' => $area->id, 'resource' => $recurso->id, 'holiday' => $feriado->id, 'staff' => $ficha->id,
-            'credential' => $credencial->id, 'task' => $tarea->id, 'alert' => $alerta->id, 'grant' => $acceso->id, 'session' => $sesion,
+            'credential' => $credencial->id, 'client' => $cliente->id, 'task' => $tarea->id, 'alert' => $alerta->id, 'grant' => $acceso->id, 'session' => $sesion,
         ],
-        'marcas' => ['Zona Zeta', 'Sala Zeta', 'Feriado Zeta', 'Persona Zeta', 'ZETA-1', 'Tarea Zeta', 'Alerta Zeta', 'Especie Zeta', 'zeta_especie', 'vet@zeta.test', 'admin@zeta.test', 'Veterinaria Zeta', 'Sede zeta', 'Clínica zeta'],
+        'marcas' => ['Zona Zeta', 'Sala Zeta', 'Feriado Zeta', 'Persona Zeta', 'Cliente Zeta', '70000009', '955000111', 'ZETA-1', 'Tarea Zeta', 'Alerta Zeta', 'Especie Zeta', 'zeta_especie', 'vet@zeta.test', 'admin@zeta.test', 'Veterinaria Zeta', 'Sede zeta', 'Clínica zeta'],
     ];
 }
 
@@ -130,6 +132,8 @@ function filasAjenas(array $z = []): array
         'PUT branches/{branch}/hours' => ['PUT', "branches/{$id('branch')}/hours", ['ranges' => []], [404]],
         'GET branches/{branch}/calendar' => ['GET', "branches/{$id('branch')}/calendar?date=2026-12-24", [], [404]],
         'DELETE holidays/{holiday}' => ['DELETE', "holidays/{$id('holiday')}", [], [404]],
+        'GET clients/{client}' => ['GET', "clients/{$id('client')}", [], [404]],
+        'PUT clients/{client}' => ['PUT', "clients/{$id('client')}", ['full_name' => 'Hackeado Zeta', 'lock_version' => 0], [404]],
         'GET staff/{staff}' => ['GET', "staff/{$id('staff')}", [], [404]],
         'PUT staff/{staff}' => ['PUT', "staff/{$id('staff')}", ['full_name' => 'Hackeada Zeta', 'lock_version' => 0], [404]],
         'POST staff/{staff}/credentials' => ['POST', "staff/{$id('staff')}/credentials", ['number' => 'HACK-1'], [404]],
@@ -193,6 +197,8 @@ function listadosPropios(string $sedeAlfa): array
         'GET inbox/tasks' => 'inbox/tasks?status=pending',
         'GET inbox/alerts' => 'inbox/alerts',
         'GET inbox/summary' => 'inbox/summary',
+        // Por dígitos (LIKE): el FULLTEXT no ve filas sin confirmar; ese camino se prueba en tests/Committed.
+        'GET clients' => 'clients?q=700000&status=all',
         'GET catalogs/{catalog}' => 'catalogs/species?include_inactive=1',
         // Con una sede propia, las consultas por sede solo muestran lo de esa sede.
         'GET_PROPIA branches/{branch}/areas' => "branches/{$sedeAlfa}/areas?include_inactive=1",
@@ -213,6 +219,8 @@ function escriturasPropias(string $sedeAlfa): array
         'POST catalogs/{catalog}' => ['POST', 'catalogs/species', ['code' => 'alfa_especie', 'name' => 'Especie Alfa']],
         'PUT organization/security' => ['PUT', 'organization/security', ['idle_lock_minutes' => 10]],
         'POST roles' => ['POST', 'roles', ['name' => 'Perfil Alfa']],
+        'POST clients' => ['POST', 'clients', ['kind' => 'person', 'full_name' => 'Cliente Alfa', 'document_type' => 'dni', 'document_number' => '70000010']],
+        'POST clients/duplicate-check' => ['POST', 'clients/duplicate-check', ['full_name' => 'Cliente Zeta', 'document_type' => 'dni', 'document_number' => '70000009', 'contacts' => [['type' => 'phone', 'value' => '955000111']]]],
     ];
 }
 

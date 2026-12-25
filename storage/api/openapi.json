@@ -1298,6 +1298,365 @@
                 }
             }
         },
+        "/clients": {
+            "get": {
+                "operationId": "clients.index",
+                "summary": "Lista y b\u00fasqueda unificada (`q`): activos por defecto; `status=inactive|all` para los dem\u00e1s",
+                "tags": [
+                    "Client"
+                ],
+                "parameters": [
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "default": 25
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `ClientSummaryResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ClientSummaryResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "path",
+                                                "per_page",
+                                                "to"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "clients.store",
+                "tags": [
+                    "Client"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreClientRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`ClientResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ClientResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/clients/duplicate-check": {
+            "post": {
+                "operationId": "clients.duplicates",
+                "summary": "Antes de crear: \u00bfhay alguien que podr\u00eda ser el mismo cliente? Devuelve hasta 5 coincidencias con su motivo",
+                "tags": [
+                    "Client"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DuplicateCheckRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "full_name": {
+                                                        "type": "string"
+                                                    },
+                                                    "document_type": {
+                                                        "type": "string"
+                                                    },
+                                                    "document_number": {
+                                                        "type": "string"
+                                                    },
+                                                    "status": {
+                                                        "type": "string"
+                                                    },
+                                                    "reasons": {
+                                                        "type": "array",
+                                                        "items": {}
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "full_name",
+                                                    "document_type",
+                                                    "document_number",
+                                                    "status",
+                                                    "reasons"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/clients/{client}": {
+            "get": {
+                "operationId": "clients.show",
+                "tags": [
+                    "Client"
+                ],
+                "parameters": [
+                    {
+                        "name": "client",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ClientResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ClientResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "clients.update",
+                "tags": [
+                    "Client"
+                ],
+                "parameters": [
+                    {
+                        "name": "client",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateClientRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ClientResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ClientResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/staff/{staff}/credentials": {
             "post": {
                 "operationId": "staff.credentials.store",
@@ -5775,6 +6134,213 @@
                 ],
                 "title": "CatalogItemResource"
             },
+            "ClientResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "full_name": {
+                        "type": "string"
+                    },
+                    "trade_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "document_type": {
+                        "type": "string"
+                    },
+                    "document_number": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "preferred_channel": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "preferred_schedule": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "operational_opt_in": {
+                        "type": "boolean"
+                    },
+                    "marketing_opt_in": {
+                        "type": "boolean"
+                    },
+                    "marketing_opt_in_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "contacts": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "type": {
+                                    "type": "string"
+                                },
+                                "value": {
+                                    "type": "string"
+                                },
+                                "normalized_value": {
+                                    "type": "string"
+                                },
+                                "label": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "is_primary": {
+                                    "type": "boolean"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "type",
+                                "value",
+                                "normalized_value",
+                                "label",
+                                "is_primary"
+                            ]
+                        }
+                    },
+                    "addresses": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "label": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "line": {
+                                    "type": "string"
+                                },
+                                "ubigeo_code": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "reference": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "is_primary": {
+                                    "type": "boolean"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "label",
+                                "line",
+                                "ubigeo_code",
+                                "reference",
+                                "is_primary"
+                            ]
+                        }
+                    },
+                    "lock_version": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "id",
+                    "kind",
+                    "full_name",
+                    "trade_name",
+                    "document_type",
+                    "document_number",
+                    "status",
+                    "preferred_channel",
+                    "preferred_schedule",
+                    "operational_opt_in",
+                    "marketing_opt_in",
+                    "marketing_opt_in_at",
+                    "contacts",
+                    "addresses",
+                    "lock_version"
+                ],
+                "title": "ClientResource"
+            },
+            "ClientSummaryResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "full_name": {
+                        "type": "string"
+                    },
+                    "trade_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "document_type": {
+                        "type": "string"
+                    },
+                    "document_number": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "primary_phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "primary_email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "kind",
+                    "full_name",
+                    "trade_name",
+                    "document_type",
+                    "document_number",
+                    "status",
+                    "primary_phone",
+                    "primary_email"
+                ],
+                "title": "ClientSummaryResource"
+            },
             "ConfirmPasswordRequest": {
                 "type": "object",
                 "properties": {
@@ -5833,6 +6399,67 @@
                     "verified_at"
                 ],
                 "title": "CredentialResource"
+            },
+            "DuplicateCheckRequest": {
+                "type": "object",
+                "properties": {
+                    "full_name": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 200
+                    },
+                    "document_type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 60
+                    },
+                    "document_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 20
+                    },
+                    "contacts": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "type": {
+                                    "type": "string",
+                                    "enum": [
+                                        "phone",
+                                        "whatsapp",
+                                        "email"
+                                    ]
+                                },
+                                "value": {
+                                    "type": "string",
+                                    "maxLength": 190
+                                }
+                            },
+                            "required": [
+                                "type",
+                                "value"
+                            ]
+                        },
+                        "maxItems": 10
+                    },
+                    "ignore_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "minLength": 26,
+                        "maxLength": 26
+                    }
+                },
+                "required": [
+                    "full_name"
+                ],
+                "title": "DuplicateCheckRequest"
             },
             "ForgotPasswordRequest": {
                 "type": "object",
@@ -6410,6 +7037,151 @@
                 ],
                 "title": "StoreCatalogItemRequest"
             },
+            "StoreClientRequest": {
+                "type": "object",
+                "properties": {
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "person",
+                            "company"
+                        ]
+                    },
+                    "full_name": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 200
+                    },
+                    "trade_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 200
+                    },
+                    "document_type": {
+                        "type": "string",
+                        "maxLength": 60
+                    },
+                    "document_number": {
+                        "type": "string",
+                        "maxLength": 20
+                    },
+                    "acknowledge_duplicates": {
+                        "type": "boolean",
+                        "description": "La persona que registra confirma que, pese a las coincidencias, es un cliente distinto."
+                    },
+                    "preferred_channel": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "phone",
+                            "whatsapp",
+                            "email",
+                            "sms",
+                            null
+                        ]
+                    },
+                    "preferred_schedule": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 200
+                    },
+                    "operational_opt_in": {
+                        "type": "boolean"
+                    },
+                    "marketing_opt_in": {
+                        "type": "boolean"
+                    },
+                    "contacts": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "type": {
+                                    "type": "string",
+                                    "enum": [
+                                        "phone",
+                                        "whatsapp",
+                                        "email"
+                                    ]
+                                },
+                                "value": {
+                                    "type": "string",
+                                    "maxLength": 190
+                                },
+                                "label": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 60
+                                },
+                                "is_primary": {
+                                    "type": "boolean"
+                                }
+                            },
+                            "required": [
+                                "type",
+                                "value"
+                            ]
+                        },
+                        "maxItems": 10
+                    },
+                    "addresses": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "label": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 60
+                                },
+                                "line": {
+                                    "type": "string",
+                                    "minLength": 3,
+                                    "maxLength": 250
+                                },
+                                "ubigeo_code": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "pattern": "^\\d{6}$"
+                                },
+                                "reference": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 200
+                                },
+                                "is_primary": {
+                                    "type": "boolean"
+                                }
+                            },
+                            "required": [
+                                "line"
+                            ]
+                        },
+                        "maxItems": 5
+                    }
+                },
+                "required": [
+                    "kind",
+                    "full_name",
+                    "document_type",
+                    "document_number"
+                ],
+                "title": "StoreClientRequest"
+            },
             "StoreCredentialRequest": {
                 "type": "object",
                 "properties": {
@@ -6774,6 +7546,155 @@
                     }
                 },
                 "title": "UpdateCatalogItemRequest"
+            },
+            "UpdateClientRequest": {
+                "type": "object",
+                "properties": {
+                    "lock_version": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "person",
+                            "company"
+                        ]
+                    },
+                    "full_name": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 200
+                    },
+                    "trade_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 200
+                    },
+                    "document_type": {
+                        "type": "string",
+                        "maxLength": 60
+                    },
+                    "document_number": {
+                        "type": "string",
+                        "maxLength": 20
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "active",
+                            "inactive"
+                        ]
+                    },
+                    "preferred_channel": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "phone",
+                            "whatsapp",
+                            "email",
+                            "sms",
+                            null
+                        ]
+                    },
+                    "preferred_schedule": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 200
+                    },
+                    "operational_opt_in": {
+                        "type": "boolean"
+                    },
+                    "marketing_opt_in": {
+                        "type": "boolean"
+                    },
+                    "contacts": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "type": {
+                                    "type": "string",
+                                    "enum": [
+                                        "phone",
+                                        "whatsapp",
+                                        "email"
+                                    ]
+                                },
+                                "value": {
+                                    "type": "string",
+                                    "maxLength": 190
+                                },
+                                "label": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 60
+                                },
+                                "is_primary": {
+                                    "type": "boolean"
+                                }
+                            },
+                            "required": [
+                                "type",
+                                "value"
+                            ]
+                        },
+                        "maxItems": 10
+                    },
+                    "addresses": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "label": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 60
+                                },
+                                "line": {
+                                    "type": "string",
+                                    "minLength": 3,
+                                    "maxLength": 250
+                                },
+                                "ubigeo_code": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "pattern": "^\\d{6}$"
+                                },
+                                "reference": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 200
+                                },
+                                "is_primary": {
+                                    "type": "boolean"
+                                }
+                            },
+                            "required": [
+                                "line"
+                            ]
+                        },
+                        "maxItems": 5
+                    }
+                },
+                "required": [
+                    "lock_version"
+                ],
+                "title": "UpdateClientRequest"
             },
             "UpdateOrganizationSecurityRequest": {
                 "type": "object",
