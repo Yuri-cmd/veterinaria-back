@@ -14,6 +14,7 @@ use App\Modules\Organization\Models\Area;
 use App\Modules\Organization\Models\Holiday;
 use App\Modules\Organization\Models\Resource;
 use App\Modules\Patients\Application\Actions\SavePatient;
+use App\Modules\Patients\Application\Actions\SavePatientBackground;
 use App\Modules\Staff\Application\Actions\ManageCredentials;
 use App\Modules\Staff\Models\Staff;
 use Illuminate\Support\Facades\DB;
@@ -70,6 +71,8 @@ function dosClinicas(): array
     $credencial = $dentroDeZeta(fn () => app(ManageCredentials::class)->add($ficha, 'ZETA-1', '2027-12-31'));
     $cliente = $dentroDeZeta(fn () => app(SaveClient::class)->create(['kind' => 'person', 'full_name' => 'Cliente Zeta', 'document_type' => 'dni', 'document_number' => '70000009', 'contacts' => [['type' => 'phone', 'value' => '955000111']]], true));
     $paciente = $dentroDeZeta(fn () => app(SavePatient::class)->create(['name' => 'Paciente Zeta', 'species' => 'dog', 'microchip' => '900000000000099', 'owners' => [['client_id' => $cliente->id]]]));
+    $antecedente = $dentroDeZeta(fn () => app(SavePatientBackground::class)->addHistory($paciente, ['kind' => 'medical', 'title' => 'Antecedente Zeta', 'source' => 'owner'], false));
+    $alergia = $dentroDeZeta(fn () => app(SavePatientBackground::class)->addAllergy($paciente, ['category' => 'drug', 'substance' => 'Alergia Zeta', 'severity' => 'mild', 'source' => 'owner'], false));
     $tarea = $dentroDeZeta(fn () => app(Tasks::class)->open('demo.task', 'Tarea Zeta', Assignee::role('clinic_admin')));
     $alerta = $dentroDeZeta(fn () => app(Alerts::class)->raise('demo.alert', 'pruebas', AlertSeverity::Warning, 'Alerta Zeta', Assignee::role('clinic_admin')));
     $dentroDeZeta(fn () => app(Catalogs::class)->create('species', ['code' => 'zeta_especie', 'name' => 'Especie Zeta']));
@@ -87,9 +90,9 @@ function dosClinicas(): array
         'ids' => [
             'org' => $orgZeta, 'branch' => $zeta['branch']->id, 'admin' => $zeta['admin']->id, 'user' => $vetZeta->id,
             'area' => $area->id, 'resource' => $recurso->id, 'holiday' => $feriado->id, 'staff' => $ficha->id,
-            'credential' => $credencial->id, 'client' => $cliente->id, 'patient' => $paciente->id, 'task' => $tarea->id, 'alert' => $alerta->id, 'grant' => $acceso->id, 'session' => $sesion,
+            'credential' => $credencial->id, 'client' => $cliente->id, 'patient' => $paciente->id, 'history' => $antecedente->id, 'allergy' => $alergia->id, 'task' => $tarea->id, 'alert' => $alerta->id, 'grant' => $acceso->id, 'session' => $sesion,
         ],
-        'marcas' => ['Zona Zeta', 'Sala Zeta', 'Feriado Zeta', 'Persona Zeta', 'Cliente Zeta', '70000009', '955000111', 'Paciente Zeta', '900000000000099', 'ZETA-1', 'Tarea Zeta', 'Alerta Zeta', 'Especie Zeta', 'zeta_especie', 'vet@zeta.test', 'admin@zeta.test', 'Veterinaria Zeta', 'Sede zeta', 'Clínica zeta'],
+        'marcas' => ['Zona Zeta', 'Sala Zeta', 'Feriado Zeta', 'Persona Zeta', 'Cliente Zeta', '70000009', '955000111', 'Paciente Zeta', 'Antecedente Zeta', 'Alergia Zeta', '900000000000099', 'ZETA-1', 'Tarea Zeta', 'Alerta Zeta', 'Especie Zeta', 'zeta_especie', 'vet@zeta.test', 'admin@zeta.test', 'Veterinaria Zeta', 'Sede zeta', 'Clínica zeta'],
     ];
 }
 
@@ -140,6 +143,14 @@ function filasAjenas(array $z = []): array
         'PUT patients/{patient}' => ['PUT', "patients/{$id('patient')}", ['name' => 'Hackeado Zeta', 'lock_version' => 0], [404]],
         'POST patients/{patient}/weights' => ['POST', "patients/{$id('patient')}/weights", ['weight_kg' => 10], [404]],
         'POST patients/{patient}/death' => ['POST', "patients/{$id('patient')}/death", ['lock_version' => 0, 'deceased_at' => '2026-12-01', 'death_type' => 'natural'], [404]],
+        // Antecedentes y alergias son clínicos: quien consulta aquí es administración (403) y, aun con permiso, la ajena responde 404 (ver PatientBackgroundTest).
+        'GET patients/{patient}/background' => ['GET', "patients/{$id('patient')}/background", [], [403, 404]],
+        'POST patients/{patient}/history' => ['POST', "patients/{$id('patient')}/history", ['kind' => 'other', 'title' => 'Intruso', 'source' => 'owner'], [403, 404]],
+        'PUT patients/{patient}/history/{item}' => ['PUT', "patients/{$id('patient')}/history/{$id('history')}", ['kind' => 'other', 'title' => 'Intruso', 'source' => 'owner', 'lock_version' => 0], [403, 404]],
+        'POST patients/{patient}/history/{item}/confirm' => ['POST', "patients/{$id('patient')}/history/{$id('history')}/confirm", ['lock_version' => 0], [403, 404]],
+        'POST patients/{patient}/allergies' => ['POST', "patients/{$id('patient')}/allergies", ['category' => 'drug', 'substance' => 'Intruso', 'severity' => 'mild', 'source' => 'owner'], [403, 404]],
+        'PUT patients/{patient}/allergies/{allergy}' => ['PUT', "patients/{$id('patient')}/allergies/{$id('allergy')}", ['category' => 'drug', 'substance' => 'Intruso', 'severity' => 'mild', 'source' => 'owner', 'lock_version' => 0], [403, 404]],
+        'POST patients/{patient}/allergies/{allergy}/confirm' => ['POST', "patients/{$id('patient')}/allergies/{$id('allergy')}/confirm", ['lock_version' => 0], [403, 404]],
         'POST patients/{patient}/reverse-death' => ['POST', "patients/{$id('patient')}/reverse-death", ['lock_version' => 0, 'reason' => 'Error de registro del caso'], [403, 404]],
         'GET staff/{staff}' => ['GET', "staff/{$id('staff')}", [], [404]],
         'PUT staff/{staff}' => ['PUT', "staff/{$id('staff')}", ['full_name' => 'Hackeada Zeta', 'lock_version' => 0], [404]],
@@ -261,7 +272,7 @@ function rutasExentas(): array
 function huellaDe(string $organizationId): array
 {
     $huella = [];
-    foreach (['areas', 'resources', 'holidays', 'staff', 'credentials', 'tasks', 'alerts', 'support_access_grants', 'catalog_items', 'users', 'branches', 'organizations', 'audit_logs', 'security_events', 'access_logs', 'reason_codes', 'clients', 'patients', 'patient_owners', 'patient_weights'] as $tabla) {
+    foreach (['areas', 'resources', 'holidays', 'staff', 'credentials', 'tasks', 'alerts', 'support_access_grants', 'catalog_items', 'users', 'branches', 'organizations', 'audit_logs', 'security_events', 'access_logs', 'reason_codes', 'clients', 'patients', 'patient_history_items', 'patient_allergies', 'patient_owners', 'patient_weights'] as $tabla) {
         if (! Schema::hasTable($tabla)) {
             continue;
         }

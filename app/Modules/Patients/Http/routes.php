@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Patients\Http\Controllers\PatientBackgroundController;
 use App\Modules\Patients\Http\Controllers\PatientController;
 use Illuminate\Support\Facades\Route;
 
@@ -10,5 +11,13 @@ Route::prefix('patients')->name('patients.')->middleware(['auth:sanctum', 'tenan
     Route::put('{patient}', [PatientController::class, 'update'])->middleware('can:patients.patient.update')->name('update');
     Route::post('{patient}/weights', [PatientController::class, 'addWeight'])->middleware('can:patients.patient.update')->name('weights.store');
     Route::post('{patient}/death', [PatientController::class, 'registerDeath'])->middleware('can:patients.patient.update')->name('death.store');
+    // Antecedentes y alergias: información clínica con permisos propios.
+    Route::get('{patient}/background', [PatientBackgroundController::class, 'index'])->middleware('can:patients.background.view')->name('background.index');
+    Route::post('{patient}/history', [PatientBackgroundController::class, 'storeHistory'])->middleware('can:patients.background.manage')->name('history.store');
+    Route::put('{patient}/history/{item}', [PatientBackgroundController::class, 'updateHistory'])->middleware('can:patients.background.manage')->name('history.update');
+    Route::post('{patient}/history/{item}/confirm', [PatientBackgroundController::class, 'confirmHistory'])->middleware('can:patients.background.confirm')->name('history.confirm');
+    Route::post('{patient}/allergies', [PatientBackgroundController::class, 'storeAllergy'])->middleware('can:patients.background.manage')->name('allergies.store');
+    Route::put('{patient}/allergies/{allergy}', [PatientBackgroundController::class, 'updateAllergy'])->middleware('can:patients.background.manage')->name('allergies.update');
+    Route::post('{patient}/allergies/{allergy}/confirm', [PatientBackgroundController::class, 'confirmAllergy'])->middleware('can:patients.background.confirm')->name('allergies.confirm');
     Route::post('{patient}/reverse-death', [PatientController::class, 'reverseDeath'])->middleware('can:patients.patient.reverse_death')->name('death.reverse');
 });

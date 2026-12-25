@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Modules\Patients\Application;
+
+/** Valores permitidos de los antecedentes y las alergias del paciente. Los nombres en español viven en el frontend. */
+final class BackgroundVocabulary
+{
+    /** Tipo de antecedente. */
+    public const KINDS = ['medical', 'surgical', 'chronic', 'behavior', 'nutrition', 'other'];
+
+    /** De dónde viene el dato: quien lo dijo o dónde se vio. */
+    public const SOURCES = ['owner', 'previous_vet', 'document', 'own_clinic'];
+
+    /** Estado: lo registrado por error no se borra, se marca. */
+    public const STATUSES = ['active', 'resolved', 'entered_in_error'];
+
+    /** Categoría de alergia: solo `drug` (principio activo) alimentará el bloqueo de recetas de R4. */
+    public const ALLERGY_CATEGORIES = ['drug', 'food', 'environmental', 'other'];
+
+    public const SEVERITIES = ['mild', 'moderate', 'severe', 'life_threatening'];
+}
