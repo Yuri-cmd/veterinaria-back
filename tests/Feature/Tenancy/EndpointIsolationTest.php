@@ -13,6 +13,7 @@ use App\Modules\Organization\Application\Actions\OnboardOrganization;
 use App\Modules\Organization\Models\Area;
 use App\Modules\Organization\Models\Holiday;
 use App\Modules\Organization\Models\Resource;
+use App\Modules\Patients\Application\Actions\SavePatient;
 use App\Modules\Staff\Application\Actions\ManageCredentials;
 use App\Modules\Staff\Models\Staff;
 use Illuminate\Support\Facades\DB;
@@ -68,6 +69,7 @@ function dosClinicas(): array
     $ficha = $dentroDeZeta(fn (): Staff => Staff::query()->create(['full_name' => 'Persona Zeta', 'document_type' => 'dni', 'document_number' => '70000001']));
     $credencial = $dentroDeZeta(fn () => app(ManageCredentials::class)->add($ficha, 'ZETA-1', '2027-12-31'));
     $cliente = $dentroDeZeta(fn () => app(SaveClient::class)->create(['kind' => 'person', 'full_name' => 'Cliente Zeta', 'document_type' => 'dni', 'document_number' => '70000009', 'contacts' => [['type' => 'phone', 'value' => '955000111']]], true));
+    $paciente = $dentroDeZeta(fn () => app(SavePatient::class)->create(['name' => 'Paciente Zeta', 'species' => 'dog', 'microchip' => '900000000000099', 'owners' => [['client_id' => $cliente->id]]]));
     $tarea = $dentroDeZeta(fn () => app(Tasks::class)->open('demo.task', 'Tarea Zeta', Assignee::role('clinic_admin')));
     $alerta = $dentroDeZeta(fn () => app(Alerts::class)->raise('demo.alert', 'pruebas', AlertSeverity::Warning, 'Alerta Zeta', Assignee::role('clinic_admin')));
     $dentroDeZeta(fn () => app(Catalogs::class)->create('species', ['code' => 'zeta_especie', 'name' => 'Especie Zeta']));
@@ -85,9 +87,9 @@ function dosClinicas(): array
         'ids' => [
             'org' => $orgZeta, 'branch' => $zeta['branch']->id, 'admin' => $zeta['admin']->id, 'user' => $vetZeta->id,
             'area' => $area->id, 'resource' => $recurso->id, 'holiday' => $feriado->id, 'staff' => $ficha->id,
-            'credential' => $credencial->id, 'client' => $cliente->id, 'task' => $tarea->id, 'alert' => $alerta->id, 'grant' => $acceso->id, 'session' => $sesion,
+            'credential' => $credencial->id, 'client' => $cliente->id, 'patient' => $paciente->id, 'task' => $tarea->id, 'alert' => $alerta->id, 'grant' => $acceso->id, 'session' => $sesion,
         ],
-        'marcas' => ['Zona Zeta', 'Sala Zeta', 'Feriado Zeta', 'Persona Zeta', 'Cliente Zeta', '70000009', '955000111', 'ZETA-1', 'Tarea Zeta', 'Alerta Zeta', 'Especie Zeta', 'zeta_especie', 'vet@zeta.test', 'admin@zeta.test', 'Veterinaria Zeta', 'Sede zeta', 'Clínica zeta'],
+        'marcas' => ['Zona Zeta', 'Sala Zeta', 'Feriado Zeta', 'Persona Zeta', 'Cliente Zeta', '70000009', '955000111', 'Paciente Zeta', '900000000000099', 'ZETA-1', 'Tarea Zeta', 'Alerta Zeta', 'Especie Zeta', 'zeta_especie', 'vet@zeta.test', 'admin@zeta.test', 'Veterinaria Zeta', 'Sede zeta', 'Clínica zeta'],
     ];
 }
 
@@ -134,6 +136,11 @@ function filasAjenas(array $z = []): array
         'DELETE holidays/{holiday}' => ['DELETE', "holidays/{$id('holiday')}", [], [404]],
         'GET clients/{client}' => ['GET', "clients/{$id('client')}", [], [404]],
         'PUT clients/{client}' => ['PUT', "clients/{$id('client')}", ['full_name' => 'Hackeado Zeta', 'lock_version' => 0], [404]],
+        'GET patients/{patient}' => ['GET', "patients/{$id('patient')}", [], [404]],
+        'PUT patients/{patient}' => ['PUT', "patients/{$id('patient')}", ['name' => 'Hackeado Zeta', 'lock_version' => 0], [404]],
+        'POST patients/{patient}/weights' => ['POST', "patients/{$id('patient')}/weights", ['weight_kg' => 10], [404]],
+        'POST patients/{patient}/death' => ['POST', "patients/{$id('patient')}/death", ['lock_version' => 0, 'deceased_at' => '2026-12-01', 'death_type' => 'natural'], [404]],
+        'POST patients/{patient}/reverse-death' => ['POST', "patients/{$id('patient')}/reverse-death", ['lock_version' => 0, 'reason' => 'Error de registro del caso'], [403, 404]],
         'GET staff/{staff}' => ['GET', "staff/{$id('staff')}", [], [404]],
         'PUT staff/{staff}' => ['PUT', "staff/{$id('staff')}", ['full_name' => 'Hackeada Zeta', 'lock_version' => 0], [404]],
         'POST staff/{staff}/credentials' => ['POST', "staff/{$id('staff')}/credentials", ['number' => 'HACK-1'], [404]],
@@ -199,6 +206,7 @@ function listadosPropios(string $sedeAlfa): array
         'GET inbox/summary' => 'inbox/summary',
         // Por dígitos (LIKE): el FULLTEXT no ve filas sin confirmar; ese camino se prueba en tests/Committed.
         'GET clients' => 'clients?q=700000&status=all',
+        'GET patients' => 'patients?q=9000000&status=all',
         'GET catalogs/{catalog}' => 'catalogs/species?include_inactive=1',
         // Con una sede propia, las consultas por sede solo muestran lo de esa sede.
         'GET_PROPIA branches/{branch}/areas' => "branches/{$sedeAlfa}/areas?include_inactive=1",
@@ -209,7 +217,7 @@ function listadosPropios(string $sedeAlfa): array
 }
 
 /** 3. Escrituras sobre la propia clínica: [método, URL, cuerpo]. No deben cambiar nada en la ajena. */
-function escriturasPropias(string $sedeAlfa): array
+function escriturasPropias(string $sedeAlfa, string $clienteAlfa = 'X'): array
 {
     return [
         'POST branches/{branch}/areas' => ['POST', "branches/{$sedeAlfa}/areas", ['name' => 'Zona Alfa', 'code' => 'ZA', 'kind' => 'consultation']],
@@ -220,6 +228,7 @@ function escriturasPropias(string $sedeAlfa): array
         'PUT organization/security' => ['PUT', 'organization/security', ['idle_lock_minutes' => 10]],
         'POST roles' => ['POST', 'roles', ['name' => 'Perfil Alfa']],
         'POST clients' => ['POST', 'clients', ['kind' => 'person', 'full_name' => 'Cliente Alfa', 'document_type' => 'dni', 'document_number' => '70000010']],
+        'POST patients' => ['POST', 'patients', ['name' => 'Paciente Alfa', 'species' => 'dog', 'owners' => [['client_id' => $clienteAlfa]]]],
         'POST clients/duplicate-check' => ['POST', 'clients/duplicate-check', ['full_name' => 'Cliente Zeta', 'document_type' => 'dni', 'document_number' => '70000009', 'contacts' => [['type' => 'phone', 'value' => '955000111']]]],
     ];
 }
@@ -252,7 +261,7 @@ function rutasExentas(): array
 function huellaDe(string $organizationId): array
 {
     $huella = [];
-    foreach (['areas', 'resources', 'holidays', 'staff', 'credentials', 'tasks', 'alerts', 'support_access_grants', 'catalog_items', 'users', 'branches', 'organizations', 'audit_logs', 'security_events', 'access_logs', 'reason_codes'] as $tabla) {
+    foreach (['areas', 'resources', 'holidays', 'staff', 'credentials', 'tasks', 'alerts', 'support_access_grants', 'catalog_items', 'users', 'branches', 'organizations', 'audit_logs', 'security_events', 'access_logs', 'reason_codes', 'clients', 'patients', 'patient_owners', 'patient_weights'] as $tabla) {
         if (! Schema::hasTable($tabla)) {
             continue;
         }
@@ -326,7 +335,9 @@ it('3. las escrituras sobre la propia clínica no tocan ni una fila de la otra',
     $antes = huellaDe($c['ids']['org']);
     $sede = $c['alfa']['branch']->id;
 
-    foreach (escriturasPropias($sede) as $ruta => [$metodo, $url, $cuerpo]) {
+    $clienteAlfa = app(TenantContext::class)->runAs($c['alfa']['organization']->id, fn () => app(SaveClient::class)->create(['kind' => 'person', 'full_name' => 'Cliente Alfa Dos', 'document_type' => 'dni', 'document_number' => '70000011'], true));
+
+    foreach (escriturasPropias($sede, $clienteAlfa->id) as $ruta => [$metodo, $url, $cuerpo]) {
         $estado = $this->json($metodo, "/api/v1/{$url}", $cuerpo)->status();
         expect($estado)->toBeIn([200, 201], "{$ruta} debía poder escribir en la propia clínica (respondió {$estado})");
     }
