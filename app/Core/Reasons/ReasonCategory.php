@@ -7,6 +7,8 @@ final class ReasonCategory
 {
     public const APPOINTMENT_CANCELLATION = 'appointment_cancellation';
 
+    public const APPOINTMENT_NO_SHOW = 'appointment_no_show';
+
     public const DOCUMENT_ANNULMENT = 'document_annulment';
 
     public const CLINICAL_OVERRIDE = 'clinical_override';

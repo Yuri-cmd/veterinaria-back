@@ -13,6 +13,8 @@ use App\Modules\Auth\Application\Listeners\ResetSessionLockOnLogin;
 use App\Modules\Auth\Console\PruneSessionsCommand;
 use App\Modules\Auth\Infrastructure\Listeners\RecordAuthorizationChange;
 use App\Modules\Organization\Http\Commands\OnboardOrganizationCommand;
+use App\Modules\Patients\Application\Events\PatientDeceased;
+use App\Modules\Scheduling\Application\CancelAppointmentsOfDeceasedPatient;
 use App\Modules\Staff\Console\CheckCredentialsCommand;
 use Illuminate\Auth\AuthManager;
 use Illuminate\Auth\Events\Login;
@@ -65,6 +67,7 @@ class AppServiceProvider extends ServiceProvider
         $this->registerAuthorizationAudit();
         $this->registerRateLimiters();
         Event::listen(Login::class, [ResetSessionLockOnLogin::class, 'handle']);
+        Event::listen(PatientDeceased::class, [CancelAppointmentsOfDeceasedPatient::class, 'handle']);
 
         if ($this->app->runningInConsole()) {
             $this->commands([OnboardOrganizationCommand::class, VerifyAuditChainCommand::class, PruneSessionsCommand::class, ImportUbigeoCommand::class, CheckCredentialsCommand::class]);

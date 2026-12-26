@@ -1,0 +1,20 @@
+<?php
+
+use App\Modules\Scheduling\Http\Controllers\AppointmentController;
+use App\Modules\Scheduling\Http\Controllers\AppointmentServiceController;
+use App\Modules\Scheduling\Http\Controllers\AvailabilityController;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('scheduling')->name('scheduling.')->middleware(['auth:sanctum', 'tenant'])->group(function (): void {
+    Route::get('services', [AppointmentServiceController::class, 'index'])->middleware('can:scheduling.appointment.view')->name('services.index');
+    Route::post('services', [AppointmentServiceController::class, 'store'])->middleware('can:scheduling.service.manage')->name('services.store');
+    Route::put('services/{service}', [AppointmentServiceController::class, 'update'])->middleware('can:scheduling.service.manage')->name('services.update');
+    Route::get('availability', [AvailabilityController::class, 'slots'])->middleware('can:scheduling.appointment.view')->name('availability');
+    Route::get('professionals', [AvailabilityController::class, 'professionals'])->middleware('can:scheduling.appointment.view')->name('professionals');
+    Route::get('resources', [AvailabilityController::class, 'resources'])->middleware('can:scheduling.appointment.view')->name('resources');
+    Route::get('appointments', [AppointmentController::class, 'index'])->middleware('can:scheduling.appointment.view')->name('appointments.index');
+    Route::get('appointments/{appointment}', [AppointmentController::class, 'show'])->middleware('can:scheduling.appointment.view')->name('appointments.show');
+    Route::post('appointments', [AppointmentController::class, 'store'])->middleware('can:scheduling.appointment.manage')->name('appointments.store');
+    Route::post('appointments/{appointment}/transition', [AppointmentController::class, 'transition'])->middleware('can:scheduling.appointment.manage')->name('appointments.transition');
+    Route::post('appointments/{appointment}/reschedule', [AppointmentController::class, 'reschedule'])->middleware('can:scheduling.appointment.manage')->name('appointments.reschedule');
+});

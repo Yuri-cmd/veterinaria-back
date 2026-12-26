@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Modules\Auth\Application\Actions\SeedOrganizationRoles;
 use App\Modules\Organization\Models\Branch;
 use App\Modules\Organization\Models\Organization;
+use App\Modules\Scheduling\Application\DefaultServices;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Spatie\Permission\PermissionRegistrar;
@@ -56,6 +57,7 @@ final class OnboardOrganization
                 ]);
 
                 $admin->branchScopes()->attach($branch->id, ['organization_id' => $organization->id]);
+                app(DefaultServices::class)->seed();
 
                 $this->registrar->setPermissionsTeamId($organization->id);
                 $admin->assignRole('clinic_admin');

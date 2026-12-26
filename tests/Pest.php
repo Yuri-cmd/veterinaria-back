@@ -16,3 +16,4 @@ pest()->extend(CommittedTestCase::class)
     ->in('Committed');
 
 require_once __DIR__.'/Support/ClientFixtures.php';
+require_once __DIR__.'/Support/SchedulingFixtures.php';
