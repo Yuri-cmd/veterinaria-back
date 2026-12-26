@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Patients\Http\Controllers\PatientAlertController;
 use App\Modules\Patients\Http\Controllers\PatientBackgroundController;
 use App\Modules\Patients\Http\Controllers\PatientController;
 use Illuminate\Support\Facades\Route;
@@ -19,5 +20,10 @@ Route::prefix('patients')->name('patients.')->middleware(['auth:sanctum', 'tenan
     Route::post('{patient}/allergies', [PatientBackgroundController::class, 'storeAllergy'])->middleware('can:patients.background.manage')->name('allergies.store');
     Route::put('{patient}/allergies/{allergy}', [PatientBackgroundController::class, 'updateAllergy'])->middleware('can:patients.background.manage')->name('allergies.update');
     Route::post('{patient}/allergies/{allergy}/confirm', [PatientBackgroundController::class, 'confirmAllergy'])->middleware('can:patients.background.confirm')->name('allergies.confirm');
+    // Alertas: las manuales (riesgo de manejo, restricción) las ve todo quien ve al paciente; las clínicas, quien ve antecedentes.
+    Route::get('{patient}/alerts', [PatientAlertController::class, 'index'])->middleware('can:patients.patient.view')->name('alerts.index');
+    Route::get('{patient}/alerts/manage', [PatientAlertController::class, 'manage'])->middleware('can:patients.alert.manage')->name('alerts.manage');
+    Route::post('{patient}/alerts', [PatientAlertController::class, 'store'])->middleware('can:patients.alert.manage')->name('alerts.store');
+    Route::put('{patient}/alerts/{alert}', [PatientAlertController::class, 'update'])->middleware('can:patients.alert.manage')->name('alerts.update');
     Route::post('{patient}/reverse-death', [PatientController::class, 'reverseDeath'])->middleware('can:patients.patient.reverse_death')->name('death.reverse');
 });

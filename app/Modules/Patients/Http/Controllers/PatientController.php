@@ -7,6 +7,7 @@ use App\Core\Http\ApiProblem;
 use App\Http\Controllers\Controller;
 use App\Modules\Patients\Application\Actions\RegisterPatientDeath;
 use App\Modules\Patients\Application\Actions\SavePatient;
+use App\Modules\Patients\Application\PatientAlerts;
 use App\Modules\Patients\Application\PatientSearch;
 use App\Modules\Patients\Http\Requests\AddWeightRequest;
 use App\Modules\Patients\Http\Requests\RegisterDeathRequest;
@@ -26,12 +27,17 @@ use Illuminate\Support\Facades\Auth;
 class PatientController extends Controller
 {
     /** Lista y búsqueda (`q`): nombre, código, microchip o titular. Activos por defecto; `status=inactive|deceased|all`. */
-    public function index(Request $request, PatientSearch $search): AnonymousResourceCollection
+    public function index(Request $request, PatientSearch $search, PatientAlerts $alerts): AnonymousResourceCollection
     {
         $perPage = min(max($request->integer('per_page', 25), 1), 50);
         $status = in_array($request->query('status'), ['inactive', 'deceased', 'all'], true) ? (string) $request->query('status') : 'active';
 
-        return PatientSummaryResource::collection($search->query($request->string('q')->toString(), $status)->simplePaginate($perPage)->withQueryString());
+        $page = $search->query($request->string('q')->toString(), $status)->simplePaginate($perPage)->withQueryString();
+        // Una sola consulta por origen para marcar la lista con la alerta más importante de cada paciente.
+        $levels = $alerts->levels($page->pluck('id')->all(), $request->user()?->can('patients.background.view') === true);
+        $page->getCollection()->each(fn (Patient $patient) => $patient->setAttribute('alert_level', $levels[$patient->id] ?? null));
+
+        return PatientSummaryResource::collection($page);
     }
 
     public function show(string $patient, AccessLogger $access): PatientResource

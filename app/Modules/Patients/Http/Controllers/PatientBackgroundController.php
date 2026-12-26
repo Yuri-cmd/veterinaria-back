@@ -3,6 +3,7 @@
 namespace App\Modules\Patients\Http\Controllers;
 
 use App\Core\Audit\AccessLogger;
+use App\Http\Controllers\Controller;
 use App\Modules\Patients\Application\Actions\SavePatientBackground;
 use App\Modules\Patients\Http\Requests\ConfirmBackgroundRequest;
 use App\Modules\Patients\Http\Requests\PatientAllergyRequest;
@@ -11,7 +12,6 @@ use App\Modules\Patients\Http\Resources\PatientBackgroundResource;
 use App\Modules\Patients\Models\PatientAllergy;
 use App\Modules\Patients\Models\PatientHistoryItem;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Routing\Controller;
 
 /** Antecedentes y alergias del paciente (información clínica, con permisos propios). */
 class PatientBackgroundController extends Controller

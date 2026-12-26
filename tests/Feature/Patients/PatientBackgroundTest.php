@@ -1,40 +1,14 @@
 <?php
 
-use App\Models\User;
 use Illuminate\Support\Facades\DB;
-use Spatie\Permission\PermissionRegistrar;
 
 beforeEach(function (): void {
     config(['sanctum.stateful' => ['spa.test']]);
     $this->withHeader('Origin', 'http://spa.test');
 });
 
-/** Persona de la clínica con un rol base (el equipo de permisos es la clínica). */
-function personaConRol(array $clinica, string $email, string $rol): User
-{
-    app(PermissionRegistrar::class)->setPermissionsTeamId($clinica['organization']->id);
-    $user = User::query()->create([
-        'name' => ucfirst($rol), 'email' => $email, 'password' => 'secreto-123',
-        'status' => User::STATUS_ACTIVE, 'organization_id' => $clinica['organization']->id,
-    ]);
-    $user->assignRole($rol);
-
-    return $user;
-}
-
-/** @return array{0: array<string, mixed>, 1: string} la clínica y el id de un paciente suyo */
-function clinicaConPaciente(string $ruc = '20123456786', string $prefijo = 'alfa'): array
-{
-    $clinica = clinicaDeClientes($ruc, $prefijo);
-    test()->actingAs($clinica['recepcion']);
-    $cliente = test()->postJson('/api/v1/clients', clienteValido(['document_number' => $prefijo === 'alfa' ? '45678912' : '70000001']))->assertCreated()->json('data.id');
-    $paciente = test()->postJson('/api/v1/patients', ['name' => 'Max', 'species' => 'dog', 'owners' => [['client_id' => $cliente]]])->assertCreated()->json('data.id');
-
-    return [$clinica, $paciente];
-}
-
 it('el personal clínico registra antecedentes sin confirmar y el veterinario los confirma', function (): void {
-    [$clinica, $paciente] = clinicaConPaciente();
+    [$clinica, $paciente] = clinicaConPaciente($this);
     $enfermera = personaConRol($clinica, 'enfermera@alfa.test', 'nurse_assistant');
     $vet = personaConRol($clinica, 'vet@alfa.test', 'veterinarian');
 
@@ -56,7 +30,7 @@ it('el personal clínico registra antecedentes sin confirmar y el veterinario lo
 });
 
 it('quien puede confirmar deja el dato verificado desde el alta; quien no puede, no', function (): void {
-    [$clinica, $paciente] = clinicaConPaciente();
+    [$clinica, $paciente] = clinicaConPaciente($this);
     $enfermera = personaConRol($clinica, 'enfermera@alfa.test', 'nurse_assistant');
     $vet = personaConRol($clinica, 'vet@alfa.test', 'veterinarian');
     $cuerpo = ['kind' => 'chronic', 'title' => 'Dermatitis atópica', 'source' => 'own_clinic', 'confirm' => true];
@@ -69,7 +43,7 @@ it('quien puede confirmar deja el dato verificado desde el alta; quien no puede,
 });
 
 it('cambiar el contenido de un antecedente confirmado quita la confirmación, y marcarlo resuelto no', function (): void {
-    [$clinica, $paciente] = clinicaConPaciente();
+    [$clinica, $paciente] = clinicaConPaciente($this);
     $vet = personaConRol($clinica, 'vet@alfa.test', 'veterinarian');
     $this->actingAs($vet);
     $item = $this->postJson("/api/v1/patients/{$paciente}/history", ['kind' => 'medical', 'title' => 'Otitis', 'source' => 'own_clinic', 'confirm' => true])->assertCreated()->json('data');
@@ -85,7 +59,7 @@ it('cambiar el contenido de un antecedente confirmado quita la confirmación, y 
 });
 
 it('lo registrado por error no se borra: se marca con su motivo y ya no se confirma', function (): void {
-    [$clinica, $paciente] = clinicaConPaciente();
+    [$clinica, $paciente] = clinicaConPaciente($this);
     $this->actingAs(personaConRol($clinica, 'vet@alfa.test', 'veterinarian'));
     $item = $this->postJson("/api/v1/patients/{$paciente}/history", ['kind' => 'other', 'title' => 'Dato equivocado', 'source' => 'owner'])->assertCreated()->json('data');
     $ruta = "/api/v1/patients/{$paciente}/history/{$item['id']}";
@@ -100,7 +74,7 @@ it('lo registrado por error no se borra: se marca con su motivo y ya no se confi
 });
 
 it('valida tipo, fuente, título y que la fecha no sea futura', function (): void {
-    [$clinica, $paciente] = clinicaConPaciente();
+    [$clinica, $paciente] = clinicaConPaciente($this);
     $this->actingAs(personaConRol($clinica, 'vet@alfa.test', 'veterinarian'));
     $ok = ['kind' => 'medical', 'title' => 'Otitis', 'source' => 'owner'];
 
@@ -111,7 +85,7 @@ it('valida tipo, fuente, título y que la fecha no sea futura', function (): voi
 });
 
 it('registra alergias por sustancia y no deja duplicar una activa, aunque cambien tildes o mayúsculas', function (): void {
-    [$clinica, $paciente] = clinicaConPaciente();
+    [$clinica, $paciente] = clinicaConPaciente($this);
     $this->actingAs(personaConRol($clinica, 'vet@alfa.test', 'veterinarian'));
     $alergia = ['category' => 'drug', 'substance' => 'Penicilina', 'severity' => 'severe', 'reaction' => 'Urticaria y vómitos', 'source' => 'owner'];
 
@@ -128,7 +102,7 @@ it('registra alergias por sustancia y no deja duplicar una activa, aunque cambie
 });
 
 it('dos personas editando la misma alergia: la segunda recibe el conflicto de versión', function (): void {
-    [$clinica, $paciente] = clinicaConPaciente();
+    [$clinica, $paciente] = clinicaConPaciente($this);
     $this->actingAs(personaConRol($clinica, 'vet@alfa.test', 'veterinarian'));
     $alergia = ['category' => 'drug', 'substance' => 'Penicilina', 'severity' => 'mild', 'source' => 'owner'];
     $creada = $this->postJson("/api/v1/patients/{$paciente}/allergies", $alergia)->assertCreated()->json('data');
@@ -139,7 +113,7 @@ it('dos personas editando la misma alergia: la segunda recibe el conflicto de ve
 });
 
 it('un paciente fallecido no recibe cambios en sus antecedentes ni alergias', function (): void {
-    [$clinica, $paciente] = clinicaConPaciente();
+    [$clinica, $paciente] = clinicaConPaciente($this);
     $this->actingAs(personaConRol($clinica, 'vet@alfa.test', 'veterinarian'));
     $version = $this->getJson("/api/v1/patients/{$paciente}")->assertOk()->json('data.lock_version');
     $this->postJson("/api/v1/patients/{$paciente}/death", ['lock_version' => $version, 'deceased_at' => '2026-12-20T15:30', 'death_type' => 'natural'])->assertOk();
@@ -150,7 +124,7 @@ it('un paciente fallecido no recibe cambios en sus antecedentes ni alergias', fu
 });
 
 it('recepción no ve la información clínica; el auditor solo la consulta', function (): void {
-    [$clinica, $paciente] = clinicaConPaciente();
+    [$clinica, $paciente] = clinicaConPaciente($this);
     $this->actingAs($clinica['recepcion']);
     $this->getJson("/api/v1/patients/{$paciente}/background")->assertForbidden();
     $this->postJson("/api/v1/patients/{$paciente}/allergies", ['category' => 'drug', 'substance' => 'Penicilina', 'severity' => 'mild', 'source' => 'owner'])->assertForbidden();
@@ -161,8 +135,8 @@ it('recepción no ve la información clínica; el auditor solo la consulta', fun
 });
 
 it('un registro de otra clínica o de otro paciente responde como si no existiera', function (): void {
-    [$alfa, $pacienteAlfa] = clinicaConPaciente();
-    [$zeta, $pacienteZeta] = clinicaConPaciente('20987654321', 'zeta');
+    [$alfa, $pacienteAlfa] = clinicaConPaciente($this);
+    [$zeta, $pacienteZeta] = clinicaConPaciente($this, '20987654321', 'zeta');
     $vetZeta = personaConRol($zeta, 'vet@zeta.test', 'veterinarian');
     $this->actingAs($vetZeta);
     $ajena = $this->postJson("/api/v1/patients/{$pacienteZeta}/allergies", ['category' => 'drug', 'substance' => 'Alergia Zeta', 'severity' => 'mild', 'source' => 'owner'])->assertCreated()->json('data');
@@ -177,7 +151,7 @@ it('un registro de otra clínica o de otro paciente responde como si no existier
 });
 
 it('la bitácora registra el cambio sin copiar el texto clínico libre', function (): void {
-    [$clinica, $paciente] = clinicaConPaciente();
+    [$clinica, $paciente] = clinicaConPaciente($this);
     $this->actingAs(personaConRol($clinica, 'vet@alfa.test', 'veterinarian'));
     $this->postJson("/api/v1/patients/{$paciente}/history", ['kind' => 'medical', 'title' => 'Otitis', 'detail' => 'Texto clínico reservado XYZ', 'source' => 'owner'])->assertCreated();
     $this->postJson("/api/v1/patients/{$paciente}/allergies", ['category' => 'drug', 'substance' => 'Penicilina', 'severity' => 'mild', 'reaction' => 'Reacción reservada ABC', 'source' => 'owner'])->assertCreated();

@@ -18,4 +18,10 @@ final class BackgroundVocabulary
     public const ALLERGY_CATEGORIES = ['drug', 'food', 'environmental', 'other'];
 
     public const SEVERITIES = ['mild', 'moderate', 'severe', 'life_threatening'];
+
+    /** Alertas manuales: riesgo al manejar al animal o restricción de lo que se le puede hacer o entregar. */
+    public const ALERT_KINDS = ['handling_risk', 'restriction'];
+
+    /** Importancia de una alerta; las críticas se muestran primero y más destacadas. */
+    public const ALERT_SEVERITIES = ['info', 'warning', 'critical'];
 }

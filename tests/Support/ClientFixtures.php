@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Modules\Organization\Application\Actions\OnboardOrganization;
 use Spatie\Permission\PermissionRegistrar;
+use Tests\TestCase;
 
 /**
  * Clínica con su administrador y una recepcionista.
@@ -45,4 +46,32 @@ function clienteValido(array $override = []): array
         'addresses' => [['line' => 'Av. Larco 123, Miraflores', 'ubigeo_code' => '150101']],
         ...$override,
     ];
+}
+
+/**
+ * Persona de la clínica con un rol base (el equipo de permisos es la clínica).
+ *
+ * @param  array<string, mixed>  $clinica
+ */
+function personaConRol(array $clinica, string $email, string $rol): User
+{
+    app(PermissionRegistrar::class)->setPermissionsTeamId($clinica['organization']->id);
+    $user = User::query()->create([
+        'name' => ucfirst($rol), 'email' => $email, 'password' => 'secreto-123',
+        'status' => User::STATUS_ACTIVE, 'organization_id' => $clinica['organization']->id,
+    ]);
+    $user->assignRole($rol);
+
+    return $user;
+}
+
+/** @return array{0: array<string, mixed>, 1: string} la clínica y el id de un paciente suyo */
+function clinicaConPaciente(TestCase $test, string $ruc = '20123456786', string $prefijo = 'alfa'): array
+{
+    $clinica = clinicaDeClientes($ruc, $prefijo);
+    $test->actingAs($clinica['recepcion']);
+    $cliente = $test->postJson('/api/v1/clients', clienteValido(['document_number' => $prefijo === 'alfa' ? '45678912' : '70000001']))->assertCreated()->json('data.id');
+    $paciente = $test->postJson('/api/v1/patients', ['name' => 'Max', 'species' => 'dog', 'owners' => [['client_id' => $cliente]]])->assertCreated()->json('data.id');
+
+    return [$clinica, $paciente];
 }
