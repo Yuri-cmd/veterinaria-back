@@ -80,7 +80,7 @@ final class AdmissionFlow
             $admission = new Admission([
                 'code' => $this->sequences->next('admission', $branchId, true)->formatted('ADM'),
                 'patient_id' => $patient->id,
-                'client_id' => $this->clientFor($patient, $data['client_id'] ?? null),
+                'client_id' => $patient->is_provisional && ! PatientOwner::query()->where('patient_id', $patient->id)->exists() ? null : $this->clientFor($patient, $data['client_id'] ?? null),
                 'appointment_id' => $appointment?->id,
                 'service_id' => $data['service_id'] ?? null,
                 'staff_id' => $data['staff_id'] ?? null,

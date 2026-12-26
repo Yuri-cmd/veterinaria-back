@@ -44,6 +44,9 @@ class Client extends Model
 
     public const STATUS_INACTIVE = 'inactive';
 
+    /** Fusionado con otro registro (R9): se conserva, pero ya no se usa. */
+    public const STATUS_MERGED = 'merged';
+
     public const KIND_PERSON = 'person';
 
     public const KIND_COMPANY = 'company';

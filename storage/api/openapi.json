@@ -30,9 +30,26 @@
                                                 "scales": {
                                                     "type": "string"
                                                 },
+                                                "labels": {
+                                                    "type": "string"
+                                                },
                                                 "flags": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "value": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "value",
+                                                            "label"
+                                                        ]
+                                                    }
                                                 },
                                                 "priorities": {
                                                     "type": "array",
@@ -82,6 +99,7 @@
                                             },
                                             "required": [
                                                 "scales",
+                                                "labels",
                                                 "flags",
                                                 "priorities",
                                                 "destinations",
@@ -223,7 +241,10 @@
                                                                 "type": "string"
                                                             },
                                                             "name": {
-                                                                "type": "string"
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
                                                             }
                                                         },
                                                         "required": [
@@ -512,7 +533,10 @@
                                                             "type": "string"
                                                         },
                                                         "name": {
-                                                            "type": "string"
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
                                                         }
                                                     },
                                                     "required": [
@@ -803,7 +827,10 @@
                                                             "type": "string"
                                                         },
                                                         "name": {
-                                                            "type": "string"
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
                                                         }
                                                     },
                                                     "required": [
@@ -1298,7 +1325,10 @@
                                                             "type": "string"
                                                         },
                                                         "name": {
-                                                            "type": "string"
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
                                                         }
                                                     },
                                                     "required": [
@@ -1725,7 +1755,10 @@
                                                             "type": "string"
                                                         },
                                                         "name": {
-                                                            "type": "string"
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
                                                         }
                                                     },
                                                     "required": [
@@ -2026,7 +2059,10 @@
                                                             "type": "string"
                                                         },
                                                         "name": {
-                                                            "type": "string"
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
                                                         }
                                                     },
                                                     "required": [
@@ -2327,7 +2363,10 @@
                                                             "type": "string"
                                                         },
                                                         "name": {
-                                                            "type": "string"
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
                                                         }
                                                     },
                                                     "required": [
@@ -4965,6 +5004,30 @@
                 }
             }
         },
+        "/broadcasting/auth": {
+            "get": {
+                "operationId": "broadcast.authenticate",
+                "summary": "Authenticate the request for channel access",
+                "tags": [
+                    "Broadcast"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/branches/{branch}/hours": {
             "get": {
                 "operationId": "branches.hours.index",
@@ -7288,6 +7351,202 @@
                 }
             }
         },
+        "/clients/{client}/merge": {
+            "post": {
+                "operationId": "clients.merge",
+                "tags": [
+                    "Merge"
+                ],
+                "parameters": [
+                    {
+                        "name": "client",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MergeRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`MergeLogResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/MergeLogResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/patients/{patient}/merge": {
+            "post": {
+                "operationId": "patients.merge",
+                "tags": [
+                    "Merge"
+                ],
+                "parameters": [
+                    {
+                        "name": "patient",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MergeRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`MergeLogResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/MergeLogResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/merges": {
+            "get": {
+                "operationId": "merges.index",
+                "summary": "Fusiones en las que particip\u00f3 un registro, como el que sobrevive o como el fusionado",
+                "tags": [
+                    "Merge"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `MergeLogResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/MergeLogResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/merges/{merge}/undo": {
+            "post": {
+                "operationId": "merges.undo",
+                "tags": [
+                    "Merge"
+                ],
+                "parameters": [
+                    {
+                        "name": "merge",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`MergeLogResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/MergeLogResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/auth/mfa": {
             "get": {
                 "operationId": "auth.mfa.show",
@@ -8154,6 +8413,54 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/patients/provisional": {
+            "post": {
+                "operationId": "patients.provisional.store",
+                "summary": "Emergencia sin titular conocido: paciente provisional con datos m\u00ednimos",
+                "tags": [
+                    "Patient"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreProvisionalPatientRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`PatientResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/PatientResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -14141,6 +14448,75 @@
                 ],
                 "title": "LoginRequest"
             },
+            "MergeLogResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "entity": {
+                        "type": "string"
+                    },
+                    "survivor_id": {
+                        "type": "string"
+                    },
+                    "merged_id": {
+                        "type": "string"
+                    },
+                    "merged_label": {},
+                    "reason": {
+                        "type": "string"
+                    },
+                    "moved": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "undone": {
+                        "type": "boolean"
+                    },
+                    "undone_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "entity",
+                    "survivor_id",
+                    "merged_id",
+                    "merged_label",
+                    "reason",
+                    "moved",
+                    "created_at",
+                    "undone",
+                    "undone_at"
+                ],
+                "title": "MergeLogResource"
+            },
+            "MergeRequest": {
+                "type": "object",
+                "properties": {
+                    "source_id": {
+                        "type": "string",
+                        "minLength": 26,
+                        "maxLength": 26
+                    },
+                    "reason": {
+                        "type": "string",
+                        "minLength": 5,
+                        "maxLength": 300
+                    }
+                },
+                "required": [
+                    "source_id",
+                    "reason"
+                ],
+                "title": "MergeRequest"
+            },
             "MfaCodeRequest": {
                 "type": "object",
                 "properties": {
@@ -14477,6 +14853,15 @@
                     "status": {
                         "type": "string"
                     },
+                    "is_provisional": {
+                        "type": "boolean"
+                    },
+                    "merged_into_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "death": {
                         "type": [
                             "object",
@@ -14621,6 +15006,8 @@
                     "tattoo",
                     "notes",
                     "status",
+                    "is_provisional",
+                    "merged_into_id",
                     "death",
                     "owners",
                     "weights",
@@ -14664,6 +15051,9 @@
                     "status": {
                         "type": "string"
                     },
+                    "is_provisional": {
+                        "type": "boolean"
+                    },
                     "microchip": {
                         "type": [
                             "string",
@@ -14701,6 +15091,7 @@
                     "sex",
                     "age",
                     "status",
+                    "is_provisional",
                     "microchip",
                     "alert_level",
                     "primary_owner"
@@ -15767,6 +16158,40 @@
                 ],
                 "title": "StorePatientRequest"
             },
+            "StoreProvisionalPatientRequest": {
+                "type": "object",
+                "properties": {
+                    "species": {
+                        "type": "string",
+                        "maxLength": 60
+                    },
+                    "sex": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 30
+                    },
+                    "color": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 500
+                    }
+                },
+                "required": [
+                    "species"
+                ],
+                "title": "StoreProvisionalPatientRequest"
+            },
             "StoreRoleRequest": {
                 "type": "object",
                 "properties": {
@@ -16093,16 +16518,7 @@
                             "null"
                         ],
                         "items": {
-                            "type": "string",
-                            "enum": [
-                                "bleeding",
-                                "seizures",
-                                "respiratory_distress",
-                                "trauma",
-                                "vomiting",
-                                "poisoning",
-                                "other"
-                            ]
+                            "type": "string"
                         },
                         "maxItems": 10
                     },
@@ -16205,76 +16621,36 @@
                         "type": [
                             "string",
                             "null"
-                        ],
-                        "enum": [
-                            "alert",
-                            "depressed",
-                            "stupor",
-                            "comatose",
-                            null
                         ]
                     },
                     "hydration": {
                         "type": [
                             "string",
                             "null"
-                        ],
-                        "enum": [
-                            "normal",
-                            "mild",
-                            "moderate",
-                            "severe",
-                            null
                         ]
                     },
                     "mucous": {
                         "type": [
                             "string",
                             "null"
-                        ],
-                        "enum": [
-                            "pink",
-                            "pale",
-                            "cyanotic",
-                            "icteric",
-                            "injected",
-                            null
                         ]
                     },
                     "capillary_refill": {
                         "type": [
                             "string",
                             "null"
-                        ],
-                        "enum": [
-                            "lt2",
-                            "2to3",
-                            "gt3",
-                            null
                         ]
                     },
                     "mobility": {
                         "type": [
                             "string",
                             "null"
-                        ],
-                        "enum": [
-                            "normal",
-                            "limited",
-                            "unable",
-                            null
                         ]
                     },
                     "breathing": {
                         "type": [
                             "string",
                             "null"
-                        ],
-                        "enum": [
-                            "normal",
-                            "labored",
-                            "distress",
-                            null
                         ]
                     }
                 },
@@ -16689,6 +17065,8 @@
                                 "patients.patient.create",
                                 "patients.patient.update",
                                 "patients.patient.reverse_death",
+                                "clients.client.merge",
+                                "patients.patient.merge",
                                 "patients.background.view",
                                 "patients.background.manage",
                                 "patients.background.confirm",

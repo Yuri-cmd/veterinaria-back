@@ -13,6 +13,7 @@ use App\Modules\Patients\Http\Requests\AddWeightRequest;
 use App\Modules\Patients\Http\Requests\RegisterDeathRequest;
 use App\Modules\Patients\Http\Requests\ReverseDeathRequest;
 use App\Modules\Patients\Http\Requests\StorePatientRequest;
+use App\Modules\Patients\Http\Requests\StoreProvisionalPatientRequest;
 use App\Modules\Patients\Http\Requests\UpdatePatientRequest;
 use App\Modules\Patients\Http\Resources\PatientResource;
 use App\Modules\Patients\Http\Resources\PatientSummaryResource;
@@ -51,6 +52,12 @@ class PatientController extends Controller
     public function store(StorePatientRequest $request, SavePatient $save): JsonResponse
     {
         return (new PatientResource($save->create($request->validated())))->response()->setStatusCode(201);
+    }
+
+    /** Emergencia sin titular conocido: paciente provisional con datos mínimos. */
+    public function storeProvisional(StoreProvisionalPatientRequest $request, SavePatient $save): JsonResponse
+    {
+        return (new PatientResource($save->createProvisional($request->validated())))->response()->setStatusCode(201);
     }
 
     public function update(UpdatePatientRequest $request, string $patient, SavePatient $save): PatientResource

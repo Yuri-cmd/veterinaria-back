@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Modules\Admission\Models\Admission;
 use App\Modules\Admission\Models\VitalSign;
 use App\Modules\Clients\Application\Actions\SaveClient;
+use App\Modules\Merging\Models\MergeLog;
 use App\Modules\Organization\Application\Actions\OnboardOrganization;
 use App\Modules\Organization\Models\Area;
 use App\Modules\Organization\Models\Holiday;
@@ -92,13 +93,17 @@ function dosClinicas(): array
         return $cita;
     }, $zeta['branch']->id);
     $admision = app(TenantContext::class)->runAs($orgZeta, function () use ($zeta, $paciente, $cliente): Admission {
-        $admision = new Admission(['code' => 'ADM-ZETA-1', 'patient_id' => $paciente->id, 'client_id' => $cliente->id, 'status' => 'waiting', 'priority' => 'priority', 'visit_reason' => 'Admision Zeta', 'arrived_at' => now()]);
+        $admision = new Admission(['code' => 'ADM-ZETA-1', 'patient_id' => $paciente->id, 'client_id' => $cliente->id, 'status' => 'waiting', 'priority' => 'priority', 'visit_reason' => 'Admision Zeta', 'Fusion Zeta', 'Fusionado Zeta', 'arrived_at' => now()]);
         $admision->branch_id = $zeta['branch']->id;
         $admision->save();
         VitalSign::query()->create(['patient_id' => $paciente->id, 'admission_id' => $admision->id, 'measured_at' => now(), 'heart_rate' => 99]);
 
         return $admision;
     }, $zeta['branch']->id);
+    $fusion = $dentroDeZeta(fn () => MergeLog::query()->create([
+        'entity' => 'client', 'survivor_id' => $cliente->id, 'merged_id' => (string) Str::ulid(), 'reason' => 'Fusion Zeta',
+        'moved_json' => ['moved' => [], 'adjusted' => []], 'removed_json' => [], 'merged_snapshot_json' => ['status' => 'active', 'full_name' => 'Fusionado Zeta'],
+    ]));
     $tarea = $dentroDeZeta(fn () => app(Tasks::class)->open('demo.task', 'Tarea Zeta', Assignee::role('clinic_admin')));
     $alerta = $dentroDeZeta(fn () => app(Alerts::class)->raise('demo.alert', 'pruebas', AlertSeverity::Warning, 'Alerta Zeta', Assignee::role('clinic_admin')));
     $dentroDeZeta(fn () => app(Catalogs::class)->create('species', ['code' => 'zeta_especie', 'name' => 'Especie Zeta']));
@@ -116,9 +121,9 @@ function dosClinicas(): array
         'ids' => [
             'org' => $orgZeta, 'branch' => $zeta['branch']->id, 'admin' => $zeta['admin']->id, 'user' => $vetZeta->id,
             'area' => $area->id, 'resource' => $recurso->id, 'holiday' => $feriado->id, 'staff' => $ficha->id,
-            'credential' => $credencial->id, 'client' => $cliente->id, 'patient' => $paciente->id, 'history' => $antecedente->id, 'patient_alert' => $aviso->id, 'service' => $servicio->id, 'appointment' => $cita->id, 'admission' => $admision->id, 'allergy' => $alergia->id, 'task' => $tarea->id, 'alert' => $alerta->id, 'grant' => $acceso->id, 'session' => $sesion,
+            'credential' => $credencial->id, 'client' => $cliente->id, 'patient' => $paciente->id, 'history' => $antecedente->id, 'patient_alert' => $aviso->id, 'service' => $servicio->id, 'appointment' => $cita->id, 'admission' => $admision->id, 'merge' => $fusion->id, 'allergy' => $alergia->id, 'task' => $tarea->id, 'alert' => $alerta->id, 'grant' => $acceso->id, 'session' => $sesion,
         ],
-        'marcas' => ['Zona Zeta', 'Sala Zeta', 'Feriado Zeta', 'Persona Zeta', 'Cliente Zeta', '70000009', '955000111', 'Paciente Zeta', 'Antecedente Zeta', 'Alergia Zeta', 'Aviso Zeta', 'Servicio Zeta', 'Cita Zeta', 'CIT-ZETA-1', 'Admision Zeta', 'ADM-ZETA-1', '900000000000099', 'ZETA-1', 'Tarea Zeta', 'Alerta Zeta', 'Especie Zeta', 'zeta_especie', 'vet@zeta.test', 'admin@zeta.test', 'Veterinaria Zeta', 'Sede zeta', 'Clínica zeta'],
+        'marcas' => ['Zona Zeta', 'Sala Zeta', 'Feriado Zeta', 'Persona Zeta', 'Cliente Zeta', '70000009', '955000111', 'Paciente Zeta', 'Antecedente Zeta', 'Alergia Zeta', 'Aviso Zeta', 'Servicio Zeta', 'Cita Zeta', 'CIT-ZETA-1', 'Admision Zeta', 'Fusion Zeta', 'Fusionado Zeta', 'ADM-ZETA-1', '900000000000099', 'ZETA-1', 'Tarea Zeta', 'Alerta Zeta', 'Especie Zeta', 'zeta_especie', 'vet@zeta.test', 'admin@zeta.test', 'Veterinaria Zeta', 'Sede zeta', 'Clínica zeta'],
     ];
 }
 
@@ -165,6 +170,9 @@ function filasAjenas(array $z = []): array
         'DELETE holidays/{holiday}' => ['DELETE', "holidays/{$id('holiday')}", [], [404]],
         'GET clients/{client}' => ['GET', "clients/{$id('client')}", [], [404]],
         'PUT clients/{client}' => ['PUT', "clients/{$id('client')}", ['full_name' => 'Hackeado Zeta', 'lock_version' => 0], [404]],
+        'POST clients/{client}/merge' => ['POST', "clients/{$id('client')}/merge", ['source_id' => str_repeat('0', 26), 'reason' => 'Prueba de aislamiento'], [404]],
+        'POST patients/{patient}/merge' => ['POST', "patients/{$id('patient')}/merge", ['source_id' => str_repeat('0', 26), 'reason' => 'Prueba de aislamiento'], [404]],
+        'POST merges/{merge}/undo' => ['POST', "merges/{$id('merge')}/undo", [], [404]],
         'GET patients/{patient}' => ['GET', "patients/{$id('patient')}", [], [404]],
         'PUT patients/{patient}' => ['PUT', "patients/{$id('patient')}", ['name' => 'Hackeado Zeta', 'lock_version' => 0], [404]],
         'POST patients/{patient}/weights' => ['POST', "patients/{$id('patient')}/weights", ['weight_kg' => 10], [404]],
@@ -272,6 +280,7 @@ function listadosPropios(string $sedeAlfa): array
         'GET scheduling/services' => 'scheduling/services?all=1',
         'GET admission/admissions' => 'admission/admissions',
         'GET admission/scales' => 'admission/scales',
+        'GET merges' => 'merges?entity=client',
         'GET scheduling/professionals' => 'scheduling/professionals',
         'GET reasons' => 'reasons?category=appointment_cancellation',
         'GET scheduling/resources' => 'scheduling/resources',
@@ -297,6 +306,7 @@ function escriturasPropias(string $sedeAlfa, string $clienteAlfa = 'X'): array
         'POST roles' => ['POST', 'roles', ['name' => 'Perfil Alfa']],
         'POST scheduling/services' => ['POST', 'scheduling/services', ['name' => 'Servicio Alfa', 'duration_minutes' => 25]],
         'POST clients' => ['POST', 'clients', ['kind' => 'person', 'full_name' => 'Cliente Alfa', 'document_type' => 'dni', 'document_number' => '70000010']],
+        'POST patients/provisional' => ['POST', 'patients/provisional', ['species' => 'dog', 'color' => 'Marrón']],
         'POST patients' => ['POST', 'patients', ['name' => 'Paciente Alfa', 'species' => 'dog', 'owners' => [['client_id' => $clienteAlfa]]]],
         'POST clients/duplicate-check' => ['POST', 'clients/duplicate-check', ['full_name' => 'Cliente Zeta', 'document_type' => 'dni', 'document_number' => '70000009', 'contacts' => [['type' => 'phone', 'value' => '955000111']]]],
     ];
@@ -332,7 +342,7 @@ function rutasExentas(): array
 function huellaDe(string $organizationId): array
 {
     $huella = [];
-    foreach (['areas', 'resources', 'holidays', 'staff', 'credentials', 'tasks', 'alerts', 'support_access_grants', 'catalog_items', 'users', 'branches', 'organizations', 'audit_logs', 'security_events', 'access_logs', 'reason_codes', 'clients', 'patients', 'patient_history_items', 'patient_allergies', 'patient_alerts', 'appointment_services', 'appointments', 'patient_owners', 'patient_weights', 'admissions', 'vital_signs', 'triage_assessments', 'admission_priority_changes', 'staff_schedule_blocks', 'staff_absences', 'staff_on_call'] as $tabla) {
+    foreach (['areas', 'resources', 'holidays', 'staff', 'credentials', 'tasks', 'alerts', 'support_access_grants', 'catalog_items', 'users', 'branches', 'organizations', 'audit_logs', 'security_events', 'access_logs', 'reason_codes', 'clients', 'patients', 'patient_history_items', 'patient_allergies', 'patient_alerts', 'appointment_services', 'appointments', 'patient_owners', 'patient_weights', 'admissions', 'vital_signs', 'triage_assessments', 'admission_priority_changes', 'staff_schedule_blocks', 'staff_absences', 'staff_on_call', 'merge_logs'] as $tabla) {
         if (! Schema::hasTable($tabla)) {
             continue;
         }

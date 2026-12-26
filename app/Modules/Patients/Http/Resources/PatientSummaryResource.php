@@ -28,6 +28,7 @@ class PatientSummaryResource extends JsonResource
             'sex' => $this->sex,
             'age' => PatientAge::label($this->birth_date, $this->birth_precision, null, $this->organization_id),
             'status' => $this->status,
+            'is_provisional' => $this->is_provisional,
             'microchip' => $this->microchip,
             // Importancia de la alerta más alta del paciente (info, warning o critical); null si no tiene.
             'alert_level' => $this->resource->getAttribute('alert_level'),

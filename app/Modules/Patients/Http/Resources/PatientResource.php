@@ -36,6 +36,8 @@ class PatientResource extends JsonResource
             'tattoo' => $this->tattoo,
             'notes' => $this->notes,
             'status' => $this->status,
+            'is_provisional' => $this->is_provisional,
+            'merged_into_id' => $this->merged_into_id,
             'death' => $this->isDeceased() ? [
                 'deceased_at' => $this->deceased_at?->toIso8601ZuluString('microsecond'),
                 'type' => $this->death_type,

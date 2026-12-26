@@ -36,6 +36,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $death_cause
  * @property string|null $death_place
  * @property string|null $death_registered_by
+ * @property string|null $merged_into_id
+ * @property bool $is_provisional
  * @property int $lock_version
  */
 #[Fillable([
@@ -49,6 +51,9 @@ class Patient extends Model
     public const STATUS_ACTIVE = 'active';
 
     public const STATUS_INACTIVE = 'inactive';
+
+    /** Fusionado con otro registro (R9): se conserva, pero ya no se usa. */
+    public const STATUS_MERGED = 'merged';
 
     public const STATUS_DECEASED = 'deceased';
 

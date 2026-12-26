@@ -57,6 +57,27 @@ final class SavePatient
     }
 
     /**
+     * Emergencia: llega un animal sin dueño conocido. Se crea con datos mínimos y se fusiona después con su expediente.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function createProvisional(array $data): Patient
+    {
+        return DB::transaction(function () use ($data): Patient {
+            $code = $this->sequences->next('patient', null, false)->formatted('PAC');
+            $patient = new Patient([
+                'code' => $code, 'name' => 'Provisional '.$code, 'species' => (string) $data['species'],
+                'sex' => $data['sex'] ?? null, 'color' => $data['color'] ?? null, 'notes' => $data['notes'] ?? null,
+                'birth_precision' => 'unknown', 'status' => Patient::STATUS_ACTIVE,
+            ]);
+            $patient->forceFill(['is_provisional' => true])->save();
+            $this->audit->record('patient.provisional_created', 'patient', $patient->id);
+
+            return $patient->load(['owners.client', 'weights']);
+        });
+    }
+
+    /**
      * @param  array<string, mixed>  $data
      */
     public function update(Patient $patient, array $data, int $expectedVersion): Patient

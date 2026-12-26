@@ -33,6 +33,8 @@ final class PermissionCatalog
         'patients_view' => ['patients.patient.view'],
         'patients_edit' => ['patients.patient.view', 'patients.patient.create', 'patients.patient.update'],
         'patients_reverse_death' => ['patients.patient.reverse_death'],
+        'clients_merge' => ['clients.client.merge'],
+        'patients_merge' => ['patients.patient.merge'],
         'background_view' => ['patients.background.view'],
         'background_manage' => ['patients.background.view', 'patients.background.manage'],
         'background_confirm' => ['patients.background.confirm'],
@@ -76,10 +78,10 @@ final class PermissionCatalog
 
     /** @var array<string, list<string>> grupos por rol base (semilla editable por organización) */
     private const ROLES = [
-        'clinic_admin' => ['clients_edit', 'patients_edit', 'appointments_manage', 'scheduling_services', 'surgery_schedule', 'documents_draft', 'admin_core', 'audit', 'staff_manage', 'staff_schedule', 'admission_view'],
-        'medical_director' => ['clients_edit', 'patients_edit', 'patients_reverse_death', 'appointments_manage', 'scheduling_services', 'triage', 'encounter_view', 'encounter_edit', 'encounter_close', 'diagnosis', 'prescription', 'medication', 'lab_request', 'lab_process', 'lab_validate', 'procedure_run', 'surgery_run', 'hospitalization_run', 'record_export', 'documents_run', 'restricted_notes', 'admin_view', 'audit_view', 'admin_catalogs_clinical', 'credential_verify', 'background_manage', 'background_confirm', 'alerts_manage', 'staff_schedule'],
-        'veterinarian' => ['clients_edit', 'patients_edit', 'appointments_manage', 'triage', 'encounter_view', 'encounter_edit', 'encounter_close', 'diagnosis', 'prescription', 'medication', 'lab_request', 'lab_validate', 'procedure_run', 'surgery_run', 'hospitalization_run', 'record_export', 'documents_run', 'restricted_notes', 'background_manage', 'background_confirm', 'alerts_manage'],
-        'specialist' => ['clients_view', 'patients_view', 'appointments_manage', 'triage', 'encounter_view', 'encounter_edit', 'encounter_close', 'diagnosis', 'prescription', 'medication', 'lab_request', 'lab_validate', 'procedure_run', 'surgery_run', 'hospitalization_run', 'record_export', 'documents_run', 'background_manage', 'background_confirm', 'alerts_manage'],
+        'clinic_admin' => ['clients_merge', 'patients_merge', 'clients_edit', 'patients_edit', 'appointments_manage', 'scheduling_services', 'surgery_schedule', 'documents_draft', 'admin_core', 'audit', 'staff_manage', 'staff_schedule', 'admission_view'],
+        'medical_director' => ['clients_merge', 'patients_merge', 'clients_edit', 'patients_edit', 'patients_reverse_death', 'appointments_manage', 'scheduling_services', 'triage', 'encounter_view', 'encounter_edit', 'encounter_close', 'diagnosis', 'prescription', 'medication', 'lab_request', 'lab_process', 'lab_validate', 'procedure_run', 'surgery_run', 'hospitalization_run', 'record_export', 'documents_run', 'restricted_notes', 'admin_view', 'audit_view', 'admin_catalogs_clinical', 'credential_verify', 'background_manage', 'background_confirm', 'alerts_manage', 'staff_schedule'],
+        'veterinarian' => ['patients_merge', 'clients_edit', 'patients_edit', 'appointments_manage', 'triage', 'encounter_view', 'encounter_edit', 'encounter_close', 'diagnosis', 'prescription', 'medication', 'lab_request', 'lab_validate', 'procedure_run', 'surgery_run', 'hospitalization_run', 'record_export', 'documents_run', 'restricted_notes', 'background_manage', 'background_confirm', 'alerts_manage'],
+        'specialist' => ['patients_merge', 'clients_view', 'patients_view', 'appointments_manage', 'triage', 'encounter_view', 'encounter_edit', 'encounter_close', 'diagnosis', 'prescription', 'medication', 'lab_request', 'lab_validate', 'procedure_run', 'surgery_run', 'hospitalization_run', 'record_export', 'documents_run', 'background_manage', 'background_confirm', 'alerts_manage'],
         'nurse_assistant' => ['clients_view', 'patients_view', 'appointments_view', 'triage', 'encounter_view', 'encounter_edit', 'medication', 'lab_request', 'lab_process', 'procedure_execute', 'hospitalization_monitor', 'documents_draft', 'background_manage', 'alerts_manage'],
         'receptionist' => ['clients_edit', 'patients_edit', 'appointments_manage', 'surgery_schedule', 'documents_draft', 'alerts_manage', 'admission_manage'],
         'lab_technician' => ['clients_view', 'patients_view', 'encounter_view', 'lab_process', 'lab_validate'],

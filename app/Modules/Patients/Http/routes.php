@@ -9,6 +9,7 @@ Route::prefix('patients')->name('patients.')->middleware(['auth:sanctum', 'tenan
     Route::get('/', [PatientController::class, 'index'])->middleware('can:patients.patient.view')->name('index');
     Route::get('{patient}', [PatientController::class, 'show'])->middleware('can:patients.patient.view')->name('show');
     Route::post('/', [PatientController::class, 'store'])->middleware('can:patients.patient.create')->name('store');
+    Route::post('provisional', [PatientController::class, 'storeProvisional'])->middleware('can:patients.patient.create')->name('provisional.store');
     Route::put('{patient}', [PatientController::class, 'update'])->middleware('can:patients.patient.update')->name('update');
     Route::post('{patient}/weights', [PatientController::class, 'addWeight'])->middleware('can:patients.patient.update')->name('weights.store');
     Route::post('{patient}/death', [PatientController::class, 'registerDeath'])->middleware('can:patients.patient.update')->name('death.store');
