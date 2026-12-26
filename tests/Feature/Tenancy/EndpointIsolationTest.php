@@ -184,6 +184,12 @@ function filasAjenas(array $z = []): array
         'POST staff/{staff}/credentials' => ['POST', "staff/{$id('staff')}/credentials", ['number' => 'HACK-1'], [404]],
         'POST staff/{staff}/credentials/{credential}/verify' => ['POST', "staff/{$id('staff')}/credentials/{$id('credential')}/verify", ['decision' => 'verified'], [404]],
         'POST staff/{staff}/offboard' => ['POST', "staff/{$id('staff')}/offboard", ['note' => 'Intento ajeno'], [404]],
+        'GET staff/{staff}/schedule' => ['GET', "staff/{$id('staff')}/schedule", [], [404]],
+        'PUT staff/{staff}/schedule/{branch}' => ['PUT', "staff/{$id('staff')}/schedule/{$id('branch')}", ['ranges' => []], [404]],
+        'POST staff/{staff}/absences' => ['POST', "staff/{$id('staff')}/absences", ['kind' => 'vacation', 'starts_on' => '2027-03-01', 'ends_on' => '2027-03-02'], [404]],
+        'POST staff/{staff}/absences/{absence}/cancel' => ['POST', "staff/{$id('staff')}/absences/{$id('staff')}/cancel", [], [404]],
+        'POST staff/{staff}/on-call' => ['POST', "staff/{$id('staff')}/on-call", ['branch_id' => $id('branch'), 'on_date' => '2027-03-01', 'starts_time' => '20:00', 'ends_time' => '23:00'], [404]],
+        'POST staff/{staff}/on-call/{onCall}/cancel' => ['POST', "staff/{$id('staff')}/on-call/{$id('staff')}/cancel", [], [404]],
         // Datos propios que apuntan a la otra clínica: se rechazan con un error de validación, no se aceptan.
         'POST staff' => ['POST', 'staff', ['full_name' => 'Ficha Intrusa', 'document_type' => 'dni', 'document_number' => '70000002', 'user_id' => $id('user')], [422]],
         'POST holidays' => ['POST', 'holidays', ['date' => '2026-12-24', 'name' => 'Feriado Intruso', 'branch_id' => $id('branch')], [404]],
@@ -305,7 +311,7 @@ function rutasExentas(): array
 function huellaDe(string $organizationId): array
 {
     $huella = [];
-    foreach (['areas', 'resources', 'holidays', 'staff', 'credentials', 'tasks', 'alerts', 'support_access_grants', 'catalog_items', 'users', 'branches', 'organizations', 'audit_logs', 'security_events', 'access_logs', 'reason_codes', 'clients', 'patients', 'patient_history_items', 'patient_allergies', 'patient_alerts', 'appointment_services', 'appointments', 'patient_owners', 'patient_weights'] as $tabla) {
+    foreach (['areas', 'resources', 'holidays', 'staff', 'credentials', 'tasks', 'alerts', 'support_access_grants', 'catalog_items', 'users', 'branches', 'organizations', 'audit_logs', 'security_events', 'access_logs', 'reason_codes', 'clients', 'patients', 'patient_history_items', 'patient_allergies', 'patient_alerts', 'appointment_services', 'appointments', 'patient_owners', 'patient_weights', 'staff_schedule_blocks', 'staff_absences', 'staff_on_call'] as $tabla) {
         if (! Schema::hasTable($tabla)) {
             continue;
         }

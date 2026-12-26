@@ -6,17 +6,18 @@ use App\Modules\Organization\Application\BranchCalendar;
 use App\Modules\Scheduling\Domain\AppointmentStatus;
 use App\Modules\Scheduling\Models\Appointment;
 use App\Modules\Scheduling\Models\AppointmentService;
+use App\Modules\Staff\Application\StaffAvailability;
 use Carbon\CarbonImmutable;
 
 /**
  * Horas libres de un día: horario de la sede (sin feriados) − citas que ocupan al profesional o al recurso elegidos.
- * Las horas de trabajo de cada profesional se cruzan aquí cuando existan (H02, horarios del personal).
+ * Si se elige profesional, también se cruza con su horario semanal, sus guardias y sus ausencias.
  */
 final class Availability
 {
     public const STEP_MINUTES = 15;
 
-    public function __construct(private readonly BranchCalendar $calendar, private readonly ClinicTime $clock) {}
+    public function __construct(private readonly BranchCalendar $calendar, private readonly ClinicTime $clock, private readonly StaffAvailability $staff) {}
 
     /**
      * @return array{date: string, open: bool, holiday: string|null, slots: list<array{start: string, end: string}>}
@@ -34,7 +35,7 @@ final class Availability
             while ($cursor->addMinutes($service->duration_minutes) <= $closes) {
                 $end = $cursor->addMinutes($service->duration_minutes);
                 $until = $end->addMinutes($service->buffer_minutes);
-                if ($cursor > $now && ! $this->overlaps($busy, $cursor, $until)) {
+                if ($cursor > $now && ! $this->overlaps($busy, $cursor, $until) && $this->staffCanAttend($staffId, $branchId, $date, $cursor, $end)) {
                     $slots[] = ['start' => $this->clock->local($cursor)->format('H:i'), 'end' => $this->clock->local($end)->format('H:i')];
                 }
                 $cursor = $cursor->addMinutes(self::STEP_MINUTES);
@@ -82,5 +83,11 @@ final class Availability
         }
 
         return false;
+    }
+
+    private function staffCanAttend(?string $staffId, string $branchId, string $date, CarbonImmutable $start, CarbonImmutable $end): bool
+    {
+        return $staffId === null
+            || $this->staff->reasonUnavailable($staffId, $branchId, $date, $this->clock->local($start)->format('H:i'), $this->clock->local($end)->format('H:i')) === null;
     }
 }

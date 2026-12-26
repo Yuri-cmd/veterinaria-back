@@ -17,6 +17,7 @@ use App\Modules\Scheduling\Application\Conflicts;
 use App\Modules\Scheduling\Domain\AppointmentStatus;
 use App\Modules\Scheduling\Models\Appointment;
 use App\Modules\Scheduling\Models\AppointmentService;
+use App\Modules\Staff\Application\StaffAvailability;
 use App\Modules\Staff\Models\Staff;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Auth;
@@ -38,6 +39,7 @@ final class BookAppointment
         private readonly StateMachine $states,
         private readonly ReasonCodes $reasons,
         private readonly TenantContext $tenant,
+        private readonly StaffAvailability $staffAvailability,
     ) {}
 
     /**
@@ -63,6 +65,7 @@ final class BookAppointment
             $channel = (string) ($data['channel'] ?? 'phone');
 
             $this->assertOpen($branchId, (string) $data['date'], $start, $end);
+            $this->assertStaffAvailable($staffId, $branchId, (string) $data['date'], $start, $end);
             if ($channel !== 'walk_in' && $start < CarbonImmutable::now()->subMinutes(5)) {
                 throw ValidationException::withMessages(['start_time' => ['Esa hora ya pasó.']]);
             }
@@ -202,6 +205,17 @@ final class BookAppointment
         }
 
         throw ValidationException::withMessages(['start_time' => ['La sede no atiende en ese horario.']]);
+    }
+
+    private function assertStaffAvailable(?string $staffId, string $branchId, string $date, CarbonImmutable $start, CarbonImmutable $end): void
+    {
+        if ($staffId === null) {
+            return;
+        }
+        $reason = $this->staffAvailability->reasonUnavailable($staffId, $branchId, $date, $this->clock->local($start)->format('H:i'), $this->clock->local($end)->format('H:i'));
+        if ($reason !== null) {
+            throw ValidationException::withMessages(['staff_id' => [$reason]]);
+        }
     }
 
     private function assertFree(CarbonImmutable $start, CarbonImmutable $until, ?string $staffId, ?string $resourceId, string $patientId, ?string $exceptId): void
