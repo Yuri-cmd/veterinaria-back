@@ -248,6 +248,7 @@ function listadosPropios(string $sedeAlfa): array
         'GET scheduling/appointments' => 'scheduling/appointments?from=2027-02-01&to=2027-02-28',
         'GET scheduling/services' => 'scheduling/services?all=1',
         'GET scheduling/professionals' => 'scheduling/professionals',
+        'GET reasons' => 'reasons?category=appointment_cancellation',
         'GET scheduling/resources' => 'scheduling/resources',
         'GET catalogs/{catalog}' => 'catalogs/species?include_inactive=1',
         // Con una sede propia, las consultas por sede solo muestran lo de esa sede.

@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Catalog\Http\Controllers\CatalogController;
+use App\Modules\Catalog\Http\Controllers\ReasonCodeController;
 use App\Modules\Catalog\Http\Controllers\UbigeoController;
 use Illuminate\Support\Facades\Route;
 
@@ -9,6 +10,7 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function (): void {
         Route::get('catalogs', [CatalogController::class, 'catalogs'])->name('catalogs.index');
         Route::get('catalogs/{catalog}', [CatalogController::class, 'index'])->name('catalogs.items');
         Route::get('ubigeo', [UbigeoController::class, 'index'])->name('ubigeo.index');
+        Route::get('reasons', [ReasonCodeController::class, 'index'])->name('reasons.index');
     });
 
     Route::middleware('can:admin.catalogs.manage')->group(function (): void {

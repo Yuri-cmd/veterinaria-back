@@ -180,3 +180,13 @@ it('un usuario no ve las citas de otra sede', function (): void {
     $this->getJson("/api/v1/scheduling/appointments/{$cita}")->assertNotFound();
     $this->getJson('/api/v1/scheduling/appointments?from='.$agenda['date'].'&to='.$agenda['date'])->assertOk()->assertJsonCount(0, 'data');
 });
+
+it('los formularios piden los motivos de cancelación e inasistencia, solo de esas categorías', function (): void {
+    [$clinica] = clinicaConPaciente($this);
+    $this->actingAs($clinica['recepcion']);
+
+    $this->getJson('/api/v1/reasons?category=appointment_cancellation')->assertOk()->assertJsonPath('data.0.code', 'client_request')->assertJsonPath('data.0.label', 'A pedido del tutor');
+    expect(collect($this->getJson('/api/v1/reasons?category=appointment_no_show')->assertOk()->json('data'))->pluck('code')->all())->toContain('no_notice');
+    $this->getJson('/api/v1/reasons?category=clinical_override')->assertUnprocessable();
+}
+);
