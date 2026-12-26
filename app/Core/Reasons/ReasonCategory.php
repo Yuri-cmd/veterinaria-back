@@ -16,4 +16,6 @@ final class ReasonCategory
     public const LATE_ENTRY = 'late_entry';
 
     public const ADDENDUM = 'addendum';
+
+    public const ADMISSION_CANCELLATION = 'admission_cancellation';
 }

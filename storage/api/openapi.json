@@ -10,6 +10,2502 @@
         }
     ],
     "paths": {
+        "/admission/scales": {
+            "get": {
+                "operationId": "admission.scales",
+                "tags": [
+                    "Admission"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "scales": {
+                                                    "type": "string"
+                                                },
+                                                "flags": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "priorities": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "destinations": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "vital_units": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "weight_kg": {
+                                                            "type": "string",
+                                                            "const": "kg"
+                                                        },
+                                                        "temperature_c": {
+                                                            "type": "string",
+                                                            "const": "\u00b0C"
+                                                        },
+                                                        "heart_rate": {
+                                                            "type": "string",
+                                                            "const": "lpm"
+                                                        },
+                                                        "respiratory_rate": {
+                                                            "type": "string",
+                                                            "const": "rpm"
+                                                        },
+                                                        "blood_pressure": {
+                                                            "type": "string",
+                                                            "const": "mmHg"
+                                                        },
+                                                        "spo2": {
+                                                            "type": "string",
+                                                            "const": "%"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "weight_kg",
+                                                        "temperature_c",
+                                                        "heart_rate",
+                                                        "respiratory_rate",
+                                                        "blood_pressure",
+                                                        "spo2"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "scales",
+                                                "flags",
+                                                "priorities",
+                                                "destinations",
+                                                "vital_units"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admission/admissions": {
+            "get": {
+                "operationId": "admission.admissions.index",
+                "summary": "Cola del d\u00eda en la sede activa, m\u00e1s lo que sigue abierto de d\u00edas anteriores",
+                "tags": [
+                    "Admission"
+                ],
+                "parameters": [
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "code": {
+                                                        "type": "string"
+                                                    },
+                                                    "status": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "waiting",
+                                                            "in_triage",
+                                                            "waiting_care",
+                                                            "in_care",
+                                                            "done",
+                                                            "cancelled"
+                                                        ]
+                                                    },
+                                                    "status_label": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "En espera",
+                                                            "En triaje",
+                                                            "Esperando atenci\u00f3n",
+                                                            "En atenci\u00f3n",
+                                                            "Finalizada",
+                                                            "Cancelada"
+                                                        ]
+                                                    },
+                                                    "allowed_next": {
+                                                        "type": "array",
+                                                        "items": {}
+                                                    },
+                                                    "priority": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "critical",
+                                                            "emergency",
+                                                            "urgent",
+                                                            "priority",
+                                                            "scheduled"
+                                                        ]
+                                                    },
+                                                    "priority_label": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "Cr\u00edtico",
+                                                            "Emergencia",
+                                                            "Urgente",
+                                                            "Prioritario",
+                                                            "Programado"
+                                                        ]
+                                                    },
+                                                    "patient": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "code": {
+                                                                "type": "string"
+                                                            },
+                                                            "alert_level": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name",
+                                                            "code",
+                                                            "alert_level"
+                                                        ]
+                                                    },
+                                                    "client": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ]
+                                                    },
+                                                    "appointment": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "code": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "code"
+                                                        ]
+                                                    },
+                                                    "staff": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "name": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ]
+                                                    },
+                                                    "visit_reason": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "destination": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ],
+                                                        "enum": [
+                                                            "wait",
+                                                            "consult",
+                                                            "emergency",
+                                                            "hospitalization",
+                                                            "referral",
+                                                            null
+                                                        ]
+                                                    },
+                                                    "destination_label": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ],
+                                                        "enum": [
+                                                            "Espera",
+                                                            "Consulta",
+                                                            "Emergencia",
+                                                            "Hospitalizaci\u00f3n",
+                                                            "Derivaci\u00f3n",
+                                                            null
+                                                        ]
+                                                    },
+                                                    "destination_note": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "status_reason": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "triaged": {
+                                                        "type": [
+                                                            "string",
+                                                            "boolean"
+                                                        ]
+                                                    },
+                                                    "flags": {
+                                                        "anyOf": [
+                                                            {
+                                                                "type": "string"
+                                                            },
+                                                            {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string"
+                                                                },
+                                                                "minItems": 0,
+                                                                "maxItems": 0
+                                                            }
+                                                        ]
+                                                    },
+                                                    "arrived_at": {
+                                                        "type": "string"
+                                                    },
+                                                    "arrived_time": {
+                                                        "type": "string"
+                                                    },
+                                                    "waiting_minutes": {},
+                                                    "lock_version": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "code",
+                                                    "status",
+                                                    "status_label",
+                                                    "allowed_next",
+                                                    "priority",
+                                                    "priority_label",
+                                                    "patient",
+                                                    "client",
+                                                    "appointment",
+                                                    "staff",
+                                                    "visit_reason",
+                                                    "destination",
+                                                    "destination_label",
+                                                    "destination_note",
+                                                    "status_reason",
+                                                    "triaged",
+                                                    "flags",
+                                                    "arrived_at",
+                                                    "arrived_time",
+                                                    "waiting_minutes",
+                                                    "lock_version"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "admission.admissions.store",
+                "tags": [
+                    "Admission"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ArriveRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "code": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "waiting",
+                                                        "in_triage",
+                                                        "waiting_care",
+                                                        "in_care",
+                                                        "done",
+                                                        "cancelled"
+                                                    ]
+                                                },
+                                                "status_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "En espera",
+                                                        "En triaje",
+                                                        "Esperando atenci\u00f3n",
+                                                        "En atenci\u00f3n",
+                                                        "Finalizada",
+                                                        "Cancelada"
+                                                    ]
+                                                },
+                                                "allowed_next": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "priority": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "critical",
+                                                        "emergency",
+                                                        "urgent",
+                                                        "priority",
+                                                        "scheduled"
+                                                    ]
+                                                },
+                                                "priority_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "Cr\u00edtico",
+                                                        "Emergencia",
+                                                        "Urgente",
+                                                        "Prioritario",
+                                                        "Programado"
+                                                    ]
+                                                },
+                                                "patient": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "code": {
+                                                            "type": "string"
+                                                        },
+                                                        "alert_level": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name",
+                                                        "code",
+                                                        "alert_level"
+                                                    ]
+                                                },
+                                                "client": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "appointment": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "code": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "code"
+                                                    ]
+                                                },
+                                                "staff": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "visit_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "destination": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "wait",
+                                                        "consult",
+                                                        "emergency",
+                                                        "hospitalization",
+                                                        "referral",
+                                                        null
+                                                    ]
+                                                },
+                                                "destination_label": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "Espera",
+                                                        "Consulta",
+                                                        "Emergencia",
+                                                        "Hospitalizaci\u00f3n",
+                                                        "Derivaci\u00f3n",
+                                                        null
+                                                    ]
+                                                },
+                                                "destination_note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "status_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "triaged": {
+                                                    "type": [
+                                                        "string",
+                                                        "boolean"
+                                                    ]
+                                                },
+                                                "flags": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            },
+                                                            "minItems": 0,
+                                                            "maxItems": 0
+                                                        }
+                                                    ]
+                                                },
+                                                "arrived_at": {
+                                                    "type": "string"
+                                                },
+                                                "arrived_time": {
+                                                    "type": "string"
+                                                },
+                                                "waiting_minutes": {},
+                                                "lock_version": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "code",
+                                                "status",
+                                                "status_label",
+                                                "allowed_next",
+                                                "priority",
+                                                "priority_label",
+                                                "patient",
+                                                "client",
+                                                "appointment",
+                                                "staff",
+                                                "visit_reason",
+                                                "destination",
+                                                "destination_label",
+                                                "destination_note",
+                                                "status_reason",
+                                                "triaged",
+                                                "flags",
+                                                "arrived_at",
+                                                "arrived_time",
+                                                "waiting_minutes",
+                                                "lock_version"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/admission/admissions/{admission}": {
+            "get": {
+                "operationId": "admission.admissions.show",
+                "tags": [
+                    "Admission"
+                ],
+                "parameters": [
+                    {
+                        "name": "admission",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "code": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "waiting",
+                                                        "in_triage",
+                                                        "waiting_care",
+                                                        "in_care",
+                                                        "done",
+                                                        "cancelled"
+                                                    ]
+                                                },
+                                                "status_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "En espera",
+                                                        "En triaje",
+                                                        "Esperando atenci\u00f3n",
+                                                        "En atenci\u00f3n",
+                                                        "Finalizada",
+                                                        "Cancelada"
+                                                    ]
+                                                },
+                                                "allowed_next": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "priority": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "critical",
+                                                        "emergency",
+                                                        "urgent",
+                                                        "priority",
+                                                        "scheduled"
+                                                    ]
+                                                },
+                                                "priority_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "Cr\u00edtico",
+                                                        "Emergencia",
+                                                        "Urgente",
+                                                        "Prioritario",
+                                                        "Programado"
+                                                    ]
+                                                },
+                                                "patient": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "code": {
+                                                            "type": "string"
+                                                        },
+                                                        "alert_level": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name",
+                                                        "code",
+                                                        "alert_level"
+                                                    ]
+                                                },
+                                                "client": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "appointment": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "code": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "code"
+                                                    ]
+                                                },
+                                                "staff": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "visit_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "destination": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "wait",
+                                                        "consult",
+                                                        "emergency",
+                                                        "hospitalization",
+                                                        "referral",
+                                                        null
+                                                    ]
+                                                },
+                                                "destination_label": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "Espera",
+                                                        "Consulta",
+                                                        "Emergencia",
+                                                        "Hospitalizaci\u00f3n",
+                                                        "Derivaci\u00f3n",
+                                                        null
+                                                    ]
+                                                },
+                                                "destination_note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "status_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "triaged": {
+                                                    "type": [
+                                                        "string",
+                                                        "boolean"
+                                                    ]
+                                                },
+                                                "flags": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            },
+                                                            "minItems": 0,
+                                                            "maxItems": 0
+                                                        }
+                                                    ]
+                                                },
+                                                "arrived_at": {
+                                                    "type": "string"
+                                                },
+                                                "arrived_time": {
+                                                    "type": "string"
+                                                },
+                                                "waiting_minutes": {},
+                                                "lock_version": {
+                                                    "type": "integer"
+                                                },
+                                                "priority_history": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "from": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "to": {
+                                                                "type": "string"
+                                                            },
+                                                            "note": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "at": {
+                                                                "type": "string"
+                                                            },
+                                                            "at_time": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "from",
+                                                            "to",
+                                                            "note",
+                                                            "at",
+                                                            "at_time"
+                                                        ]
+                                                    }
+                                                },
+                                                "vitals": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "time": {
+                                                                "type": "string"
+                                                            },
+                                                            "weight_kg": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "temperature_c": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "heart_rate": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "respiratory_rate": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "bp_systolic": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "bp_diastolic": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "spo2": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "note": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "measured_by": {}
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "time",
+                                                            "weight_kg",
+                                                            "temperature_c",
+                                                            "heart_rate",
+                                                            "respiratory_rate",
+                                                            "bp_systolic",
+                                                            "bp_diastolic",
+                                                            "spo2",
+                                                            "note",
+                                                            "measured_by"
+                                                        ]
+                                                    }
+                                                },
+                                                "triage": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "consciousness": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "hydration": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "mucous": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "capillary_refill": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "pain": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "mobility": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "breathing": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "flags": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "observation": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "assessed_by": {},
+                                                            "assessed_time": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "consciousness",
+                                                            "hydration",
+                                                            "mucous",
+                                                            "capillary_refill",
+                                                            "pain",
+                                                            "mobility",
+                                                            "breathing",
+                                                            "flags",
+                                                            "observation",
+                                                            "assessed_by",
+                                                            "assessed_time"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "code",
+                                                "status",
+                                                "status_label",
+                                                "allowed_next",
+                                                "priority",
+                                                "priority_label",
+                                                "patient",
+                                                "client",
+                                                "appointment",
+                                                "staff",
+                                                "visit_reason",
+                                                "destination",
+                                                "destination_label",
+                                                "destination_note",
+                                                "status_reason",
+                                                "triaged",
+                                                "flags",
+                                                "arrived_at",
+                                                "arrived_time",
+                                                "waiting_minutes",
+                                                "lock_version",
+                                                "priority_history",
+                                                "vitals",
+                                                "triage"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admission/admissions/{admission}/triage": {
+            "post": {
+                "operationId": "admission.admissions.triage",
+                "tags": [
+                    "Admission"
+                ],
+                "parameters": [
+                    {
+                        "name": "admission",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TriageRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "code": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "waiting",
+                                                        "in_triage",
+                                                        "waiting_care",
+                                                        "in_care",
+                                                        "done",
+                                                        "cancelled"
+                                                    ]
+                                                },
+                                                "status_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "En espera",
+                                                        "En triaje",
+                                                        "Esperando atenci\u00f3n",
+                                                        "En atenci\u00f3n",
+                                                        "Finalizada",
+                                                        "Cancelada"
+                                                    ]
+                                                },
+                                                "allowed_next": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "priority": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "critical",
+                                                        "emergency",
+                                                        "urgent",
+                                                        "priority",
+                                                        "scheduled"
+                                                    ]
+                                                },
+                                                "priority_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "Cr\u00edtico",
+                                                        "Emergencia",
+                                                        "Urgente",
+                                                        "Prioritario",
+                                                        "Programado"
+                                                    ]
+                                                },
+                                                "patient": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "code": {
+                                                            "type": "string"
+                                                        },
+                                                        "alert_level": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name",
+                                                        "code",
+                                                        "alert_level"
+                                                    ]
+                                                },
+                                                "client": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "appointment": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "code": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "code"
+                                                    ]
+                                                },
+                                                "staff": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "visit_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "destination": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "wait",
+                                                        "consult",
+                                                        "emergency",
+                                                        "hospitalization",
+                                                        "referral",
+                                                        null
+                                                    ]
+                                                },
+                                                "destination_label": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "Espera",
+                                                        "Consulta",
+                                                        "Emergencia",
+                                                        "Hospitalizaci\u00f3n",
+                                                        "Derivaci\u00f3n",
+                                                        null
+                                                    ]
+                                                },
+                                                "destination_note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "status_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "triaged": {
+                                                    "type": [
+                                                        "string",
+                                                        "boolean"
+                                                    ]
+                                                },
+                                                "flags": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            },
+                                                            "minItems": 0,
+                                                            "maxItems": 0
+                                                        }
+                                                    ]
+                                                },
+                                                "arrived_at": {
+                                                    "type": "string"
+                                                },
+                                                "arrived_time": {
+                                                    "type": "string"
+                                                },
+                                                "waiting_minutes": {},
+                                                "lock_version": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "code",
+                                                "status",
+                                                "status_label",
+                                                "allowed_next",
+                                                "priority",
+                                                "priority_label",
+                                                "patient",
+                                                "client",
+                                                "appointment",
+                                                "staff",
+                                                "visit_reason",
+                                                "destination",
+                                                "destination_label",
+                                                "destination_note",
+                                                "status_reason",
+                                                "triaged",
+                                                "flags",
+                                                "arrived_at",
+                                                "arrived_time",
+                                                "waiting_minutes",
+                                                "lock_version"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/admission/admissions/{admission}/vitals": {
+            "post": {
+                "operationId": "admission.admissions.vitals",
+                "tags": [
+                    "Admission"
+                ],
+                "parameters": [
+                    {
+                        "name": "admission",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/VitalsRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "time": {
+                                                    "type": "string"
+                                                },
+                                                "weight_kg": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "temperature_c": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "heart_rate": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "respiratory_rate": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "bp_systolic": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "bp_diastolic": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "spo2": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "measured_by": {}
+                                            },
+                                            "required": [
+                                                "id",
+                                                "time",
+                                                "weight_kg",
+                                                "temperature_c",
+                                                "heart_rate",
+                                                "respiratory_rate",
+                                                "bp_systolic",
+                                                "bp_diastolic",
+                                                "spo2",
+                                                "note",
+                                                "measured_by"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/admission/admissions/{admission}/priority": {
+            "post": {
+                "operationId": "admission.admissions.priority",
+                "tags": [
+                    "Admission"
+                ],
+                "parameters": [
+                    {
+                        "name": "admission",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PriorityRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "code": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "waiting",
+                                                        "in_triage",
+                                                        "waiting_care",
+                                                        "in_care",
+                                                        "done",
+                                                        "cancelled"
+                                                    ]
+                                                },
+                                                "status_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "En espera",
+                                                        "En triaje",
+                                                        "Esperando atenci\u00f3n",
+                                                        "En atenci\u00f3n",
+                                                        "Finalizada",
+                                                        "Cancelada"
+                                                    ]
+                                                },
+                                                "allowed_next": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "priority": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "critical",
+                                                        "emergency",
+                                                        "urgent",
+                                                        "priority",
+                                                        "scheduled"
+                                                    ]
+                                                },
+                                                "priority_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "Cr\u00edtico",
+                                                        "Emergencia",
+                                                        "Urgente",
+                                                        "Prioritario",
+                                                        "Programado"
+                                                    ]
+                                                },
+                                                "patient": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "code": {
+                                                            "type": "string"
+                                                        },
+                                                        "alert_level": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name",
+                                                        "code",
+                                                        "alert_level"
+                                                    ]
+                                                },
+                                                "client": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "appointment": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "code": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "code"
+                                                    ]
+                                                },
+                                                "staff": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "visit_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "destination": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "wait",
+                                                        "consult",
+                                                        "emergency",
+                                                        "hospitalization",
+                                                        "referral",
+                                                        null
+                                                    ]
+                                                },
+                                                "destination_label": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "Espera",
+                                                        "Consulta",
+                                                        "Emergencia",
+                                                        "Hospitalizaci\u00f3n",
+                                                        "Derivaci\u00f3n",
+                                                        null
+                                                    ]
+                                                },
+                                                "destination_note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "status_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "triaged": {
+                                                    "type": [
+                                                        "string",
+                                                        "boolean"
+                                                    ]
+                                                },
+                                                "flags": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            },
+                                                            "minItems": 0,
+                                                            "maxItems": 0
+                                                        }
+                                                    ]
+                                                },
+                                                "arrived_at": {
+                                                    "type": "string"
+                                                },
+                                                "arrived_time": {
+                                                    "type": "string"
+                                                },
+                                                "waiting_minutes": {},
+                                                "lock_version": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "code",
+                                                "status",
+                                                "status_label",
+                                                "allowed_next",
+                                                "priority",
+                                                "priority_label",
+                                                "patient",
+                                                "client",
+                                                "appointment",
+                                                "staff",
+                                                "visit_reason",
+                                                "destination",
+                                                "destination_label",
+                                                "destination_note",
+                                                "status_reason",
+                                                "triaged",
+                                                "flags",
+                                                "arrived_at",
+                                                "arrived_time",
+                                                "waiting_minutes",
+                                                "lock_version"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/admission/admissions/{admission}/destination": {
+            "post": {
+                "operationId": "admission.admissions.destination",
+                "tags": [
+                    "Admission"
+                ],
+                "parameters": [
+                    {
+                        "name": "admission",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DestinationRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "code": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "waiting",
+                                                        "in_triage",
+                                                        "waiting_care",
+                                                        "in_care",
+                                                        "done",
+                                                        "cancelled"
+                                                    ]
+                                                },
+                                                "status_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "En espera",
+                                                        "En triaje",
+                                                        "Esperando atenci\u00f3n",
+                                                        "En atenci\u00f3n",
+                                                        "Finalizada",
+                                                        "Cancelada"
+                                                    ]
+                                                },
+                                                "allowed_next": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "priority": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "critical",
+                                                        "emergency",
+                                                        "urgent",
+                                                        "priority",
+                                                        "scheduled"
+                                                    ]
+                                                },
+                                                "priority_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "Cr\u00edtico",
+                                                        "Emergencia",
+                                                        "Urgente",
+                                                        "Prioritario",
+                                                        "Programado"
+                                                    ]
+                                                },
+                                                "patient": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "code": {
+                                                            "type": "string"
+                                                        },
+                                                        "alert_level": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name",
+                                                        "code",
+                                                        "alert_level"
+                                                    ]
+                                                },
+                                                "client": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "appointment": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "code": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "code"
+                                                    ]
+                                                },
+                                                "staff": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "visit_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "destination": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "wait",
+                                                        "consult",
+                                                        "emergency",
+                                                        "hospitalization",
+                                                        "referral",
+                                                        null
+                                                    ]
+                                                },
+                                                "destination_label": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "Espera",
+                                                        "Consulta",
+                                                        "Emergencia",
+                                                        "Hospitalizaci\u00f3n",
+                                                        "Derivaci\u00f3n",
+                                                        null
+                                                    ]
+                                                },
+                                                "destination_note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "status_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "triaged": {
+                                                    "type": [
+                                                        "string",
+                                                        "boolean"
+                                                    ]
+                                                },
+                                                "flags": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            },
+                                                            "minItems": 0,
+                                                            "maxItems": 0
+                                                        }
+                                                    ]
+                                                },
+                                                "arrived_at": {
+                                                    "type": "string"
+                                                },
+                                                "arrived_time": {
+                                                    "type": "string"
+                                                },
+                                                "waiting_minutes": {},
+                                                "lock_version": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "code",
+                                                "status",
+                                                "status_label",
+                                                "allowed_next",
+                                                "priority",
+                                                "priority_label",
+                                                "patient",
+                                                "client",
+                                                "appointment",
+                                                "staff",
+                                                "visit_reason",
+                                                "destination",
+                                                "destination_label",
+                                                "destination_note",
+                                                "status_reason",
+                                                "triaged",
+                                                "flags",
+                                                "arrived_at",
+                                                "arrived_time",
+                                                "waiting_minutes",
+                                                "lock_version"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/admission/admissions/{admission}/transition": {
+            "post": {
+                "operationId": "admission.admissions.transition",
+                "tags": [
+                    "Admission"
+                ],
+                "parameters": [
+                    {
+                        "name": "admission",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TransitionAdmissionRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "code": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "waiting",
+                                                        "in_triage",
+                                                        "waiting_care",
+                                                        "in_care",
+                                                        "done",
+                                                        "cancelled"
+                                                    ]
+                                                },
+                                                "status_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "En espera",
+                                                        "En triaje",
+                                                        "Esperando atenci\u00f3n",
+                                                        "En atenci\u00f3n",
+                                                        "Finalizada",
+                                                        "Cancelada"
+                                                    ]
+                                                },
+                                                "allowed_next": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "priority": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "critical",
+                                                        "emergency",
+                                                        "urgent",
+                                                        "priority",
+                                                        "scheduled"
+                                                    ]
+                                                },
+                                                "priority_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "Cr\u00edtico",
+                                                        "Emergencia",
+                                                        "Urgente",
+                                                        "Prioritario",
+                                                        "Programado"
+                                                    ]
+                                                },
+                                                "patient": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "code": {
+                                                            "type": "string"
+                                                        },
+                                                        "alert_level": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name",
+                                                        "code",
+                                                        "alert_level"
+                                                    ]
+                                                },
+                                                "client": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "appointment": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "code": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "code"
+                                                    ]
+                                                },
+                                                "staff": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "visit_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "destination": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "wait",
+                                                        "consult",
+                                                        "emergency",
+                                                        "hospitalization",
+                                                        "referral",
+                                                        null
+                                                    ]
+                                                },
+                                                "destination_label": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "Espera",
+                                                        "Consulta",
+                                                        "Emergencia",
+                                                        "Hospitalizaci\u00f3n",
+                                                        "Derivaci\u00f3n",
+                                                        null
+                                                    ]
+                                                },
+                                                "destination_note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "status_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "triaged": {
+                                                    "type": [
+                                                        "string",
+                                                        "boolean"
+                                                    ]
+                                                },
+                                                "flags": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            },
+                                                            "minItems": 0,
+                                                            "maxItems": 0
+                                                        }
+                                                    ]
+                                                },
+                                                "arrived_at": {
+                                                    "type": "string"
+                                                },
+                                                "arrived_time": {
+                                                    "type": "string"
+                                                },
+                                                "waiting_minutes": {},
+                                                "lock_version": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "code",
+                                                "status",
+                                                "status_label",
+                                                "allowed_next",
+                                                "priority",
+                                                "priority_label",
+                                                "patient",
+                                                "client",
+                                                "appointment",
+                                                "staff",
+                                                "visit_reason",
+                                                "destination",
+                                                "destination_label",
+                                                "destination_note",
+                                                "status_reason",
+                                                "triaged",
+                                                "flags",
+                                                "arrived_at",
+                                                "arrived_time",
+                                                "waiting_minutes",
+                                                "lock_version"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/scheduling/appointments": {
             "get": {
                 "operationId": "scheduling.appointments.index",
@@ -8208,7 +10704,8 @@
                             "type": "string",
                             "enum": [
                                 "appointment_cancellation",
-                                "appointment_no_show"
+                                "appointment_no_show",
+                                "admission_cancellation"
                             ]
                         }
                     }
@@ -10541,6 +13038,31 @@
                 ],
                 "title": "AddWeightRequest"
             },
+            "AdmissionPriority": {
+                "type": "string",
+                "description": "Clasificaci\u00f3n de prioridad bajo el protocolo de la cl\u00ednica. El n\u00famero m\u00e1s bajo se atiende primero.\n",
+                "enum": [
+                    "critical",
+                    "emergency",
+                    "urgent",
+                    "priority",
+                    "scheduled"
+                ],
+                "title": "AdmissionPriority"
+            },
+            "AdmissionStatus": {
+                "type": "string",
+                "description": "Estados de una admisi\u00f3n (\u00a77). Las transiciones permitidas est\u00e1n aqu\u00ed y nada m\u00e1s las cambia.\n",
+                "enum": [
+                    "waiting",
+                    "in_triage",
+                    "waiting_care",
+                    "in_care",
+                    "done",
+                    "cancelled"
+                ],
+                "title": "AdmissionStatus"
+            },
             "AlertResource": {
                 "type": "object",
                 "properties": {
@@ -10718,6 +13240,53 @@
                     "lock_version"
                 ],
                 "title": "AreaResource"
+            },
+            "ArriveRequest": {
+                "type": "object",
+                "properties": {
+                    "appointment_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "minLength": 26,
+                        "maxLength": 26
+                    },
+                    "patient_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "minLength": 26,
+                        "maxLength": 26
+                    },
+                    "client_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "minLength": 26,
+                        "maxLength": 26
+                    },
+                    "priority": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdmissionPriority"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "visit_reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 500
+                    }
+                },
+                "title": "ArriveRequest"
             },
             "AuthUserResource": {
                 "type": "object",
@@ -11444,6 +14013,37 @@
                 ],
                 "title": "CredentialResource"
             },
+            "Destination": {
+                "type": "string",
+                "description": "A d\u00f3nde va el paciente despu\u00e9s de la admisi\u00f3n. Qui\u00e9n lo decide y cu\u00e1ndo queda registrado.\n",
+                "enum": [
+                    "wait",
+                    "consult",
+                    "emergency",
+                    "hospitalization",
+                    "referral"
+                ],
+                "title": "Destination"
+            },
+            "DestinationRequest": {
+                "type": "object",
+                "properties": {
+                    "destination": {
+                        "$ref": "#/components/schemas/Destination"
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 300
+                    }
+                },
+                "required": [
+                    "destination"
+                ],
+                "title": "DestinationRequest"
+            },
             "DuplicateCheckRequest": {
                 "type": "object",
                 "properties": {
@@ -12106,6 +14706,25 @@
                     "primary_owner"
                 ],
                 "title": "PatientSummaryResource"
+            },
+            "PriorityRequest": {
+                "type": "object",
+                "properties": {
+                    "priority": {
+                        "$ref": "#/components/schemas/AdmissionPriority"
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 300
+                    }
+                },
+                "required": [
+                    "priority"
+                ],
+                "title": "PriorityRequest"
             },
             "RegisterDeathRequest": {
                 "type": "object",
@@ -13395,6 +16014,37 @@
                 ],
                 "title": "TaskResource"
             },
+            "TransitionAdmissionRequest": {
+                "type": "object",
+                "properties": {
+                    "to": {
+                        "$ref": "#/components/schemas/AdmissionStatus"
+                    },
+                    "reason_code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 40
+                    },
+                    "reason_note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 240
+                    },
+                    "lock_version": {
+                        "type": "integer",
+                        "minimum": 0
+                    }
+                },
+                "required": [
+                    "to",
+                    "lock_version"
+                ],
+                "title": "TransitionAdmissionRequest"
+            },
             "TransitionAppointmentRequest": {
                 "type": "object",
                 "properties": {
@@ -13425,6 +16075,210 @@
                     "lock_version"
                 ],
                 "title": "TransitionAppointmentRequest"
+            },
+            "TriageRequest": {
+                "type": "object",
+                "properties": {
+                    "pain": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 10
+                    },
+                    "flags": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "bleeding",
+                                "seizures",
+                                "respiratory_distress",
+                                "trauma",
+                                "vomiting",
+                                "poisoning",
+                                "other"
+                            ]
+                        },
+                        "maxItems": 10
+                    },
+                    "observation": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 1000
+                    },
+                    "priority": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdmissionPriority"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "priority_note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 300
+                    },
+                    "vitals": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "weight_kg": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ],
+                                "minimum": 0.01,
+                                "maximum": 500
+                            },
+                            "temperature_c": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ],
+                                "minimum": 25,
+                                "maximum": 45
+                            },
+                            "heart_rate": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ],
+                                "minimum": 10,
+                                "maximum": 400
+                            },
+                            "respiratory_rate": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ],
+                                "minimum": 1,
+                                "maximum": 200
+                            },
+                            "bp_systolic": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ],
+                                "minimum": 30,
+                                "maximum": 300
+                            },
+                            "bp_diastolic": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ],
+                                "minimum": 10,
+                                "maximum": 250
+                            },
+                            "spo2": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ],
+                                "minimum": 30,
+                                "maximum": 100
+                            },
+                            "note": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "maxLength": 300
+                            }
+                        }
+                    },
+                    "consciousness": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "alert",
+                            "depressed",
+                            "stupor",
+                            "comatose",
+                            null
+                        ]
+                    },
+                    "hydration": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "normal",
+                            "mild",
+                            "moderate",
+                            "severe",
+                            null
+                        ]
+                    },
+                    "mucous": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "pink",
+                            "pale",
+                            "cyanotic",
+                            "icteric",
+                            "injected",
+                            null
+                        ]
+                    },
+                    "capillary_refill": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "lt2",
+                            "2to3",
+                            "gt3",
+                            null
+                        ]
+                    },
+                    "mobility": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "normal",
+                            "limited",
+                            "unable",
+                            null
+                        ]
+                    },
+                    "breathing": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "normal",
+                            "labored",
+                            "distress",
+                            null
+                        ]
+                    }
+                },
+                "title": "TriageRequest"
             },
             "Ubigeo": {
                 "type": "object",
@@ -13842,6 +16696,8 @@
                                 "scheduling.appointment.view",
                                 "scheduling.appointment.manage",
                                 "scheduling.service.manage",
+                                "admission.admission.view",
+                                "admission.admission.manage",
                                 "admission.triage.perform",
                                 "clinical.encounter.view",
                                 "clinical.encounter.edit",
@@ -14131,6 +16987,75 @@
                     }
                 },
                 "title": "VersionedCatalogRequest"
+            },
+            "VitalsRequest": {
+                "type": "object",
+                "properties": {
+                    "weight_kg": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "minimum": 0.01,
+                        "maximum": 500
+                    },
+                    "temperature_c": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "minimum": 25,
+                        "maximum": 45
+                    },
+                    "heart_rate": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 10,
+                        "maximum": 400
+                    },
+                    "respiratory_rate": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 1,
+                        "maximum": 200
+                    },
+                    "bp_systolic": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 30,
+                        "maximum": 300
+                    },
+                    "bp_diastolic": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 10,
+                        "maximum": 250
+                    },
+                    "spo2": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 30,
+                        "maximum": 100
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 300
+                    }
+                },
+                "title": "VitalsRequest"
             }
         },
         "responses": {

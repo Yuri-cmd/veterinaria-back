@@ -16,7 +16,7 @@ class ReasonCodeController extends Controller
     public function index(Request $request, ReasonCodes $reasons): JsonResponse
     {
         $category = (string) $request->validate([
-            'category' => ['required', Rule::in([ReasonCategory::APPOINTMENT_CANCELLATION, ReasonCategory::APPOINTMENT_NO_SHOW])],
+            'category' => ['required', Rule::in([ReasonCategory::APPOINTMENT_CANCELLATION, ReasonCategory::APPOINTMENT_NO_SHOW, ReasonCategory::ADMISSION_CANCELLATION])],
         ])['category'];
 
         return response()->json(['data' => $reasons->available($category)->map(fn (ReasonCode $reason): array => [

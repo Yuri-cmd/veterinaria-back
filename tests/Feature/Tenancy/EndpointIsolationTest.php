@@ -8,6 +8,8 @@ use App\Core\Tasks\Assignee;
 use App\Core\Tasks\Tasks;
 use App\Core\Tenancy\TenantContext;
 use App\Models\User;
+use App\Modules\Admission\Models\Admission;
+use App\Modules\Admission\Models\VitalSign;
 use App\Modules\Clients\Application\Actions\SaveClient;
 use App\Modules\Organization\Application\Actions\OnboardOrganization;
 use App\Modules\Organization\Models\Area;
@@ -89,6 +91,14 @@ function dosClinicas(): array
 
         return $cita;
     }, $zeta['branch']->id);
+    $admision = app(TenantContext::class)->runAs($orgZeta, function () use ($zeta, $paciente, $cliente): Admission {
+        $admision = new Admission(['code' => 'ADM-ZETA-1', 'patient_id' => $paciente->id, 'client_id' => $cliente->id, 'status' => 'waiting', 'priority' => 'priority', 'visit_reason' => 'Admision Zeta', 'arrived_at' => now()]);
+        $admision->branch_id = $zeta['branch']->id;
+        $admision->save();
+        VitalSign::query()->create(['patient_id' => $paciente->id, 'admission_id' => $admision->id, 'measured_at' => now(), 'heart_rate' => 99]);
+
+        return $admision;
+    }, $zeta['branch']->id);
     $tarea = $dentroDeZeta(fn () => app(Tasks::class)->open('demo.task', 'Tarea Zeta', Assignee::role('clinic_admin')));
     $alerta = $dentroDeZeta(fn () => app(Alerts::class)->raise('demo.alert', 'pruebas', AlertSeverity::Warning, 'Alerta Zeta', Assignee::role('clinic_admin')));
     $dentroDeZeta(fn () => app(Catalogs::class)->create('species', ['code' => 'zeta_especie', 'name' => 'Especie Zeta']));
@@ -106,9 +116,9 @@ function dosClinicas(): array
         'ids' => [
             'org' => $orgZeta, 'branch' => $zeta['branch']->id, 'admin' => $zeta['admin']->id, 'user' => $vetZeta->id,
             'area' => $area->id, 'resource' => $recurso->id, 'holiday' => $feriado->id, 'staff' => $ficha->id,
-            'credential' => $credencial->id, 'client' => $cliente->id, 'patient' => $paciente->id, 'history' => $antecedente->id, 'patient_alert' => $aviso->id, 'service' => $servicio->id, 'appointment' => $cita->id, 'allergy' => $alergia->id, 'task' => $tarea->id, 'alert' => $alerta->id, 'grant' => $acceso->id, 'session' => $sesion,
+            'credential' => $credencial->id, 'client' => $cliente->id, 'patient' => $paciente->id, 'history' => $antecedente->id, 'patient_alert' => $aviso->id, 'service' => $servicio->id, 'appointment' => $cita->id, 'admission' => $admision->id, 'allergy' => $alergia->id, 'task' => $tarea->id, 'alert' => $alerta->id, 'grant' => $acceso->id, 'session' => $sesion,
         ],
-        'marcas' => ['Zona Zeta', 'Sala Zeta', 'Feriado Zeta', 'Persona Zeta', 'Cliente Zeta', '70000009', '955000111', 'Paciente Zeta', 'Antecedente Zeta', 'Alergia Zeta', 'Aviso Zeta', 'Servicio Zeta', 'Cita Zeta', 'CIT-ZETA-1', '900000000000099', 'ZETA-1', 'Tarea Zeta', 'Alerta Zeta', 'Especie Zeta', 'zeta_especie', 'vet@zeta.test', 'admin@zeta.test', 'Veterinaria Zeta', 'Sede zeta', 'Clínica zeta'],
+        'marcas' => ['Zona Zeta', 'Sala Zeta', 'Feriado Zeta', 'Persona Zeta', 'Cliente Zeta', '70000009', '955000111', 'Paciente Zeta', 'Antecedente Zeta', 'Alergia Zeta', 'Aviso Zeta', 'Servicio Zeta', 'Cita Zeta', 'CIT-ZETA-1', 'Admision Zeta', 'ADM-ZETA-1', '900000000000099', 'ZETA-1', 'Tarea Zeta', 'Alerta Zeta', 'Especie Zeta', 'zeta_especie', 'vet@zeta.test', 'admin@zeta.test', 'Veterinaria Zeta', 'Sede zeta', 'Clínica zeta'],
     ];
 }
 
@@ -163,6 +173,13 @@ function filasAjenas(array $z = []): array
         'GET scheduling/appointments/{appointment}' => ['GET', "scheduling/appointments/{$id('appointment')}", [], [404]],
         'POST scheduling/appointments/{appointment}/transition' => ['POST', "scheduling/appointments/{$id('appointment')}/transition", ['to' => 'confirmed', 'lock_version' => 0], [404]],
         'POST scheduling/appointments/{appointment}/reschedule' => ['POST', "scheduling/appointments/{$id('appointment')}/reschedule", ['date' => '2027-03-03', 'start_time' => '09:00', 'reason_code' => 'client_request', 'lock_version' => 0], [404]],
+        'GET admission/admissions/{admission}' => ['GET', "admission/admissions/{$id('admission')}", [], [404]],
+        'POST admission/admissions' => ['POST', 'admission/admissions', ['patient_id' => $id('patient')], [403, 422]],
+        'POST admission/admissions/{admission}/triage' => ['POST', "admission/admissions/{$id('admission')}/triage", ['pain' => 5], [403, 404]],
+        'POST admission/admissions/{admission}/vitals' => ['POST', "admission/admissions/{$id('admission')}/vitals", ['heart_rate' => 80], [403, 404]],
+        'POST admission/admissions/{admission}/priority' => ['POST', "admission/admissions/{$id('admission')}/priority", ['priority' => 'critical'], [403, 404]],
+        'POST admission/admissions/{admission}/destination' => ['POST', "admission/admissions/{$id('admission')}/destination", ['destination' => 'consult'], [403, 404]],
+        'POST admission/admissions/{admission}/transition' => ['POST', "admission/admissions/{$id('admission')}/transition", ['to' => 'in_care', 'lock_version' => 0], [403, 404]],
         'PUT scheduling/services/{service}' => ['PUT', "scheduling/services/{$id('service')}", ['name' => 'Intruso', 'duration_minutes' => 20, 'lock_version' => 0], [404]],
         'POST scheduling/appointments' => ['POST', 'scheduling/appointments', ['patient_id' => $id('patient'), 'service_id' => $id('service'), 'date' => '2027-03-03', 'start_time' => '09:00'], [422]],
         'GET scheduling/availability' => ['GET', "scheduling/availability?date=2027-03-03&service_id={$id('service')}", [], [404]],
@@ -253,6 +270,8 @@ function listadosPropios(string $sedeAlfa): array
         'GET patients' => 'patients?q=9000000&status=all',
         'GET scheduling/appointments' => 'scheduling/appointments?from=2027-02-01&to=2027-02-28',
         'GET scheduling/services' => 'scheduling/services?all=1',
+        'GET admission/admissions' => 'admission/admissions',
+        'GET admission/scales' => 'admission/scales',
         'GET scheduling/professionals' => 'scheduling/professionals',
         'GET reasons' => 'reasons?category=appointment_cancellation',
         'GET scheduling/resources' => 'scheduling/resources',
@@ -311,7 +330,7 @@ function rutasExentas(): array
 function huellaDe(string $organizationId): array
 {
     $huella = [];
-    foreach (['areas', 'resources', 'holidays', 'staff', 'credentials', 'tasks', 'alerts', 'support_access_grants', 'catalog_items', 'users', 'branches', 'organizations', 'audit_logs', 'security_events', 'access_logs', 'reason_codes', 'clients', 'patients', 'patient_history_items', 'patient_allergies', 'patient_alerts', 'appointment_services', 'appointments', 'patient_owners', 'patient_weights', 'staff_schedule_blocks', 'staff_absences', 'staff_on_call'] as $tabla) {
+    foreach (['areas', 'resources', 'holidays', 'staff', 'credentials', 'tasks', 'alerts', 'support_access_grants', 'catalog_items', 'users', 'branches', 'organizations', 'audit_logs', 'security_events', 'access_logs', 'reason_codes', 'clients', 'patients', 'patient_history_items', 'patient_allergies', 'patient_alerts', 'appointment_services', 'appointments', 'patient_owners', 'patient_weights', 'admissions', 'vital_signs', 'triage_assessments', 'admission_priority_changes', 'staff_schedule_blocks', 'staff_absences', 'staff_on_call'] as $tabla) {
         if (! Schema::hasTable($tabla)) {
             continue;
         }
