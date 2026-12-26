@@ -20,6 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
         apiPrefix: 'api/v1',
     )
+    // Los canales privados autorizan con la misma sesión de la SPA (cookie + Sanctum) bajo /api/v1/broadcasting/auth.
+    ->withBroadcasting(__DIR__.'/../routes/channels.php', ['prefix' => 'api/v1', 'middleware' => ['api', 'auth:sanctum']])
     ->withMiddleware(function (Middleware $middleware): void {
         // Cada respuesta lleva X-Request-Id para correlacionar logs y soporte (R17).
         $middleware->prepend(AssignRequestId::class);

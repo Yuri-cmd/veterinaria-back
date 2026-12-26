@@ -314,6 +314,8 @@ function rutasExentas(): array
 
     return [
         'GET health' => 'estado del servicio, sin datos de clínicas',
+        'GET broadcasting/auth' => 'autoriza canales en tiempo real; cada canal valida clínica, sede y permiso (tests/Feature/Admission/AdmissionRealtimeTest.php)',
+        'POST broadcasting/auth' => 'autoriza canales en tiempo real; cada canal valida clínica, sede y permiso (tests/Feature/Admission/AdmissionRealtimeTest.php)',
         'GET facility-types' => $global,
         'GET ubigeo' => $global,
         'GET catalogs' => $global.' (definiciones de catálogos)',

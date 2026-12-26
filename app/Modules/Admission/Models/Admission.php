@@ -6,6 +6,7 @@ use App\Core\Audit\Auditable;
 use App\Core\Concurrency\HasLockVersion;
 use App\Core\Tenancy\BelongsToBranch;
 use App\Core\Tenancy\BelongsToOrganization;
+use App\Modules\Admission\Application\Events\AdmissionQueueChanged;
 use App\Modules\Admission\Domain\AdmissionPriority;
 use App\Modules\Admission\Domain\AdmissionStatus;
 use App\Modules\Admission\Domain\Destination;
@@ -46,6 +47,23 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Admission extends Model
 {
     use Auditable, BelongsToBranch, BelongsToOrganization, HasLockVersion, HasUlids;
+
+    /** Ya hay un aviso programado para esta instancia: varios guardados en una transacción emiten uno solo. */
+    private bool $queueNoticePending = false;
+
+    /** Cada cambio de la admisión avisa a las pantallas abiertas de la sede para que refresquen la cola. */
+    protected static function booted(): void
+    {
+        static::saved(function (self $admission): void {
+            if ($admission->queueNoticePending) {
+                return;
+            }
+            $admission->queueNoticePending = true;
+            AdmissionQueueChanged::notify($admission->organization_id, $admission->branch_id, $admission->id, function () use ($admission): void {
+                $admission->queueNoticePending = false;
+            });
+        });
+    }
 
     /** @var list<string> */
     protected array $auditExclude = ['lock_version', 'visit_reason', 'destination_note'];

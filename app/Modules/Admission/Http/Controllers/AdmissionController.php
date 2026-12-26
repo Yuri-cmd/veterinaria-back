@@ -3,6 +3,7 @@
 namespace App\Modules\Admission\Http\Controllers;
 
 use App\Core\Audit\AccessLogger;
+use App\Core\Catalogs\Catalogs;
 use App\Core\Http\ApiProblem;
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -37,9 +38,9 @@ class AdmissionController extends Controller
 {
     public function __construct(private readonly ClinicTime $clock) {}
 
-    public function scales(): JsonResponse
+    public function scales(Catalogs $catalogs): JsonResponse
     {
-        return response()->json(['data' => TriageScales::describe()]);
+        return response()->json(['data' => TriageScales::describe($catalogs)]);
     }
 
     /** Cola del día en la sede activa, más lo que sigue abierto de días anteriores. */
