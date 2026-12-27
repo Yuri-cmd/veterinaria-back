@@ -6,11 +6,12 @@ use App\Modules\Organization\Application\BranchCalendar;
 use App\Modules\Scheduling\Domain\AppointmentStatus;
 use App\Modules\Scheduling\Models\Appointment;
 use App\Modules\Scheduling\Models\AppointmentService;
+use App\Modules\Scheduling\Models\ResourceBlock;
 use App\Modules\Staff\Application\StaffAvailability;
 use Carbon\CarbonImmutable;
 
 /**
- * Horas libres de un día: horario de la sede (sin feriados) − citas que ocupan al profesional o al recurso elegidos.
+ * Horas libres de un día: horario de la sede (sin feriados) − citas que ocupan al profesional o al recurso elegidos − bloqueos del recurso.
  * Si se elige profesional, también se cruza con su horario semanal, sus guardias y sus ausencias.
  */
 final class Availability
@@ -55,7 +56,14 @@ final class Availability
         }
         $from = $this->clock->at($date, '00:00');
 
-        return Appointment::query()
+        $blocks = $resourceId === null ? [] : ResourceBlock::query()
+            ->where('resource_id', $resourceId)->where('status', ResourceBlock::ACTIVE)
+            ->where('starts_at', '<', $from->addDay())->where('ends_at', '>', $from)
+            ->get(['starts_at', 'ends_at'])
+            ->map(fn (ResourceBlock $block): array => [$block->starts_at, $block->ends_at])
+            ->all();
+
+        $appointments = Appointment::query()
             ->whereIn('status', AppointmentStatus::blocking())
             ->where('starts_at', '<', $from->addDay())->where('blocks_until', '>', $from)
             ->where(function ($query) use ($staffId, $resourceId): void {
@@ -69,6 +77,8 @@ final class Availability
             ->get(['starts_at', 'blocks_until'])
             ->map(fn (Appointment $appointment): array => [$appointment->starts_at, $appointment->blocks_until])
             ->all();
+
+        return [...$appointments, ...$blocks];
     }
 
     /**

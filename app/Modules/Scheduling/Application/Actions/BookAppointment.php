@@ -14,6 +14,7 @@ use App\Modules\Patients\Models\Patient;
 use App\Modules\Patients\Models\PatientOwner;
 use App\Modules\Scheduling\Application\ClinicTime;
 use App\Modules\Scheduling\Application\Conflicts;
+use App\Modules\Scheduling\Application\ResourceBlocks;
 use App\Modules\Scheduling\Domain\AppointmentStatus;
 use App\Modules\Scheduling\Models\Appointment;
 use App\Modules\Scheduling\Models\AppointmentService;
@@ -40,6 +41,7 @@ final class BookAppointment
         private readonly ReasonCodes $reasons,
         private readonly TenantContext $tenant,
         private readonly StaffAvailability $staffAvailability,
+        private readonly ResourceBlocks $blocks,
     ) {}
 
     /**
@@ -223,6 +225,10 @@ final class BookAppointment
 
     private function assertFree(CarbonImmutable $start, CarbonImmutable $until, ?string $staffId, ?string $resourceId, string $patientId, ?string $exceptId): void
     {
+        $blocked = $resourceId === null ? null : $this->blocks->overlapping($resourceId, $start->utc(), $until->utc())->first();
+        if ($blocked !== null) {
+            throw new ApiProblem(409, "El consultorio o recurso está bloqueado en ese horario: {$blocked->reason}.", 'resource_blocked', 'Recurso bloqueado');
+        }
         $conflicts = $this->conflicts->find($start->utc(), $until->utc(), $staffId, $resourceId, $patientId, $exceptId);
         if ($conflicts->isEmpty()) {
             return;

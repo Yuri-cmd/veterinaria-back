@@ -21,6 +21,7 @@ use App\Modules\Patients\Application\Actions\SavePatientAlert;
 use App\Modules\Patients\Application\Actions\SavePatientBackground;
 use App\Modules\Scheduling\Models\Appointment;
 use App\Modules\Scheduling\Models\AppointmentService;
+use App\Modules\Scheduling\Models\ResourceBlock;
 use App\Modules\Scheduling\Models\WaitingListEntry;
 use App\Modules\Staff\Application\Actions\ManageCredentials;
 use App\Modules\Staff\Models\Staff;
@@ -108,6 +109,13 @@ function dosClinicas(): array
 
         return $entrada;
     });
+    $bloqueo = $dentroDeZeta(function () use ($zeta, $recurso): ResourceBlock {
+        $bloqueo = new ResourceBlock(['resource_id' => $recurso->id, 'starts_at' => now()->addDay(), 'ends_at' => now()->addDays(2), 'reason' => 'Bloqueo Zeta', 'status' => 'active']);
+        $bloqueo->branch_id = $zeta['branch']->id;
+        $bloqueo->save();
+
+        return $bloqueo;
+    });
     $fusion = $dentroDeZeta(fn () => MergeLog::query()->create([
         'entity' => 'client', 'survivor_id' => $cliente->id, 'merged_id' => (string) Str::ulid(), 'reason' => 'Fusion Zeta',
         'moved_json' => ['moved' => [], 'adjusted' => []], 'removed_json' => [], 'merged_snapshot_json' => ['status' => 'active', 'full_name' => 'Fusionado Zeta'],
@@ -129,7 +137,7 @@ function dosClinicas(): array
         'ids' => [
             'org' => $orgZeta, 'branch' => $zeta['branch']->id, 'admin' => $zeta['admin']->id, 'user' => $vetZeta->id,
             'area' => $area->id, 'resource' => $recurso->id, 'holiday' => $feriado->id, 'staff' => $ficha->id,
-            'credential' => $credencial->id, 'client' => $cliente->id, 'patient' => $paciente->id, 'history' => $antecedente->id, 'patient_alert' => $aviso->id, 'service' => $servicio->id, 'appointment' => $cita->id, 'waiting' => $espera->id, 'admission' => $admision->id, 'merge' => $fusion->id, 'allergy' => $alergia->id, 'task' => $tarea->id, 'alert' => $alerta->id, 'grant' => $acceso->id, 'session' => $sesion,
+            'credential' => $credencial->id, 'client' => $cliente->id, 'patient' => $paciente->id, 'history' => $antecedente->id, 'patient_alert' => $aviso->id, 'service' => $servicio->id, 'appointment' => $cita->id, 'waiting' => $espera->id, 'block' => $bloqueo->id, 'admission' => $admision->id, 'merge' => $fusion->id, 'allergy' => $alergia->id, 'task' => $tarea->id, 'alert' => $alerta->id, 'grant' => $acceso->id, 'session' => $sesion,
         ],
         'marcas' => ['Zona Zeta', 'Sala Zeta', 'Feriado Zeta', 'Persona Zeta', 'Cliente Zeta', '70000009', '955000111', 'Paciente Zeta', 'Antecedente Zeta', 'Alergia Zeta', 'Aviso Zeta', 'Servicio Zeta', 'Cita Zeta', 'CIT-ZETA-1', 'Admision Zeta', 'Fusion Zeta', 'Fusionado Zeta', 'ADM-ZETA-1', '900000000000099', 'ZETA-1', 'Tarea Zeta', 'Alerta Zeta', 'Especie Zeta', 'zeta_especie', 'vet@zeta.test', 'admin@zeta.test', 'Veterinaria Zeta', 'Sede zeta', 'Clínica zeta'],
     ];
@@ -191,6 +199,8 @@ function filasAjenas(array $z = []): array
         'POST scheduling/appointments/{appointment}/reschedule' => ['POST', "scheduling/appointments/{$id('appointment')}/reschedule", ['date' => '2027-03-03', 'start_time' => '09:00', 'reason_code' => 'client_request', 'lock_version' => 0], [404]],
         'POST scheduling/waiting-list' => ['POST', 'scheduling/waiting-list', ['patient_id' => $id('patient'), 'service_id' => $id('service'), 'preferred_from' => '2027-03-03'], [422]],
         'POST scheduling/waiting-list/{entry}/book' => ['POST', "scheduling/waiting-list/{$id('waiting')}/book", ['date' => '2027-03-03', 'start_time' => '09:00', 'lock_version' => 0], [404]],
+        'POST scheduling/resource-blocks' => ['POST', 'scheduling/resource-blocks', ['resource_id' => $id('resource'), 'starts_on' => '2027-03-03', 'starts_time' => '09:00', 'ends_on' => '2027-03-03', 'ends_time' => '12:00', 'reason' => 'Intento ajeno'], [403, 422]],
+        'POST scheduling/resource-blocks/{block}/remove' => ['POST', "scheduling/resource-blocks/{$id('block')}/remove", ['lock_version' => 0], [403, 404]],
         'POST scheduling/waiting-list/{entry}/cancel' => ['POST', "scheduling/waiting-list/{$id('waiting')}/cancel", ['lock_version' => 0], [404]],
         'GET scheduling/appointments/{appointment}/reminders' => ['GET', "scheduling/appointments/{$id('appointment')}/reminders", [], [404]],
         'POST scheduling/appointments/{appointment}/reminders' => ['POST', "scheduling/appointments/{$id('appointment')}/reminders", [], [404]],
@@ -293,6 +303,7 @@ function listadosPropios(string $sedeAlfa): array
         'GET scheduling/appointments' => 'scheduling/appointments?from=2027-02-01&to=2027-02-28',
         'GET scheduling/services' => 'scheduling/services?all=1',
         'GET scheduling/waiting-list' => 'scheduling/waiting-list',
+        'GET scheduling/resource-blocks' => 'scheduling/resource-blocks?history=1',
         'GET admission/admissions' => 'admission/admissions',
         'GET admission/scales' => 'admission/scales',
         'GET merges' => 'merges?entity=client',
@@ -357,7 +368,7 @@ function rutasExentas(): array
 function huellaDe(string $organizationId): array
 {
     $huella = [];
-    foreach (['areas', 'resources', 'holidays', 'staff', 'credentials', 'tasks', 'alerts', 'support_access_grants', 'catalog_items', 'users', 'branches', 'organizations', 'audit_logs', 'security_events', 'access_logs', 'reason_codes', 'clients', 'patients', 'patient_history_items', 'patient_allergies', 'patient_alerts', 'appointment_services', 'appointments', 'patient_owners', 'patient_weights', 'admissions', 'vital_signs', 'triage_assessments', 'admission_priority_changes', 'staff_schedule_blocks', 'staff_absences', 'staff_on_call', 'merge_logs'] as $tabla) {
+    foreach (['areas', 'resources', 'holidays', 'staff', 'credentials', 'tasks', 'alerts', 'support_access_grants', 'catalog_items', 'users', 'branches', 'organizations', 'audit_logs', 'security_events', 'access_logs', 'reason_codes', 'clients', 'patients', 'patient_history_items', 'patient_allergies', 'patient_alerts', 'appointment_services', 'appointments', 'patient_owners', 'patient_weights', 'admissions', 'vital_signs', 'triage_assessments', 'admission_priority_changes', 'staff_schedule_blocks', 'staff_absences', 'staff_on_call', 'merge_logs', 'resource_blocks'] as $tabla) {
         if (! Schema::hasTable($tabla)) {
             continue;
         }

@@ -4,6 +4,7 @@ use App\Modules\Scheduling\Http\Controllers\AppointmentController;
 use App\Modules\Scheduling\Http\Controllers\AppointmentReminderController;
 use App\Modules\Scheduling\Http\Controllers\AppointmentServiceController;
 use App\Modules\Scheduling\Http\Controllers\AvailabilityController;
+use App\Modules\Scheduling\Http\Controllers\ResourceBlockController;
 use App\Modules\Scheduling\Http\Controllers\WaitingListController;
 use Illuminate\Support\Facades\Route;
 
@@ -11,6 +12,9 @@ Route::prefix('scheduling')->name('scheduling.')->middleware(['auth:sanctum', 't
     Route::get('services', [AppointmentServiceController::class, 'index'])->middleware('can:scheduling.appointment.view')->name('services.index');
     Route::post('services', [AppointmentServiceController::class, 'store'])->middleware('can:scheduling.service.manage')->name('services.store');
     Route::put('services/{service}', [AppointmentServiceController::class, 'update'])->middleware('can:scheduling.service.manage')->name('services.update');
+    Route::get('resource-blocks', [ResourceBlockController::class, 'index'])->middleware('can:scheduling.appointment.view')->name('resource-blocks.index');
+    Route::post('resource-blocks', [ResourceBlockController::class, 'store'])->middleware('can:scheduling.resource_block.manage')->name('resource-blocks.store');
+    Route::post('resource-blocks/{block}/remove', [ResourceBlockController::class, 'remove'])->middleware('can:scheduling.resource_block.manage')->name('resource-blocks.remove');
     Route::get('availability', [AvailabilityController::class, 'slots'])->middleware('can:scheduling.appointment.view')->name('availability');
     Route::get('professionals', [AvailabilityController::class, 'professionals'])->middleware('can:scheduling.appointment.view')->name('professionals');
     Route::get('resources', [AvailabilityController::class, 'resources'])->middleware('can:scheduling.appointment.view')->name('resources');

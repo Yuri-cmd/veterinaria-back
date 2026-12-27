@@ -17,7 +17,9 @@ use App\Modules\Auth\Infrastructure\Listeners\RecordAuthorizationChange;
 use App\Modules\Organization\Http\Commands\OnboardOrganizationCommand;
 use App\Modules\Patients\Application\Events\PatientDeceased;
 use App\Modules\Scheduling\Application\CancelAppointmentsOfDeceasedPatient;
+use App\Modules\Scheduling\Application\Events\ResourceBlocked;
 use App\Modules\Scheduling\Application\FlagAppointmentsOfAbsentStaff;
+use App\Modules\Scheduling\Application\FlagAppointmentsOfBlockedResource;
 use App\Modules\Scheduling\Application\Reminders\AppointmentReminders;
 use App\Modules\Scheduling\Console\RunRemindersCommand;
 use App\Modules\Staff\Application\Events\StaffAbsenceRegistered;
@@ -80,6 +82,7 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(Login::class, [ResetSessionLockOnLogin::class, 'handle']);
         Event::listen(PatientDeceased::class, [CancelAppointmentsOfDeceasedPatient::class, 'handle']);
         Event::listen(StaffAbsenceRegistered::class, [FlagAppointmentsOfAbsentStaff::class, 'handle']);
+        Event::listen(ResourceBlocked::class, [FlagAppointmentsOfBlockedResource::class, 'handle']);
 
         if ($this->app->runningInConsole()) {
             $this->commands([OnboardOrganizationCommand::class, VerifyAuditChainCommand::class, PruneSessionsCommand::class, ImportUbigeoCommand::class, CheckCredentialsCommand::class, RunRemindersCommand::class]);
