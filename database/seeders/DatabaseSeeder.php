@@ -29,7 +29,7 @@ class DatabaseSeeder extends Seeder
 
         if (User::query()->where('email', 'dev@vms.test')->exists()) {
             $this->devPlatformUser();
-            $this->call([DemoInboxSeeder::class, DemoFacilitiesSeeder::class]);
+            $this->call([DemoInboxSeeder::class, DemoFacilitiesSeeder::class, DemoPatientsSeeder::class]);
 
             return;
         }

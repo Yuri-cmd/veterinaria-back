@@ -65,7 +65,7 @@ final class PatientEmergencySummary
                 'color' => $patient->color,
                 'microchip' => $patient->microchip,
                 'status' => $patient->status,
-                'is_provisional' => (bool) $patient->is_provisional,
+                'is_provisional' => $patient->is_provisional,
                 'last_weight_kg' => $weight?->weight_kg,
                 'last_weight_at' => $weight?->measured_at->toIso8601ZuluString('microsecond'),
             ],

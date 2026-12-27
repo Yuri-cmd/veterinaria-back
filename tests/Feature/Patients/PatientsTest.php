@@ -38,7 +38,7 @@ it('registra un paciente con código, titular con todos los permisos y auditorí
     [, $cliente] = clinicaConCliente();
 
     $respuesta = $this->postJson('/api/v1/patients', pacienteValido($cliente, ['birth_date' => '2020-05-10', 'birth_precision' => 'day', 'microchip' => '900 1234 5678 9012']))->assertCreated()
-        ->assertJsonPath('data.code', 'PAC-000001')->assertJsonPath('data.status', 'active')
+        ->assertJsonPath('data.code', 'PAC-000001')->assertJsonPath('data.status', 'active')->assertJsonPath('data.is_provisional', false)
         ->assertJsonPath('data.microchip', '900123456789012')->assertJsonPath('data.owners.0.is_primary', true)
         ->assertJsonPath('data.owners.0.can_authorize_procedures', true)->assertJsonPath('data.owners.0.full_name', 'José Pérez Quispe');
 

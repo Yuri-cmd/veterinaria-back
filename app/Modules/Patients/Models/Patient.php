@@ -87,6 +87,7 @@ class Patient extends Model
         return [
             'birth_date' => 'immutable_date',
             'birth_estimated' => 'boolean',
+            'is_provisional' => 'boolean',
             'deceased_at' => 'immutable_datetime',
         ];
     }

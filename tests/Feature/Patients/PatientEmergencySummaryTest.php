@@ -19,6 +19,7 @@ it('el veterinario recibe identidad, titular con teléfono, alertas, alergias y 
     $respuesta = $this->getJson("/api/v1/patients/{$paciente}/emergency-summary")->assertOk()
         ->assertJsonPath('data.clinical_included', true)
         ->assertJsonPath('data.patient.id', $paciente)
+        ->assertJsonPath('data.patient.is_provisional', false)
         ->assertJsonPath('data.allergies.0.substance', 'Penicilina')
         ->assertJsonPath('data.allergies.0.severity', 'severe')
         ->assertJsonPath('data.conditions.0', 'Dermatitis atópica');
