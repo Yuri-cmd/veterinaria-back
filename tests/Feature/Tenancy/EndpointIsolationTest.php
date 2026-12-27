@@ -192,6 +192,7 @@ function filasAjenas(array $z = []): array
         'POST scheduling/appointments' => ['POST', 'scheduling/appointments', ['patient_id' => $id('patient'), 'service_id' => $id('service'), 'date' => '2027-03-03', 'start_time' => '09:00'], [422]],
         'GET scheduling/availability' => ['GET', "scheduling/availability?date=2027-03-03&service_id={$id('service')}", [], [404]],
         'GET patients/{patient}/alerts' => ['GET', "patients/{$id('patient')}/alerts", [], [404]],
+        'GET patients/{patient}/emergency-summary' => ['GET', "patients/{$id('patient')}/emergency-summary", [], [404]],
         'GET patients/{patient}/alerts/manage' => ['GET', "patients/{$id('patient')}/alerts/manage", [], [403, 404]],
         'POST patients/{patient}/alerts' => ['POST', "patients/{$id('patient')}/alerts", ['kind' => 'handling_risk', 'severity' => 'info', 'title' => 'Intruso'], [403, 404]],
         'PUT patients/{patient}/alerts/{alert}' => ['PUT', "patients/{$id('patient')}/alerts/{$id('patient_alert')}", ['kind' => 'handling_risk', 'severity' => 'info', 'title' => 'Intruso', 'lock_version' => 0], [403, 404]],

@@ -8465,6 +8465,51 @@
                 }
             }
         },
+        "/patients/{patient}/emergency-summary": {
+            "get": {
+                "operationId": "patients.emergency-summary",
+                "summary": "Resumen de emergencia: identidad, titular a quien llamar, alertas, alergias y condiciones cr\u00f3nicas. Cada consulta queda en el registro de accesos",
+                "tags": [
+                    "Patient"
+                ],
+                "parameters": [
+                    {
+                        "name": "patient",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/patients/{patient}/weights": {
             "post": {
                 "operationId": "patients.weights.store",

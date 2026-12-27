@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Patients\Application\Actions\RegisterPatientDeath;
 use App\Modules\Patients\Application\Actions\SavePatient;
 use App\Modules\Patients\Application\PatientAlerts;
+use App\Modules\Patients\Application\PatientEmergencySummary;
 use App\Modules\Patients\Application\PatientSearch;
 use App\Modules\Patients\Http\Requests\AddWeightRequest;
 use App\Modules\Patients\Http\Requests\RegisterDeathRequest;
@@ -47,6 +48,16 @@ class PatientController extends Controller
         $access->record(AccessLogger::VIEW, 'patient', $model->id);
 
         return new PatientResource($model);
+    }
+
+    /** Resumen de emergencia: identidad, titular a quien llamar, alertas, alergias y condiciones crónicas. Cada consulta queda en el registro de accesos. */
+    public function emergencySummary(string $patient, PatientEmergencySummary $summary, AccessLogger $access, Request $request): JsonResponse
+    {
+        $model = self::find($patient);
+        $user = $request->user();
+        $access->record(AccessLogger::VIEW, 'patient_emergency_summary', $model->id);
+
+        return response()->json(['data' => $summary->for($model, $user?->can('patients.background.view') === true, $user?->can('clients.client.view') === true)]);
     }
 
     public function store(StorePatientRequest $request, SavePatient $save): JsonResponse

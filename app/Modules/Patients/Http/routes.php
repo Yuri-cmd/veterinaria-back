@@ -11,6 +11,7 @@ Route::prefix('patients')->name('patients.')->middleware(['auth:sanctum', 'tenan
     Route::post('/', [PatientController::class, 'store'])->middleware('can:patients.patient.create')->name('store');
     Route::post('provisional', [PatientController::class, 'storeProvisional'])->middleware('can:patients.patient.create')->name('provisional.store');
     Route::put('{patient}', [PatientController::class, 'update'])->middleware('can:patients.patient.update')->name('update');
+    Route::get('{patient}/emergency-summary', [PatientController::class, 'emergencySummary'])->middleware('can:patients.patient.view')->name('emergency-summary');
     Route::post('{patient}/weights', [PatientController::class, 'addWeight'])->middleware('can:patients.patient.update')->name('weights.store');
     Route::post('{patient}/death', [PatientController::class, 'registerDeath'])->middleware('can:patients.patient.update')->name('death.store');
     // Antecedentes y alergias: información clínica con permisos propios.
