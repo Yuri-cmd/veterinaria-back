@@ -17,13 +17,23 @@ class ResourceBlockController extends Controller
 {
     public function __construct(private readonly ClinicTime $clock) {}
 
-    /** Por defecto, los vigentes y los que vienen: lo que ya terminó no sirve para decidir. Con `history=1`, también los quitados. */
+    /**
+     * Por defecto, los vigentes y los que vienen: lo que ya terminó no sirve para decidir. Con `history=1`, también los quitados.
+     * Con `from` y `to` (días en hora de la sede) devuelve los vigentes que tocan ese rango: es lo que dibuja el calendario.
+     */
     public function index(Request $request): JsonResponse
     {
-        $request->validate(['resource_id' => ['nullable', 'string', 'size:26'], 'history' => ['nullable', 'boolean']]);
+        $request->validate([
+            'resource_id' => ['nullable', 'string', 'size:26'], 'history' => ['nullable', 'boolean'],
+            'from' => ['nullable', 'date_format:Y-m-d', 'required_with:to'], 'to' => ['nullable', 'date_format:Y-m-d', 'required_with:from', 'after_or_equal:from'],
+        ]);
+        $ranged = $request->filled('from');
         $items = ResourceBlock::query()->with('resource:id,name')
             ->when($request->query('resource_id'), fn ($query, $id) => $query->where('resource_id', $id))
-            ->when(! $request->boolean('history'), fn ($query) => $query->where('status', ResourceBlock::ACTIVE)->where('ends_at', '>', CarbonImmutable::now()))
+            ->when($ranged, fn ($query) => $query->where('status', ResourceBlock::ACTIVE)
+                ->where('starts_at', '<', $this->clock->at((string) $request->query('to'), '00:00')->addDay()->utc())
+                ->where('ends_at', '>', $this->clock->at((string) $request->query('from'), '00:00')->utc()))
+            ->when(! $ranged && ! $request->boolean('history'), fn ($query) => $query->where('status', ResourceBlock::ACTIVE)->where('ends_at', '>', CarbonImmutable::now()))
             ->orderBy('starts_at')->limit(200)->get();
 
         return response()->json(['data' => $items->map(fn (ResourceBlock $block): array => $this->shape($block))->all()]);

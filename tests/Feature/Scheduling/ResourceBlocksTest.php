@@ -127,3 +127,22 @@ it('la serie salta la fecha con el recurso bloqueado y avisa por qué', function
     $this->postJson('/api/v1/scheduling/appointments', citaValida($agenda, $paciente, ['recurrence' => ['frequency' => 'weekly', 'count' => 3]]))->assertCreated()
         ->assertJsonPath('meta.series.created', 2)->assertJsonPath('meta.series.skipped.0.date', $segunda);
 });
+
+it('el calendario pide los bloqueos por rango de días: solo los vigentes que lo tocan', function (): void {
+    [$clinica] = clinicaConPaciente($this);
+    $agenda = agendaDe($clinica);
+    $dia = CarbonImmutable::parse($agenda['date']);
+    $this->actingAs($clinica['admin']);
+    $this->postJson('/api/v1/scheduling/resource-blocks', bloqueoValido($agenda, ['ends_on' => $dia->addDays(2)->toDateString()]))->assertCreated();
+    $quitado = $this->postJson('/api/v1/scheduling/resource-blocks', bloqueoValido($agenda, ['reason' => 'Se quitó']))->assertCreated()->json('data');
+    $this->postJson("/api/v1/scheduling/resource-blocks/{$quitado['id']}/remove", ['lock_version' => $quitado['lock_version']])->assertOk();
+
+    $this->actingAs($clinica['recepcion']);
+    $lista = fn (string $desde, string $hasta) => $this->getJson("/api/v1/scheduling/resource-blocks?from={$desde}&to={$hasta}")->assertOk()->json('data');
+
+    expect($lista($dia->toDateString(), $dia->toDateString()))->toHaveCount(1)
+        ->and($lista($dia->addDays(2)->toDateString(), $dia->addDays(2)->toDateString()))->toHaveCount(1)
+        ->and($lista($dia->addDays(3)->toDateString(), $dia->addDays(9)->toDateString()))->toHaveCount(0)
+        ->and($lista($dia->subDays(9)->toDateString(), $dia->subDay()->toDateString()))->toHaveCount(0);
+    $this->getJson("/api/v1/scheduling/resource-blocks?from={$agenda['date']}")->assertUnprocessable()->assertJsonValidationErrors('to');
+});

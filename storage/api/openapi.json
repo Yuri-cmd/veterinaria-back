@@ -11908,7 +11908,7 @@
         "/scheduling/resource-blocks": {
             "get": {
                 "operationId": "scheduling.resource-blocks.index",
-                "summary": "Por defecto, los vigentes y los que vienen: lo que ya termin\u00f3 no sirve para decidir. Con `history=1`, tambi\u00e9n los quitados",
+                "summary": "Por defecto, los vigentes y los que vienen: lo que ya termin\u00f3 no sirve para decidir. Con `history=1`, tambi\u00e9n los quitados.\nCon `from` y `to` (d\u00edas en hora de la sede) devuelve los vigentes que tocan ese rango: es lo que dibuja el calendario",
                 "tags": [
                     "ResourceBlock"
                 ],
@@ -11933,6 +11933,28 @@
                                 "boolean",
                                 "null"
                             ]
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date"
                         }
                     }
                 ],
