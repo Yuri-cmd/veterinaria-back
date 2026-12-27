@@ -6,6 +6,8 @@ use App\Core\Audit\Console\VerifyAuditChainCommand;
 use App\Core\Catalogs\CatalogReferences;
 use App\Core\Catalogs\Console\ImportUbigeoCommand;
 use App\Core\Features\Features;
+use App\Core\Messaging\Models\OutboundMessage;
+use App\Core\Messaging\Outbox;
 use App\Core\Support\SupportAccess;
 use App\Core\Tenancy\TenantContext;
 use App\Models\User;
@@ -16,6 +18,8 @@ use App\Modules\Organization\Http\Commands\OnboardOrganizationCommand;
 use App\Modules\Patients\Application\Events\PatientDeceased;
 use App\Modules\Scheduling\Application\CancelAppointmentsOfDeceasedPatient;
 use App\Modules\Scheduling\Application\FlagAppointmentsOfAbsentStaff;
+use App\Modules\Scheduling\Application\Reminders\AppointmentReminders;
+use App\Modules\Scheduling\Console\RunRemindersCommand;
 use App\Modules\Staff\Application\Events\StaffAbsenceRegistered;
 use App\Modules\Staff\Console\CheckCredentialsCommand;
 use Illuminate\Auth\AuthManager;
@@ -46,6 +50,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(SupportAccess::class);
         // Registro global: cada módulo declara al arrancar qué columnas usan cada catálogo.
         $this->app->singleton(CatalogReferences::class);
+        // La bandeja de salida pregunta, antes de cada intento, si el recordatorio sigue teniendo sentido.
+        $this->app->resolving(Outbox::class, fn (Outbox $outbox) => $outbox->guard(
+            AppointmentReminders::TEMPLATE,
+            fn (OutboundMessage $message): ?string => $this->app->make(AppointmentReminders::class)->guard($message),
+        ));
     }
 
     /**
@@ -73,7 +82,7 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(StaffAbsenceRegistered::class, [FlagAppointmentsOfAbsentStaff::class, 'handle']);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([OnboardOrganizationCommand::class, VerifyAuditChainCommand::class, PruneSessionsCommand::class, ImportUbigeoCommand::class, CheckCredentialsCommand::class]);
+            $this->commands([OnboardOrganizationCommand::class, VerifyAuditChainCommand::class, PruneSessionsCommand::class, ImportUbigeoCommand::class, CheckCredentialsCommand::class, RunRemindersCommand::class]);
         }
     }
 

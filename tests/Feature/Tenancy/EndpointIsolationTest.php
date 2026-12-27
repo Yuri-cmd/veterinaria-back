@@ -192,6 +192,8 @@ function filasAjenas(array $z = []): array
         'POST scheduling/waiting-list' => ['POST', 'scheduling/waiting-list', ['patient_id' => $id('patient'), 'service_id' => $id('service'), 'preferred_from' => '2027-03-03'], [422]],
         'POST scheduling/waiting-list/{entry}/book' => ['POST', "scheduling/waiting-list/{$id('waiting')}/book", ['date' => '2027-03-03', 'start_time' => '09:00', 'lock_version' => 0], [404]],
         'POST scheduling/waiting-list/{entry}/cancel' => ['POST', "scheduling/waiting-list/{$id('waiting')}/cancel", ['lock_version' => 0], [404]],
+        'GET scheduling/appointments/{appointment}/reminders' => ['GET', "scheduling/appointments/{$id('appointment')}/reminders", [], [404]],
+        'POST scheduling/appointments/{appointment}/reminders' => ['POST', "scheduling/appointments/{$id('appointment')}/reminders", [], [404]],
         'GET admission/admissions/{admission}' => ['GET', "admission/admissions/{$id('admission')}", [], [404]],
         'POST admission/admissions' => ['POST', 'admission/admissions', ['patient_id' => $id('patient')], [403, 422]],
         'POST admission/admissions/{admission}/triage' => ['POST', "admission/admissions/{$id('admission')}/triage", ['pain' => 5], [403, 404]],

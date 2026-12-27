@@ -13,4 +13,6 @@ Schedule::command('vms:audit:verify')->hourly()->withoutOverlapping()->onOneServ
 
 // Limpia del registro las sesiones que ya vencieron (no cierra ninguna activa).
 Schedule::command('vms:credentials:check')->dailyAt('06:00')->withoutOverlapping()->onOneServer();
+// Recordatorios de cita y reintentos de la bandeja de salida (fuera del registro clínico: un proveedor caído no lo bloquea).
+Schedule::command('vms:reminders:run')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
 Schedule::command('vms:sessions:prune')->dailyAt('03:00')->withoutOverlapping()->onOneServer();

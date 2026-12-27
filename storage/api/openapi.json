@@ -4374,6 +4374,277 @@
                 }
             }
         },
+        "/scheduling/appointments/{appointment}/reminders": {
+            "get": {
+                "operationId": "scheduling.appointments.reminders.index",
+                "tags": [
+                    "AppointmentReminder"
+                ],
+                "parameters": [
+                    {
+                        "name": "appointment",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "channel": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "email",
+                                                            "whatsapp",
+                                                            "sms"
+                                                        ]
+                                                    },
+                                                    "channel_label": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "Correo",
+                                                            "WhatsApp",
+                                                            "SMS"
+                                                        ]
+                                                    },
+                                                    "status": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "queued",
+                                                            "sent",
+                                                            "failed",
+                                                            "suppressed",
+                                                            "cancelled"
+                                                        ]
+                                                    },
+                                                    "status_label": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "Pendiente",
+                                                            "Enviado",
+                                                            "No se pudo enviar",
+                                                            "No se envi\u00f3",
+                                                            "Cancelado"
+                                                        ]
+                                                    },
+                                                    "reason": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "to": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "is_manual": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "attempts": {
+                                                        "type": "integer"
+                                                    },
+                                                    "sent_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "next_attempt_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "created_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "channel",
+                                                    "channel_label",
+                                                    "status",
+                                                    "status_label",
+                                                    "reason",
+                                                    "to",
+                                                    "is_manual",
+                                                    "attempts",
+                                                    "sent_at",
+                                                    "next_attempt_at",
+                                                    "created_at"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "scheduling.appointments.reminders.store",
+                "tags": [
+                    "AppointmentReminder"
+                ],
+                "parameters": [
+                    {
+                        "name": "appointment",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "channel": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "email",
+                                                        "whatsapp",
+                                                        "sms"
+                                                    ]
+                                                },
+                                                "channel_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "Correo",
+                                                        "WhatsApp",
+                                                        "SMS"
+                                                    ]
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "queued",
+                                                        "sent",
+                                                        "failed",
+                                                        "suppressed",
+                                                        "cancelled"
+                                                    ]
+                                                },
+                                                "status_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "Pendiente",
+                                                        "Enviado",
+                                                        "No se pudo enviar",
+                                                        "No se envi\u00f3",
+                                                        "Cancelado"
+                                                    ]
+                                                },
+                                                "reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "is_manual": {
+                                                    "type": "boolean"
+                                                },
+                                                "attempts": {
+                                                    "type": "integer"
+                                                },
+                                                "sent_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next_attempt_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "created_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "channel",
+                                                "channel_label",
+                                                "status",
+                                                "status_label",
+                                                "reason",
+                                                "to",
+                                                "is_manual",
+                                                "attempts",
+                                                "sent_at",
+                                                "next_attempt_at",
+                                                "created_at"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/scheduling/services": {
             "get": {
                 "operationId": "scheduling.services.index",
