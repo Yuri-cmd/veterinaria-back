@@ -2,6 +2,7 @@
 
 namespace App\Modules\Scheduling\Http\Requests;
 
+use App\Modules\Scheduling\Application\Actions\BookAppointmentSeries;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -25,6 +26,9 @@ class BookAppointmentRequest extends FormRequest
             'priority' => ['nullable', Rule::in(['normal', 'urgent'])],
             'channel' => ['nullable', Rule::in(['phone', 'walk_in', 'whatsapp', 'web', 'other'])],
             'confirm' => ['nullable', 'boolean'],
+            'recurrence' => ['nullable', 'array'],
+            'recurrence.frequency' => ['required_with:recurrence', Rule::in(array_keys(BookAppointmentSeries::FREQUENCIES))],
+            'recurrence.count' => ['required_with:recurrence', 'integer', 'min:2', 'max:'.BookAppointmentSeries::MAX_COUNT],
         ];
     }
 }

@@ -36,9 +36,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $priority
  * @property string $channel
  * @property string|null $rescheduled_from_id
+ * @property string|null $series_id
+ * @property int|null $series_position
+ * @property int|null $series_total
  * @property int $lock_version
  */
-#[Fillable(['code', 'patient_id', 'client_id', 'service_id', 'staff_id', 'resource_id', 'starts_at', 'ends_at', 'blocks_until', 'status', 'status_reason', 'visit_reason', 'notes', 'priority', 'channel', 'rescheduled_from_id', 'created_by'])]
+#[Fillable(['code', 'patient_id', 'client_id', 'service_id', 'staff_id', 'resource_id', 'starts_at', 'ends_at', 'blocks_until', 'status', 'status_reason', 'visit_reason', 'notes', 'priority', 'channel', 'rescheduled_from_id', 'series_id', 'series_position', 'series_total', 'created_by'])]
 class Appointment extends Model
 {
     use Auditable, BelongsToBranch, BelongsToOrganization, HasLockVersion, HasUlids;
@@ -53,6 +56,8 @@ class Appointment extends Model
             'starts_at' => 'immutable_datetime',
             'ends_at' => 'immutable_datetime',
             'blocks_until' => 'immutable_datetime',
+            'series_position' => 'integer',
+            'series_total' => 'integer',
             'lock_version' => 'integer',
         ];
     }

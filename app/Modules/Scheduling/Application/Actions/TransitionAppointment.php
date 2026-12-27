@@ -5,13 +5,14 @@ namespace App\Modules\Scheduling\Application\Actions;
 use App\Core\Reasons\ReasonCategory;
 use App\Core\Reasons\ReasonCodes;
 use App\Core\States\StateMachine;
+use App\Modules\Scheduling\Application\NotifyWaitingList;
 use App\Modules\Scheduling\Domain\AppointmentStatus;
 use App\Modules\Scheduling\Models\Appointment;
 
 /** Cambia el estado de una cita: confirma, la pone en espera, la cancela o marca la inasistencia (con su motivo). */
 final class TransitionAppointment
 {
-    public function __construct(private readonly StateMachine $states, private readonly ReasonCodes $reasons) {}
+    public function __construct(private readonly StateMachine $states, private readonly ReasonCodes $reasons, private readonly NotifyWaitingList $waitingList) {}
 
     /**
      * @param  array<string, mixed>  $data
@@ -27,7 +28,11 @@ final class TransitionAppointment
             $appointment->status_reason = $reason;
         }
         $this->states->transition($appointment, 'status', $to, $reason, $lockVersion);
+        $appointment->refresh();
+        if ($to === AppointmentStatus::Cancelled) {
+            $this->waitingList->handle($appointment);
+        }
 
-        return $appointment->refresh();
+        return $appointment;
     }
 }

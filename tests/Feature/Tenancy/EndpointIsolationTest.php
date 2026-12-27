@@ -21,6 +21,7 @@ use App\Modules\Patients\Application\Actions\SavePatientAlert;
 use App\Modules\Patients\Application\Actions\SavePatientBackground;
 use App\Modules\Scheduling\Models\Appointment;
 use App\Modules\Scheduling\Models\AppointmentService;
+use App\Modules\Scheduling\Models\WaitingListEntry;
 use App\Modules\Staff\Application\Actions\ManageCredentials;
 use App\Modules\Staff\Models\Staff;
 use Illuminate\Support\Facades\DB;
@@ -100,6 +101,13 @@ function dosClinicas(): array
 
         return $admision;
     }, $zeta['branch']->id);
+    $espera = app(TenantContext::class)->runAs($orgZeta, function () use ($zeta, $paciente, $cliente, $servicio): WaitingListEntry {
+        $entrada = new WaitingListEntry(['patient_id' => $paciente->id, 'client_id' => $cliente->id, 'service_id' => $servicio->id, 'preferred_from' => '2027-02-03', 'notes' => 'Espera Zeta', 'status' => 'waiting']);
+        $entrada->branch_id = $zeta['branch']->id;
+        $entrada->save();
+
+        return $entrada;
+    });
     $fusion = $dentroDeZeta(fn () => MergeLog::query()->create([
         'entity' => 'client', 'survivor_id' => $cliente->id, 'merged_id' => (string) Str::ulid(), 'reason' => 'Fusion Zeta',
         'moved_json' => ['moved' => [], 'adjusted' => []], 'removed_json' => [], 'merged_snapshot_json' => ['status' => 'active', 'full_name' => 'Fusionado Zeta'],
@@ -121,7 +129,7 @@ function dosClinicas(): array
         'ids' => [
             'org' => $orgZeta, 'branch' => $zeta['branch']->id, 'admin' => $zeta['admin']->id, 'user' => $vetZeta->id,
             'area' => $area->id, 'resource' => $recurso->id, 'holiday' => $feriado->id, 'staff' => $ficha->id,
-            'credential' => $credencial->id, 'client' => $cliente->id, 'patient' => $paciente->id, 'history' => $antecedente->id, 'patient_alert' => $aviso->id, 'service' => $servicio->id, 'appointment' => $cita->id, 'admission' => $admision->id, 'merge' => $fusion->id, 'allergy' => $alergia->id, 'task' => $tarea->id, 'alert' => $alerta->id, 'grant' => $acceso->id, 'session' => $sesion,
+            'credential' => $credencial->id, 'client' => $cliente->id, 'patient' => $paciente->id, 'history' => $antecedente->id, 'patient_alert' => $aviso->id, 'service' => $servicio->id, 'appointment' => $cita->id, 'waiting' => $espera->id, 'admission' => $admision->id, 'merge' => $fusion->id, 'allergy' => $alergia->id, 'task' => $tarea->id, 'alert' => $alerta->id, 'grant' => $acceso->id, 'session' => $sesion,
         ],
         'marcas' => ['Zona Zeta', 'Sala Zeta', 'Feriado Zeta', 'Persona Zeta', 'Cliente Zeta', '70000009', '955000111', 'Paciente Zeta', 'Antecedente Zeta', 'Alergia Zeta', 'Aviso Zeta', 'Servicio Zeta', 'Cita Zeta', 'CIT-ZETA-1', 'Admision Zeta', 'Fusion Zeta', 'Fusionado Zeta', 'ADM-ZETA-1', '900000000000099', 'ZETA-1', 'Tarea Zeta', 'Alerta Zeta', 'Especie Zeta', 'zeta_especie', 'vet@zeta.test', 'admin@zeta.test', 'Veterinaria Zeta', 'Sede zeta', 'Clínica zeta'],
     ];
@@ -181,6 +189,9 @@ function filasAjenas(array $z = []): array
         'GET scheduling/appointments/{appointment}' => ['GET', "scheduling/appointments/{$id('appointment')}", [], [404]],
         'POST scheduling/appointments/{appointment}/transition' => ['POST', "scheduling/appointments/{$id('appointment')}/transition", ['to' => 'confirmed', 'lock_version' => 0], [404]],
         'POST scheduling/appointments/{appointment}/reschedule' => ['POST', "scheduling/appointments/{$id('appointment')}/reschedule", ['date' => '2027-03-03', 'start_time' => '09:00', 'reason_code' => 'client_request', 'lock_version' => 0], [404]],
+        'POST scheduling/waiting-list' => ['POST', 'scheduling/waiting-list', ['patient_id' => $id('patient'), 'service_id' => $id('service'), 'preferred_from' => '2027-03-03'], [422]],
+        'POST scheduling/waiting-list/{entry}/book' => ['POST', "scheduling/waiting-list/{$id('waiting')}/book", ['date' => '2027-03-03', 'start_time' => '09:00', 'lock_version' => 0], [404]],
+        'POST scheduling/waiting-list/{entry}/cancel' => ['POST', "scheduling/waiting-list/{$id('waiting')}/cancel", ['lock_version' => 0], [404]],
         'GET admission/admissions/{admission}' => ['GET', "admission/admissions/{$id('admission')}", [], [404]],
         'POST admission/admissions' => ['POST', 'admission/admissions', ['patient_id' => $id('patient')], [403, 422]],
         'POST admission/admissions/{admission}/triage' => ['POST', "admission/admissions/{$id('admission')}/triage", ['pain' => 5], [403, 404]],
@@ -279,6 +290,7 @@ function listadosPropios(string $sedeAlfa): array
         'GET patients' => 'patients?q=9000000&status=all',
         'GET scheduling/appointments' => 'scheduling/appointments?from=2027-02-01&to=2027-02-28',
         'GET scheduling/services' => 'scheduling/services?all=1',
+        'GET scheduling/waiting-list' => 'scheduling/waiting-list',
         'GET admission/admissions' => 'admission/admissions',
         'GET admission/scales' => 'admission/scales',
         'GET merges' => 'merges?entity=client',

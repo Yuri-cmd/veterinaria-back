@@ -6,6 +6,7 @@ use App\Core\Audit\AccessLogger;
 use App\Http\Controllers\Controller;
 use App\Modules\Patients\Application\PatientAlerts;
 use App\Modules\Scheduling\Application\Actions\BookAppointment;
+use App\Modules\Scheduling\Application\Actions\BookAppointmentSeries;
 use App\Modules\Scheduling\Application\Actions\TransitionAppointment;
 use App\Modules\Scheduling\Application\ClinicTime;
 use App\Modules\Scheduling\Domain\AppointmentStatus;
@@ -63,9 +64,21 @@ class AppointmentController extends Controller
         return response()->json(['data' => $this->shapeMany(collect([$model->loadMissing(['patient:id,name,code', 'client:id,full_name', 'service:id,name'])]), [])[0]]);
     }
 
-    public function store(BookAppointmentRequest $request, BookAppointment $book): JsonResponse
+    public function store(BookAppointmentRequest $request, BookAppointment $book, BookAppointmentSeries $series): JsonResponse
     {
-        $appointment = $book->create($request->validated());
+        $data = $request->validated();
+        if (isset($data['recurrence'])) {
+            $recurrence = $data['recurrence'];
+            unset($data['recurrence']);
+            $result = $series->create($data, ['frequency' => (string) $recurrence['frequency'], 'count' => (int) $recurrence['count']]);
+            $first = $result['first']->load(['patient:id,name,code', 'client:id,full_name', 'service:id,name']);
+
+            return response()->json([
+                'data' => $this->shapeMany(collect([$first]), [])[0],
+                'meta' => ['series' => ['requested' => $result['requested'], 'created' => $result['created'], 'skipped' => $result['skipped']]],
+            ], 201);
+        }
+        $appointment = $book->create($data);
 
         return response()->json(['data' => $this->shapeMany(collect([$appointment->load(['patient:id,name,code', 'client:id,full_name', 'service:id,name'])]), [])[0]], 201);
     }
@@ -126,6 +139,7 @@ class AppointmentController extends Controller
                 'priority' => $appointment->priority,
                 'channel' => $appointment->channel,
                 'rescheduled_from_id' => $appointment->rescheduled_from_id,
+                'series' => $appointment->series_id === null ? null : ['id' => $appointment->series_id, 'position' => $appointment->series_position, 'total' => $appointment->series_total],
                 'lock_version' => $appointment->lock_version,
             ];
         })->all();

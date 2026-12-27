@@ -93,6 +93,9 @@ final class BookAppointment
                 'priority' => (string) ($data['priority'] ?? 'normal'),
                 'channel' => $channel,
                 'rescheduled_from_id' => $rescheduledFromId,
+                'series_id' => $data['series_id'] ?? null,
+                'series_position' => $data['series_position'] ?? null,
+                'series_total' => $data['series_total'] ?? null,
                 'created_by' => Auth::id(),
             ]);
             $appointment->branch_id = $branchId;

@@ -3,6 +3,7 @@
 use App\Modules\Scheduling\Http\Controllers\AppointmentController;
 use App\Modules\Scheduling\Http\Controllers\AppointmentServiceController;
 use App\Modules\Scheduling\Http\Controllers\AvailabilityController;
+use App\Modules\Scheduling\Http\Controllers\WaitingListController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('scheduling')->name('scheduling.')->middleware(['auth:sanctum', 'tenant'])->group(function (): void {
@@ -17,4 +18,8 @@ Route::prefix('scheduling')->name('scheduling.')->middleware(['auth:sanctum', 't
     Route::post('appointments', [AppointmentController::class, 'store'])->middleware('can:scheduling.appointment.manage')->name('appointments.store');
     Route::post('appointments/{appointment}/transition', [AppointmentController::class, 'transition'])->middleware('can:scheduling.appointment.manage')->name('appointments.transition');
     Route::post('appointments/{appointment}/reschedule', [AppointmentController::class, 'reschedule'])->middleware('can:scheduling.appointment.manage')->name('appointments.reschedule');
+    Route::get('waiting-list', [WaitingListController::class, 'index'])->middleware('can:scheduling.appointment.view')->name('waiting-list.index');
+    Route::post('waiting-list', [WaitingListController::class, 'store'])->middleware('can:scheduling.appointment.manage')->name('waiting-list.store');
+    Route::post('waiting-list/{entry}/book', [WaitingListController::class, 'book'])->middleware('can:scheduling.appointment.manage')->name('waiting-list.book');
+    Route::post('waiting-list/{entry}/cancel', [WaitingListController::class, 'cancel'])->middleware('can:scheduling.appointment.manage')->name('waiting-list.cancel');
 });

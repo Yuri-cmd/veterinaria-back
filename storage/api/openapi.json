@@ -2814,6 +2814,37 @@
                                                             "null"
                                                         ]
                                                     },
+                                                    "series": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "position": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "total": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "position",
+                                                            "total"
+                                                        ]
+                                                    },
                                                     "lock_version": {
                                                         "type": "integer"
                                                     }
@@ -2839,6 +2870,7 @@
                                                     "priority",
                                                     "channel",
                                                     "rescheduled_from_id",
+                                                    "series",
                                                     "lock_version"
                                                 ]
                                             }
@@ -2883,226 +2915,558 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
+                                    "anyOf": [
+                                        {
                                             "type": "object",
                                             "properties": {
-                                                "id": {
-                                                    "type": "string"
-                                                },
-                                                "code": {
-                                                    "type": "string"
-                                                },
-                                                "patient": {
+                                                "data": {
                                                     "type": "object",
                                                     "properties": {
                                                         "id": {
-                                                            "type": "string"
-                                                        },
-                                                        "name": {
                                                             "type": "string"
                                                         },
                                                         "code": {
                                                             "type": "string"
                                                         },
-                                                        "alert_level": {
+                                                        "patient": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "string"
+                                                                },
+                                                                "name": {
+                                                                    "type": "string"
+                                                                },
+                                                                "code": {
+                                                                    "type": "string"
+                                                                },
+                                                                "alert_level": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "name",
+                                                                "code",
+                                                                "alert_level"
+                                                            ]
+                                                        },
+                                                        "client": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "string"
+                                                                },
+                                                                "name": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "name"
+                                                            ]
+                                                        },
+                                                        "service": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "string"
+                                                                },
+                                                                "name": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "name"
+                                                            ]
+                                                        },
+                                                        "staff": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "name": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "name"
+                                                            ]
+                                                        },
+                                                        "resource": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "name": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "name"
+                                                            ]
+                                                        },
+                                                        "date": {
+                                                            "type": "string"
+                                                        },
+                                                        "start_time": {
+                                                            "type": "string"
+                                                        },
+                                                        "end_time": {
+                                                            "type": "string"
+                                                        },
+                                                        "starts_at": {
+                                                            "type": "string"
+                                                        },
+                                                        "status": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "requested",
+                                                                "pending",
+                                                                "confirmed",
+                                                                "waiting",
+                                                                "in_service",
+                                                                "done",
+                                                                "cancelled",
+                                                                "rescheduled",
+                                                                "no_show"
+                                                            ]
+                                                        },
+                                                        "status_label": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "Solicitada",
+                                                                "Por confirmar",
+                                                                "Confirmada",
+                                                                "En espera",
+                                                                "En atenci\u00f3n",
+                                                                "Atendida",
+                                                                "Cancelada",
+                                                                "Reprogramada",
+                                                                "Inasistencia"
+                                                            ]
+                                                        },
+                                                        "allowed_next": {
+                                                            "type": "array",
+                                                            "items": {}
+                                                        },
+                                                        "status_reason": {
                                                             "type": [
                                                                 "string",
                                                                 "null"
                                                             ]
+                                                        },
+                                                        "visit_reason": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "notes": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "priority": {
+                                                            "type": "string"
+                                                        },
+                                                        "channel": {
+                                                            "type": "string"
+                                                        },
+                                                        "rescheduled_from_id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "series": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "position": {
+                                                                    "type": [
+                                                                        "integer",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "total": {
+                                                                    "type": [
+                                                                        "integer",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "position",
+                                                                "total"
+                                                            ]
+                                                        },
+                                                        "lock_version": {
+                                                            "type": "integer"
                                                         }
                                                     },
                                                     "required": [
                                                         "id",
-                                                        "name",
                                                         "code",
-                                                        "alert_level"
+                                                        "patient",
+                                                        "client",
+                                                        "service",
+                                                        "staff",
+                                                        "resource",
+                                                        "date",
+                                                        "start_time",
+                                                        "end_time",
+                                                        "starts_at",
+                                                        "status",
+                                                        "status_label",
+                                                        "allowed_next",
+                                                        "status_reason",
+                                                        "visit_reason",
+                                                        "notes",
+                                                        "priority",
+                                                        "channel",
+                                                        "rescheduled_from_id",
+                                                        "series",
+                                                        "lock_version"
                                                     ]
-                                                },
-                                                "client": {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "id": {
-                                                            "type": "string"
-                                                        },
-                                                        "name": {
-                                                            "type": "string"
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "id",
-                                                        "name"
-                                                    ]
-                                                },
-                                                "service": {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "id": {
-                                                            "type": "string"
-                                                        },
-                                                        "name": {
-                                                            "type": "string"
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "id",
-                                                        "name"
-                                                    ]
-                                                },
-                                                "staff": {
-                                                    "type": [
-                                                        "object",
-                                                        "null"
-                                                    ],
-                                                    "properties": {
-                                                        "id": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "name": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "id",
-                                                        "name"
-                                                    ]
-                                                },
-                                                "resource": {
-                                                    "type": [
-                                                        "object",
-                                                        "null"
-                                                    ],
-                                                    "properties": {
-                                                        "id": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "name": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "id",
-                                                        "name"
-                                                    ]
-                                                },
-                                                "date": {
-                                                    "type": "string"
-                                                },
-                                                "start_time": {
-                                                    "type": "string"
-                                                },
-                                                "end_time": {
-                                                    "type": "string"
-                                                },
-                                                "starts_at": {
-                                                    "type": "string"
-                                                },
-                                                "status": {
-                                                    "type": "string",
-                                                    "enum": [
-                                                        "requested",
-                                                        "pending",
-                                                        "confirmed",
-                                                        "waiting",
-                                                        "in_service",
-                                                        "done",
-                                                        "cancelled",
-                                                        "rescheduled",
-                                                        "no_show"
-                                                    ]
-                                                },
-                                                "status_label": {
-                                                    "type": "string",
-                                                    "enum": [
-                                                        "Solicitada",
-                                                        "Por confirmar",
-                                                        "Confirmada",
-                                                        "En espera",
-                                                        "En atenci\u00f3n",
-                                                        "Atendida",
-                                                        "Cancelada",
-                                                        "Reprogramada",
-                                                        "Inasistencia"
-                                                    ]
-                                                },
-                                                "allowed_next": {
-                                                    "type": "array",
-                                                    "items": {}
-                                                },
-                                                "status_reason": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "visit_reason": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "notes": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "priority": {
-                                                    "type": "string"
-                                                },
-                                                "channel": {
-                                                    "type": "string"
-                                                },
-                                                "rescheduled_from_id": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "lock_version": {
-                                                    "type": "integer"
                                                 }
                                             },
                                             "required": [
-                                                "id",
-                                                "code",
-                                                "patient",
-                                                "client",
-                                                "service",
-                                                "staff",
-                                                "resource",
-                                                "date",
-                                                "start_time",
-                                                "end_time",
-                                                "starts_at",
-                                                "status",
-                                                "status_label",
-                                                "allowed_next",
-                                                "status_reason",
-                                                "visit_reason",
-                                                "notes",
-                                                "priority",
-                                                "channel",
-                                                "rescheduled_from_id",
-                                                "lock_version"
+                                                "data"
+                                            ]
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "code": {
+                                                            "type": "string"
+                                                        },
+                                                        "patient": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "string"
+                                                                },
+                                                                "name": {
+                                                                    "type": "string"
+                                                                },
+                                                                "code": {
+                                                                    "type": "string"
+                                                                },
+                                                                "alert_level": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "name",
+                                                                "code",
+                                                                "alert_level"
+                                                            ]
+                                                        },
+                                                        "client": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "string"
+                                                                },
+                                                                "name": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "name"
+                                                            ]
+                                                        },
+                                                        "service": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "string"
+                                                                },
+                                                                "name": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "name"
+                                                            ]
+                                                        },
+                                                        "staff": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "name": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "name"
+                                                            ]
+                                                        },
+                                                        "resource": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "name": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "name"
+                                                            ]
+                                                        },
+                                                        "date": {
+                                                            "type": "string"
+                                                        },
+                                                        "start_time": {
+                                                            "type": "string"
+                                                        },
+                                                        "end_time": {
+                                                            "type": "string"
+                                                        },
+                                                        "starts_at": {
+                                                            "type": "string"
+                                                        },
+                                                        "status": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "requested",
+                                                                "pending",
+                                                                "confirmed",
+                                                                "waiting",
+                                                                "in_service",
+                                                                "done",
+                                                                "cancelled",
+                                                                "rescheduled",
+                                                                "no_show"
+                                                            ]
+                                                        },
+                                                        "status_label": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "Solicitada",
+                                                                "Por confirmar",
+                                                                "Confirmada",
+                                                                "En espera",
+                                                                "En atenci\u00f3n",
+                                                                "Atendida",
+                                                                "Cancelada",
+                                                                "Reprogramada",
+                                                                "Inasistencia"
+                                                            ]
+                                                        },
+                                                        "allowed_next": {
+                                                            "type": "array",
+                                                            "items": {}
+                                                        },
+                                                        "status_reason": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "visit_reason": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "notes": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "priority": {
+                                                            "type": "string"
+                                                        },
+                                                        "channel": {
+                                                            "type": "string"
+                                                        },
+                                                        "rescheduled_from_id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "series": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "position": {
+                                                                    "type": [
+                                                                        "integer",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "total": {
+                                                                    "type": [
+                                                                        "integer",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "position",
+                                                                "total"
+                                                            ]
+                                                        },
+                                                        "lock_version": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "code",
+                                                        "patient",
+                                                        "client",
+                                                        "service",
+                                                        "staff",
+                                                        "resource",
+                                                        "date",
+                                                        "start_time",
+                                                        "end_time",
+                                                        "starts_at",
+                                                        "status",
+                                                        "status_label",
+                                                        "allowed_next",
+                                                        "status_reason",
+                                                        "visit_reason",
+                                                        "notes",
+                                                        "priority",
+                                                        "channel",
+                                                        "rescheduled_from_id",
+                                                        "series",
+                                                        "lock_version"
+                                                    ]
+                                                },
+                                                "meta": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "series": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "requested": {},
+                                                                "created": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "skipped": {
+                                                                    "type": "array",
+                                                                    "items": {
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "date": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "message": {
+                                                                                "type": "string"
+                                                                            }
+                                                                        },
+                                                                        "required": [
+                                                                            "date",
+                                                                            "message"
+                                                                        ]
+                                                                    }
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "requested",
+                                                                "created",
+                                                                "skipped"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "series"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "data",
+                                                "meta"
                                             ]
                                         }
-                                    },
-                                    "required": [
-                                        "data"
                                     ]
                                 }
                             }
@@ -3331,6 +3695,37 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "series": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "position": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "total": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "position",
+                                                        "total"
+                                                    ]
+                                                },
                                                 "lock_version": {
                                                     "type": "integer"
                                                 }
@@ -3356,6 +3751,7 @@
                                                 "priority",
                                                 "channel",
                                                 "rescheduled_from_id",
+                                                "series",
                                                 "lock_version"
                                             ]
                                         }
@@ -3597,6 +3993,37 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "series": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "position": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "total": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "position",
+                                                        "total"
+                                                    ]
+                                                },
                                                 "lock_version": {
                                                     "type": "integer"
                                                 }
@@ -3622,6 +4049,7 @@
                                                 "priority",
                                                 "channel",
                                                 "rescheduled_from_id",
+                                                "series",
                                                 "lock_version"
                                             ]
                                         }
@@ -3866,6 +4294,37 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "series": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "position": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "total": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "position",
+                                                        "total"
+                                                    ]
+                                                },
                                                 "lock_version": {
                                                     "type": "integer"
                                                 }
@@ -3891,6 +4350,7 @@
                                                 "priority",
                                                 "channel",
                                                 "rescheduled_from_id",
+                                                "series",
                                                 "lock_version"
                                             ]
                                         }
@@ -13358,6 +13818,726 @@
                     }
                 }
             }
+        },
+        "/scheduling/waiting-list": {
+            "get": {
+                "operationId": "scheduling.waiting-list.index",
+                "tags": [
+                    "WaitingList"
+                ],
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "waiting",
+                                "booked",
+                                "cancelled",
+                                null
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "patient": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "code": {
+                                                                "type": "string"
+                                                            },
+                                                            "alert_level": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name",
+                                                            "code",
+                                                            "alert_level"
+                                                        ]
+                                                    },
+                                                    "client": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ]
+                                                    },
+                                                    "service": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ]
+                                                    },
+                                                    "staff": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "name": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ]
+                                                    },
+                                                    "preferred_from": {
+                                                        "type": "string"
+                                                    },
+                                                    "preferred_to": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "time_of_day": {
+                                                        "type": "string"
+                                                    },
+                                                    "priority": {
+                                                        "type": "string"
+                                                    },
+                                                    "notes": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "status": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "waiting",
+                                                            "booked",
+                                                            "cancelled"
+                                                        ]
+                                                    },
+                                                    "status_label": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "En espera",
+                                                            "Agendada",
+                                                            "Retirada"
+                                                        ]
+                                                    },
+                                                    "status_reason": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "appointment_id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "created_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "lock_version": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "patient",
+                                                    "client",
+                                                    "service",
+                                                    "staff",
+                                                    "preferred_from",
+                                                    "preferred_to",
+                                                    "time_of_day",
+                                                    "priority",
+                                                    "notes",
+                                                    "status",
+                                                    "status_label",
+                                                    "status_reason",
+                                                    "appointment_id",
+                                                    "created_at",
+                                                    "lock_version"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "scheduling.waiting-list.store",
+                "tags": [
+                    "WaitingList"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveWaitingListEntryRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "patient": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "code": {
+                                                            "type": "string"
+                                                        },
+                                                        "alert_level": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name",
+                                                        "code",
+                                                        "alert_level"
+                                                    ]
+                                                },
+                                                "client": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "service": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "staff": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "preferred_from": {
+                                                    "type": "string"
+                                                },
+                                                "preferred_to": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "time_of_day": {
+                                                    "type": "string"
+                                                },
+                                                "priority": {
+                                                    "type": "string"
+                                                },
+                                                "notes": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "waiting",
+                                                        "booked",
+                                                        "cancelled"
+                                                    ]
+                                                },
+                                                "status_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "En espera",
+                                                        "Agendada",
+                                                        "Retirada"
+                                                    ]
+                                                },
+                                                "status_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "appointment_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "created_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "lock_version": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "patient",
+                                                "client",
+                                                "service",
+                                                "staff",
+                                                "preferred_from",
+                                                "preferred_to",
+                                                "time_of_day",
+                                                "priority",
+                                                "notes",
+                                                "status",
+                                                "status_label",
+                                                "status_reason",
+                                                "appointment_id",
+                                                "created_at",
+                                                "lock_version"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/scheduling/waiting-list/{entry}/book": {
+            "post": {
+                "operationId": "scheduling.waiting-list.book",
+                "tags": [
+                    "WaitingList"
+                ],
+                "parameters": [
+                    {
+                        "name": "entry",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/BookFromWaitingListRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "code": {
+                                                    "type": "string"
+                                                },
+                                                "date": {
+                                                    "type": "string"
+                                                },
+                                                "start_time": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "code",
+                                                "date",
+                                                "start_time"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/scheduling/waiting-list/{entry}/cancel": {
+            "post": {
+                "operationId": "scheduling.waiting-list.cancel",
+                "tags": [
+                    "WaitingList"
+                ],
+                "parameters": [
+                    {
+                        "name": "entry",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CancelWaitingListEntryRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "patient": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "code": {
+                                                            "type": "string"
+                                                        },
+                                                        "alert_level": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name",
+                                                        "code",
+                                                        "alert_level"
+                                                    ]
+                                                },
+                                                "client": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "service": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "staff": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "preferred_from": {
+                                                    "type": "string"
+                                                },
+                                                "preferred_to": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "time_of_day": {
+                                                    "type": "string"
+                                                },
+                                                "priority": {
+                                                    "type": "string"
+                                                },
+                                                "notes": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "waiting",
+                                                        "booked",
+                                                        "cancelled"
+                                                    ]
+                                                },
+                                                "status_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "En espera",
+                                                        "Agendada",
+                                                        "Retirada"
+                                                    ]
+                                                },
+                                                "status_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "appointment_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "created_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "lock_version": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "patient",
+                                                "client",
+                                                "service",
+                                                "staff",
+                                                "preferred_from",
+                                                "preferred_to",
+                                                "time_of_day",
+                                                "priority",
+                                                "notes",
+                                                "status",
+                                                "status_label",
+                                                "status_reason",
+                                                "appointment_id",
+                                                "created_at",
+                                                "lock_version"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -13916,6 +15096,27 @@
                             "boolean",
                             "null"
                         ]
+                    },
+                    "recurrence": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "frequency": {
+                                "type": "string",
+                                "enum": [
+                                    "weekly",
+                                    "biweekly",
+                                    "monthly"
+                                ]
+                            },
+                            "count": {
+                                "type": "integer",
+                                "minimum": 2,
+                                "maximum": 12
+                            }
+                        }
                     }
                 },
                 "required": [
@@ -13925,6 +15126,50 @@
                     "start_time"
                 ],
                 "title": "BookAppointmentRequest"
+            },
+            "BookFromWaitingListRequest": {
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "start_time": {
+                        "type": "string"
+                    },
+                    "staff_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "minLength": 26,
+                        "maxLength": 26
+                    },
+                    "resource_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "minLength": 26,
+                        "maxLength": 26
+                    },
+                    "confirm": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "lock_version": {
+                        "type": "integer",
+                        "minimum": 0
+                    }
+                },
+                "required": [
+                    "date",
+                    "start_time",
+                    "lock_version"
+                ],
+                "title": "BookFromWaitingListRequest"
             },
             "Branch": {
                 "type": "object",
@@ -14034,6 +15279,26 @@
                     "note"
                 ],
                 "title": "CancelTaskRequest"
+            },
+            "CancelWaitingListEntryRequest": {
+                "type": "object",
+                "properties": {
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 250
+                    },
+                    "lock_version": {
+                        "type": "integer",
+                        "minimum": 0
+                    }
+                },
+                "required": [
+                    "lock_version"
+                ],
+                "title": "CancelWaitingListEntryRequest"
             },
             "CatalogItemResource": {
                 "type": "object",
@@ -15555,6 +16820,76 @@
                     "duration_minutes"
                 ],
                 "title": "SaveServiceRequest"
+            },
+            "SaveWaitingListEntryRequest": {
+                "type": "object",
+                "properties": {
+                    "patient_id": {
+                        "type": "string",
+                        "minLength": 26,
+                        "maxLength": 26
+                    },
+                    "service_id": {
+                        "type": "string",
+                        "minLength": 26,
+                        "maxLength": 26
+                    },
+                    "staff_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "minLength": 26,
+                        "maxLength": 26
+                    },
+                    "preferred_from": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "preferred_to": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date"
+                    },
+                    "time_of_day": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "any",
+                            "morning",
+                            "afternoon",
+                            null
+                        ]
+                    },
+                    "priority": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "normal",
+                            "urgent",
+                            null
+                        ]
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 500
+                    }
+                },
+                "required": [
+                    "patient_id",
+                    "service_id",
+                    "preferred_from"
+                ],
+                "title": "SaveWaitingListEntryRequest"
             },
             "SetBranchHoursRequest": {
                 "type": "object",
