@@ -11,6 +11,7 @@ use App\Modules\Patients\Application\Actions\SavePatient;
 use App\Modules\Patients\Application\Actions\SavePatientAlert;
 use App\Modules\Patients\Application\Actions\SavePatientBackground;
 use App\Modules\Patients\Models\PatientWeight;
+use App\Modules\Staff\Models\Staff;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Auth;
 use Spatie\Permission\PermissionRegistrar;
@@ -37,11 +38,23 @@ class DemoPatientsSeeder extends Seeder
         // El equipo de permisos es la clínica: sin esto el veterinario no tendría permisos al confirmar alergias.
         app(PermissionRegistrar::class)->setPermissionsTeamId($organization->id);
         Auth::setUser($vet);
-        app(TenantContext::class)->runAs($organization->id, function (): void {
+        app(TenantContext::class)->runAs($organization->id, function () use ($vet): void {
+            $this->linkVeterinarian($vet);
             foreach ($this->households() as $household) {
                 $this->seed($household);
             }
         });
+    }
+
+    /** Quien atiende una consulta debe estar vinculado a una ficha de personal: así cada registro clínico tiene autor. */
+    private function linkVeterinarian(User $vet): void
+    {
+        if (Staff::query()->where('user_id', $vet->id)->exists()) {
+            return;
+        }
+        Staff::query()->create([
+            'user_id' => $vet->id, 'full_name' => 'Dra. Sofía Martínez (ejemplo)', 'document_type' => 'dni', 'document_number' => '90000100', 'job_title' => 'Veterinaria',
+        ]);
     }
 
     /**
