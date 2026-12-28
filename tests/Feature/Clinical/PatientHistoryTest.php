@@ -56,6 +56,40 @@ it('filtra por tipo, estado, fechas y diagnóstico (también por sinónimo)', fu
     $this->getJson("/api/v1/clinical/patients/{$paciente}/history?from=2027-02-10&to=2027-02-01")->assertStatus(422);
 });
 
+it('filtra por profesional y ofrece solo los que atendieron al paciente', function (): void {
+    [, $paciente, , $primera, $segunda] = pacienteConHistoria($this);
+    $historia = $this->getJson("/api/v1/clinical/patients/{$paciente}/history")->assertOk()->json('data');
+    $staff = $historia['staff_options'];
+
+    expect($staff)->toHaveCount(1)->and($staff[0]['name'])->toBe('Dra. Sofía Martínez');
+    $ids = collect($this->getJson("/api/v1/clinical/patients/{$paciente}/history?staff_id={$staff[0]['id']}")->json('data.encounters'))->pluck('id')->all();
+    expect($ids)->toBe([$segunda, $primera]);
+    expect($this->getJson("/api/v1/clinical/patients/{$paciente}/history?staff_id=otro")->json('data.encounters'))->toBe([]);
+});
+
+it('exporta solo consultas cerradas, exige un motivo, deja constancia y no incluye notas restringidas', function (): void {
+    [, $paciente, , $primera] = pacienteConHistoria($this);
+    Encounter::query()->whereKey($primera)->update(['restricted_note' => 'nota-restringida-secreta']);
+    $url = "/api/v1/clinical/patients/{$paciente}/history/export";
+
+    $this->postJson($url, [])->assertStatus(422)->assertJsonValidationErrors('reason');
+    $data = $this->postJson($url, ['reason' => 'Traslado a otra clínica'])->assertOk()->json('data');
+
+    expect($data['encounters'])->toHaveCount(1)
+        ->and($data['encounters'][0]['id'])->toBe($primera)
+        ->and($data['encounters'][0]['diagnoses'][0]['diagnosis']['name'])->toBe('Gastritis')
+        ->and($data['reason'])->toBe('Traslado a otra clínica')
+        ->and(json_encode($data))->not->toContain('nota-restringida-secreta');
+    $log = DB::table('access_logs')->where('action', 'export')->where('resource_id', $paciente)->first();
+    expect($log->reason)->toBe('Traslado a otra clínica')->and($log->resource_type)->toBe('patient_history');
+});
+
+it('exportar sin consultas cerradas, o con las de otro paciente, avisa y no deja constancia', function (): void {
+    [, $paciente, , , $segunda] = pacienteConHistoria($this);
+    $this->postJson("/api/v1/clinical/patients/{$paciente}/history/export", ['reason' => 'Revisión', 'encounter_ids' => [$segunda]])->assertStatus(422)->assertJsonPath('code', 'nothing_to_export');
+    expect(DB::table('access_logs')->where('action', 'export')->count())->toBe(0);
+});
+
 it('consultar la historia queda en el registro de accesos y recepción no la ve', function (): void {
     [$clinica, $paciente] = pacienteConHistoria($this);
     $this->getJson("/api/v1/clinical/patients/{$paciente}/history")->assertOk();
@@ -63,6 +97,7 @@ it('consultar la historia queda en el registro de accesos y recepción no la ve'
     expect(DB::table('access_logs')->where('resource_type', 'patient_history')->where('resource_id', $paciente)->exists())->toBeTrue();
     $this->actingAs($clinica['recepcion']);
     $this->getJson("/api/v1/clinical/patients/{$paciente}/history")->assertForbidden();
+    $this->postJson("/api/v1/clinical/patients/{$paciente}/history/export", ['reason' => 'Revisión'])->assertForbidden();
 });
 
 it('aislamiento: otra clínica no ve la historia de un paciente ajeno', function (): void {

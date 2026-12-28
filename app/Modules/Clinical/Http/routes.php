@@ -25,6 +25,7 @@ Route::prefix('clinical')->name('clinical.')->middleware(['auth:sanctum', 'tenan
     Route::patch('encounters/{encounter}/diagnoses/{row}', [DiagnosisController::class, 'changeInEncounter'])->middleware('can:clinical.encounter.edit')->name('encounters.diagnoses.update');
     Route::delete('encounters/{encounter}/diagnoses/{row}', [DiagnosisController::class, 'removeFromEncounter'])->middleware('can:clinical.encounter.edit')->name('encounters.diagnoses.destroy');
     Route::get('patients/{patient}/history', [PatientHistoryController::class, 'show'])->middleware('can:clinical.encounter.view')->name('history.show');
+    Route::post('patients/{patient}/history/export', [PatientHistoryController::class, 'export'])->middleware(['can:clinical.encounter.view', 'can:records.record.export'])->name('history.export');
     Route::get('patients/{patient}/problems', [DiagnosisController::class, 'problems'])->middleware('can:clinical.encounter.view')->name('problems.index');
     Route::post('problems/{problem}/resolve', [DiagnosisController::class, 'resolve'])->middleware('can:clinical.diagnosis.validate')->name('problems.resolve');
     Route::post('problems/{problem}/reopen', [DiagnosisController::class, 'reopen'])->middleware('can:clinical.diagnosis.validate')->name('problems.reopen');

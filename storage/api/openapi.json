@@ -14060,6 +14060,17 @@
                             ],
                             "maxLength": 80
                         }
+                    },
+                    {
+                        "name": "staff_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 26
+                        }
                     }
                 ],
                 "responses": {
@@ -14103,6 +14114,24 @@
                                                 "total": {
                                                     "type": "integer",
                                                     "minimum": 0
+                                                },
+                                                "staff_options": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ]
+                                                    }
                                                 },
                                                 "latest_vitals": {
                                                     "type": [
@@ -14335,6 +14364,7 @@
                                             "required": [
                                                 "patient",
                                                 "total",
+                                                "staff_options",
                                                 "latest_vitals",
                                                 "weights",
                                                 "encounters"
@@ -14356,6 +14386,126 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/clinical/patients/{patient}/history/export": {
+            "post": {
+                "operationId": "clinical.history.export",
+                "summary": "Datos para imprimir o guardar como PDF la historia (completa o de las consultas elegidas). Pide un motivo y deja\nconstancia en `access_logs` como exportaci\u00f3n. Solo incluye consultas cerradas y nunca las notas restringidas",
+                "tags": [
+                    "PatientHistory"
+                ],
+                "parameters": [
+                    {
+                        "name": "patient",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ExportHistoryRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "patient": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "code": {
+                                                            "type": "string"
+                                                        },
+                                                        "species": {
+                                                            "type": "string"
+                                                        },
+                                                        "breed": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "sex": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name",
+                                                        "code",
+                                                        "species",
+                                                        "breed",
+                                                        "sex"
+                                                    ]
+                                                },
+                                                "generated_at": {
+                                                    "type": "string"
+                                                },
+                                                "generated_by": {
+                                                    "type": "string"
+                                                },
+                                                "reason": {
+                                                    "type": "string"
+                                                },
+                                                "encounters": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "array",
+                                                        "items": {}
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "patient",
+                                                "generated_at",
+                                                "generated_by",
+                                                "reason",
+                                                "encounters"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -20533,6 +20683,32 @@
                     }
                 },
                 "title": "EncounterVitalsRequest"
+            },
+            "ExportHistoryRequest": {
+                "type": "object",
+                "description": "Exportar la historia: exige un motivo, que queda en el registro de accesos.",
+                "properties": {
+                    "reason": {
+                        "type": "string",
+                        "minLength": 5,
+                        "maxLength": 300
+                    },
+                    "encounter_ids": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "string",
+                            "maxLength": 26
+                        },
+                        "maxItems": 100
+                    }
+                },
+                "required": [
+                    "reason"
+                ],
+                "title": "ExportHistoryRequest"
             },
             "ForgotPasswordRequest": {
                 "type": "object",
