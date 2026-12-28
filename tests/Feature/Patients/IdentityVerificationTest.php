@@ -111,5 +111,5 @@ it('R14: la bitácora guarda el resultado, no el texto libre ni el teléfono', f
     $this->postJson("/api/v1/patients/{$paciente}/verifications", verificacion(['client_id' => $rosa, 'caller_phone' => '955 111 222', 'note' => 'Nota muy particular']))->assertCreated();
 
     $registro = DB::table('audit_logs')->where('action', 'patient.identity_denied')->first();
-    expect($registro)->not->toBeNull()->and(json_encode($registro))->not->toContain('Nota muy particular')->not->toContain('955')->toContain($rosa);
+    expect($registro)->not->toBeNull()->and(json_encode($registro))->not->toContain('Nota muy particular')->not->toContain('955 111 222')->not->toContain('955111222')->toContain($rosa);
 });

@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Modules\Admission\Models\Admission;
 use App\Modules\Admission\Models\VitalSign;
 use App\Modules\Clients\Application\Actions\SaveClient;
+use App\Modules\Clinical\Models\Encounter;
 use App\Modules\Merging\Models\MergeLog;
 use App\Modules\Organization\Application\Actions\OnboardOrganization;
 use App\Modules\Organization\Models\Area;
@@ -96,7 +97,7 @@ function dosClinicas(): array
         return $cita;
     }, $zeta['branch']->id);
     $admision = app(TenantContext::class)->runAs($orgZeta, function () use ($zeta, $paciente, $cliente): Admission {
-        $admision = new Admission(['code' => 'ADM-ZETA-1', 'patient_id' => $paciente->id, 'client_id' => $cliente->id, 'status' => 'waiting', 'priority' => 'priority', 'visit_reason' => 'Admision Zeta', 'Fusion Zeta', 'Fusionado Zeta', 'arrived_at' => now()]);
+        $admision = new Admission(['code' => 'ADM-ZETA-1', 'patient_id' => $paciente->id, 'client_id' => $cliente->id, 'status' => 'waiting', 'priority' => 'priority', 'visit_reason' => 'Admision Zeta', 'Consulta Zeta', 'CON-ZETA-1', 'Fusion Zeta', 'Fusionado Zeta', 'arrived_at' => now()]);
         $admision->branch_id = $zeta['branch']->id;
         $admision->save();
         VitalSign::query()->create(['patient_id' => $paciente->id, 'admission_id' => $admision->id, 'measured_at' => now(), 'heart_rate' => 99]);
@@ -111,6 +112,16 @@ function dosClinicas(): array
         return $entrada;
     });
     $privacidad = $dentroDeZeta(fn () => app(SavePrivacyRequest::class)->create(['client_id' => $cliente->id, 'type' => 'access', 'channel' => 'in_person', 'received_on' => now()->toDateString(), 'detail' => 'Solicitud Zeta de acceso', 'identity_check' => 'document_seen'], null));
+    $consulta = app(TenantContext::class)->runAs($orgZeta, function () use ($zeta, $paciente, $cliente, $ficha): Encounter {
+        $consulta = new Encounter([
+            'code' => 'CON-ZETA-1', 'patient_id' => $paciente->id, 'client_id' => $cliente->id, 'staff_id' => $ficha->id, 'kind' => 'general', 'status' => 'draft',
+            'occurred_at' => now(), 'recorded_at' => now(), 'reason' => 'Consulta Zeta',
+        ]);
+        $consulta->branch_id = $zeta['branch']->id;
+        $consulta->save();
+
+        return $consulta;
+    }, $zeta['branch']->id);
     $bloqueo = $dentroDeZeta(function () use ($zeta, $recurso): ResourceBlock {
         $bloqueo = new ResourceBlock(['resource_id' => $recurso->id, 'starts_at' => now()->addDay(), 'ends_at' => now()->addDays(2), 'reason' => 'Bloqueo Zeta', 'status' => 'active']);
         $bloqueo->branch_id = $zeta['branch']->id;
@@ -139,7 +150,7 @@ function dosClinicas(): array
         'ids' => [
             'org' => $orgZeta, 'branch' => $zeta['branch']->id, 'admin' => $zeta['admin']->id, 'user' => $vetZeta->id,
             'area' => $area->id, 'resource' => $recurso->id, 'holiday' => $feriado->id, 'staff' => $ficha->id,
-            'credential' => $credencial->id, 'client' => $cliente->id, 'privacyRequest' => $privacidad->id, 'patient' => $paciente->id, 'history' => $antecedente->id, 'patient_alert' => $aviso->id, 'service' => $servicio->id, 'appointment' => $cita->id, 'waiting' => $espera->id, 'block' => $bloqueo->id, 'admission' => $admision->id, 'merge' => $fusion->id, 'allergy' => $alergia->id, 'task' => $tarea->id, 'alert' => $alerta->id, 'grant' => $acceso->id, 'session' => $sesion,
+            'credential' => $credencial->id, 'client' => $cliente->id, 'privacyRequest' => $privacidad->id, 'patient' => $paciente->id, 'history' => $antecedente->id, 'patient_alert' => $aviso->id, 'service' => $servicio->id, 'appointment' => $cita->id, 'waiting' => $espera->id, 'block' => $bloqueo->id, 'admission' => $admision->id, 'encounter' => $consulta->id, 'merge' => $fusion->id, 'allergy' => $alergia->id, 'task' => $tarea->id, 'alert' => $alerta->id, 'grant' => $acceso->id, 'session' => $sesion,
         ],
         'marcas' => ['Zona Zeta', 'Sala Zeta', 'Feriado Zeta', 'Persona Zeta', 'Cliente Zeta', '70000009', '955000111', 'Paciente Zeta', 'Antecedente Zeta', 'Alergia Zeta', 'Aviso Zeta', 'Servicio Zeta', 'Cita Zeta', 'CIT-ZETA-1', 'Admision Zeta', 'Fusion Zeta', 'Fusionado Zeta', 'ADM-ZETA-1', '900000000000099', 'ZETA-1', 'Tarea Zeta', 'Solicitud Zeta', 'Alerta Zeta', 'Especie Zeta', 'zeta_especie', 'vet@zeta.test', 'admin@zeta.test', 'Veterinaria Zeta', 'Sede zeta', 'Clínica zeta'],
     ];
@@ -218,6 +229,12 @@ function filasAjenas(array $z = []): array
         'POST scheduling/appointments/{appointment}/series/reschedule' => ['POST', "scheduling/appointments/{$id('appointment')}/series/reschedule", ['date' => '2027-03-03', 'start_time' => '09:00', 'reason_code' => 'client_request', 'lock_version' => 0], [404]],
         'GET scheduling/appointments/{appointment}/reminders' => ['GET', "scheduling/appointments/{$id('appointment')}/reminders", [], [404]],
         'POST scheduling/appointments/{appointment}/reminders' => ['POST', "scheduling/appointments/{$id('appointment')}/reminders", [], [404]],
+        'GET clinical/encounters/{encounter}' => ['GET', "clinical/encounters/{$id('encounter')}", [], [403, 404]],
+        'PATCH clinical/encounters/{encounter}' => ['PATCH', "clinical/encounters/{$id('encounter')}", ['lock_version' => 0, 'reason' => 'Intento'], [403, 404]],
+        'POST clinical/encounters/{encounter}/all-normal' => ['POST', "clinical/encounters/{$id('encounter')}/all-normal", ['lock_version' => 0], [403, 404]],
+        'POST clinical/encounters/{encounter}/close' => ['POST', "clinical/encounters/{$id('encounter')}/close", ['lock_version' => 0, 'closing_summary' => 'Resumen de la atención'], [403, 404]],
+        'POST clinical/encounters/{encounter}/addenda' => ['POST', "clinical/encounters/{$id('encounter')}/addenda", ['reason' => 'Un motivo válido', 'body' => 'Un texto suficientemente largo.'], [403, 404]],
+        'POST clinical/encounters' => ['POST', 'clinical/encounters', ['admission_id' => $id('admission')], [403, 404, 422]],
         'GET admission/admissions/{admission}' => ['GET', "admission/admissions/{$id('admission')}", [], [404]],
         'POST admission/admissions' => ['POST', 'admission/admissions', ['patient_id' => $id('patient')], [403, 422]],
         'POST admission/admissions/{admission}/triage' => ['POST', "admission/admissions/{$id('admission')}/triage", ['pain' => 5], [403, 404]],
@@ -368,6 +385,8 @@ function rutasExentas(): array
         'GET health' => 'estado del servicio, sin datos de clínicas',
         'GET broadcasting/auth' => 'autoriza canales en tiempo real; cada canal valida clínica, sede y permiso (tests/Feature/Admission/AdmissionRealtimeTest.php)',
         'POST broadcasting/auth' => 'autoriza canales en tiempo real; cada canal valida clínica, sede y permiso (tests/Feature/Admission/AdmissionRealtimeTest.php)',
+        'GET clinical/encounters' => 'exige acceso clínico, que el administrador no tiene; el aislamiento se prueba con veterinarios de dos clínicas (tests/Feature/Clinical/EncountersTest.php)',
+        'GET clinical/encounter-form' => 'definición del formulario, igual para todas las clínicas',
         'GET facility-types' => $global,
         'GET ubigeo' => $global,
         'GET catalogs' => $global.' (definiciones de catálogos)',
