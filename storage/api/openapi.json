@@ -7714,6 +7714,326 @@
                 }
             }
         },
+        "/patients/{patient}/verifications": {
+            "get": {
+                "operationId": "patients.verifications.index",
+                "tags": [
+                    "IdentityVerification"
+                ],
+                "parameters": [
+                    {
+                        "name": "patient",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "person": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "properties": {
+                                                            "client_id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "name": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "client_id",
+                                                            "name"
+                                                        ]
+                                                    },
+                                                    "scope": {
+                                                        "type": "string"
+                                                    },
+                                                    "scope_label": {
+                                                        "type": "string"
+                                                    },
+                                                    "channel": {
+                                                        "type": "string"
+                                                    },
+                                                    "method": {
+                                                        "type": "string"
+                                                    },
+                                                    "outcome": {
+                                                        "type": "string"
+                                                    },
+                                                    "authorized": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "reason": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "caller_phone": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ],
+                                                        "description": "Solo los \u00faltimos 3 d\u00edgitos: sirve para reconocer la llamada sin exponer el n\u00famero completo."
+                                                    },
+                                                    "phone_matches": {
+                                                        "type": [
+                                                            "boolean",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "note": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "verified_by": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ]
+                                                    },
+                                                    "created_at": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "person",
+                                                    "scope",
+                                                    "scope_label",
+                                                    "channel",
+                                                    "method",
+                                                    "outcome",
+                                                    "authorized",
+                                                    "reason",
+                                                    "caller_phone",
+                                                    "phone_matches",
+                                                    "note",
+                                                    "verified_by",
+                                                    "created_at"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "patients.verifications.store",
+                "tags": [
+                    "IdentityVerification"
+                ],
+                "parameters": [
+                    {
+                        "name": "patient",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/IdentityVerificationRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "person": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "client_id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "client_id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "scope": {
+                                                    "type": "string"
+                                                },
+                                                "scope_label": {
+                                                    "type": "string"
+                                                },
+                                                "channel": {
+                                                    "type": "string"
+                                                },
+                                                "method": {
+                                                    "type": "string"
+                                                },
+                                                "outcome": {
+                                                    "type": "string"
+                                                },
+                                                "authorized": {
+                                                    "type": "boolean"
+                                                },
+                                                "reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "caller_phone": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Solo los \u00faltimos 3 d\u00edgitos: sirve para reconocer la llamada sin exponer el n\u00famero completo."
+                                                },
+                                                "phone_matches": {
+                                                    "type": [
+                                                        "boolean",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "verified_by": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "created_at": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "person",
+                                                "scope",
+                                                "scope_label",
+                                                "channel",
+                                                "method",
+                                                "outcome",
+                                                "authorized",
+                                                "reason",
+                                                "caller_phone",
+                                                "phone_matches",
+                                                "note",
+                                                "verified_by",
+                                                "created_at"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/inbox/summary": {
             "get": {
                 "operationId": "inbox.summary",
@@ -11192,6 +11512,420 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/patients/{patient}/guardians": {
+            "post": {
+                "operationId": "patients.guardians.store",
+                "tags": [
+                    "PatientGuardian"
+                ],
+                "parameters": [
+                    {
+                        "name": "patient",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GuardianRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "client_id": {
+                                                    "type": "string"
+                                                },
+                                                "full_name": {
+                                                    "type": "string"
+                                                },
+                                                "is_primary": {
+                                                    "type": "boolean"
+                                                },
+                                                "relationship": {
+                                                    "type": "string"
+                                                },
+                                                "can_pick_up": {
+                                                    "type": "boolean"
+                                                },
+                                                "can_receive_info": {
+                                                    "type": "boolean"
+                                                },
+                                                "can_receive_results": {
+                                                    "type": "boolean"
+                                                },
+                                                "can_authorize_procedures": {
+                                                    "type": "boolean"
+                                                },
+                                                "evidence": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "starts_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "ends_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "ended_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "scheduled",
+                                                        "active",
+                                                        "ended"
+                                                    ]
+                                                },
+                                                "granted_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "client_id",
+                                                "full_name",
+                                                "is_primary",
+                                                "relationship",
+                                                "can_pick_up",
+                                                "can_receive_info",
+                                                "can_receive_results",
+                                                "can_authorize_procedures",
+                                                "evidence",
+                                                "starts_at",
+                                                "ends_at",
+                                                "ended_at",
+                                                "status",
+                                                "granted_at"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/patients/{patient}/guardians/{client}": {
+            "put": {
+                "operationId": "patients.guardians.update",
+                "tags": [
+                    "PatientGuardian"
+                ],
+                "parameters": [
+                    {
+                        "name": "patient",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "client",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GuardianRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "client_id": {
+                                                    "type": "string"
+                                                },
+                                                "full_name": {
+                                                    "type": "string"
+                                                },
+                                                "is_primary": {
+                                                    "type": "boolean"
+                                                },
+                                                "relationship": {
+                                                    "type": "string"
+                                                },
+                                                "can_pick_up": {
+                                                    "type": "boolean"
+                                                },
+                                                "can_receive_info": {
+                                                    "type": "boolean"
+                                                },
+                                                "can_receive_results": {
+                                                    "type": "boolean"
+                                                },
+                                                "can_authorize_procedures": {
+                                                    "type": "boolean"
+                                                },
+                                                "evidence": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "starts_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "ends_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "ended_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "scheduled",
+                                                        "active",
+                                                        "ended"
+                                                    ]
+                                                },
+                                                "granted_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "client_id",
+                                                "full_name",
+                                                "is_primary",
+                                                "relationship",
+                                                "can_pick_up",
+                                                "can_receive_info",
+                                                "can_receive_results",
+                                                "can_authorize_procedures",
+                                                "evidence",
+                                                "starts_at",
+                                                "ends_at",
+                                                "ended_at",
+                                                "status",
+                                                "granted_at"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/patients/{patient}/guardians/{client}/end": {
+            "post": {
+                "operationId": "patients.guardians.end",
+                "tags": [
+                    "PatientGuardian"
+                ],
+                "parameters": [
+                    {
+                        "name": "patient",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "client",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "client_id": {
+                                                    "type": "string"
+                                                },
+                                                "full_name": {
+                                                    "type": "string"
+                                                },
+                                                "is_primary": {
+                                                    "type": "boolean"
+                                                },
+                                                "relationship": {
+                                                    "type": "string"
+                                                },
+                                                "can_pick_up": {
+                                                    "type": "boolean"
+                                                },
+                                                "can_receive_info": {
+                                                    "type": "boolean"
+                                                },
+                                                "can_receive_results": {
+                                                    "type": "boolean"
+                                                },
+                                                "can_authorize_procedures": {
+                                                    "type": "boolean"
+                                                },
+                                                "evidence": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "starts_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "ends_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "ended_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "scheduled",
+                                                        "active",
+                                                        "ended"
+                                                    ]
+                                                },
+                                                "granted_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "client_id",
+                                                "full_name",
+                                                "is_primary",
+                                                "relationship",
+                                                "can_pick_up",
+                                                "can_receive_info",
+                                                "can_receive_results",
+                                                "can_authorize_procedures",
+                                                "evidence",
+                                                "starts_at",
+                                                "ends_at",
+                                                "ended_at",
+                                                "status",
+                                                "granted_at"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
             }
@@ -16840,6 +17574,123 @@
                 ],
                 "title": "ForgotPasswordRequest"
             },
+            "GuardianRequest": {
+                "type": "object",
+                "description": "Alta (POST) y edici\u00f3n (PUT) de un responsable alterno. La evidencia es obligatoria: toda autorizaci\u00f3n tiene respaldo.",
+                "properties": {
+                    "client_id": {
+                        "type": "string",
+                        "minLength": 26,
+                        "maxLength": 26
+                    },
+                    "relationship": {
+                        "type": "string",
+                        "enum": [
+                            "family",
+                            "caretaker",
+                            "breeder",
+                            "other"
+                        ]
+                    },
+                    "can_pick_up": {
+                        "type": "boolean"
+                    },
+                    "can_receive_info": {
+                        "type": "boolean"
+                    },
+                    "can_receive_results": {
+                        "type": "boolean"
+                    },
+                    "can_authorize_procedures": {
+                        "type": "boolean"
+                    },
+                    "evidence": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 200
+                    },
+                    "starts_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date"
+                    },
+                    "ends_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date"
+                    }
+                },
+                "required": [
+                    "client_id",
+                    "relationship",
+                    "evidence"
+                ],
+                "title": "GuardianRequest"
+            },
+            "IdentityVerificationRequest": {
+                "type": "object",
+                "properties": {
+                    "client_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "minLength": 26,
+                        "maxLength": 26
+                    },
+                    "scope": {
+                        "type": "string",
+                        "enum": [
+                            "pick_up",
+                            "receive_info",
+                            "receive_results",
+                            "authorize_procedures"
+                        ]
+                    },
+                    "channel": {
+                        "type": "string",
+                        "enum": [
+                            "phone",
+                            "whatsapp",
+                            "in_person",
+                            "email"
+                        ]
+                    },
+                    "method": {
+                        "type": "string",
+                        "enum": [
+                            "document_and_pet",
+                            "callback",
+                            "in_person_id",
+                            "other"
+                        ]
+                    },
+                    "caller_phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 30
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 200
+                    }
+                },
+                "required": [
+                    "scope",
+                    "channel",
+                    "method"
+                ],
+                "title": "IdentityVerificationRequest"
+            },
             "LoginRequest": {
                 "type": "object",
                 "properties": {
@@ -17343,6 +18194,12 @@
                                 "can_authorize_procedures": {
                                     "type": "boolean"
                                 },
+                                "evidence": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
                                 "starts_at": {
                                     "type": [
                                         "string",
@@ -17350,6 +18207,26 @@
                                     ]
                                 },
                                 "ends_at": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "ended_at": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "status": {
+                                    "type": "string",
+                                    "enum": [
+                                        "scheduled",
+                                        "active",
+                                        "ended"
+                                    ]
+                                },
+                                "granted_at": {
                                     "type": [
                                         "string",
                                         "null"
@@ -17365,8 +18242,12 @@
                                 "can_receive_info",
                                 "can_receive_results",
                                 "can_authorize_procedures",
+                                "evidence",
                                 "starts_at",
-                                "ends_at"
+                                "ends_at",
+                                "ended_at",
+                                "status",
+                                "granted_at"
                             ]
                         }
                     },
@@ -19640,6 +20521,7 @@
                                 "patients.background.manage",
                                 "patients.background.confirm",
                                 "patients.alert.manage",
+                                "patients.verification.record",
                                 "scheduling.appointment.view",
                                 "scheduling.appointment.manage",
                                 "scheduling.service.manage",

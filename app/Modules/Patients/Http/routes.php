@@ -1,8 +1,10 @@
 <?php
 
+use App\Modules\Patients\Http\Controllers\IdentityVerificationController;
 use App\Modules\Patients\Http\Controllers\PatientAlertController;
 use App\Modules\Patients\Http\Controllers\PatientBackgroundController;
 use App\Modules\Patients\Http\Controllers\PatientController;
+use App\Modules\Patients\Http\Controllers\PatientGuardianController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('patients')->name('patients.')->middleware(['auth:sanctum', 'tenant'])->group(function (): void {
@@ -27,5 +29,12 @@ Route::prefix('patients')->name('patients.')->middleware(['auth:sanctum', 'tenan
     Route::get('{patient}/alerts/manage', [PatientAlertController::class, 'manage'])->middleware('can:patients.alert.manage')->name('alerts.manage');
     Route::post('{patient}/alerts', [PatientAlertController::class, 'store'])->middleware('can:patients.alert.manage')->name('alerts.store');
     Route::put('{patient}/alerts/{alert}', [PatientAlertController::class, 'update'])->middleware('can:patients.alert.manage')->name('alerts.update');
+    // Responsables alternos: quién más puede recoger, recibir información o resultados, o autorizar procedimientos.
+    Route::post('{patient}/guardians', [PatientGuardianController::class, 'store'])->middleware('can:patients.patient.update')->name('guardians.store');
+    Route::put('{patient}/guardians/{client}', [PatientGuardianController::class, 'update'])->middleware('can:patients.patient.update')->name('guardians.update');
+    Route::post('{patient}/guardians/{client}/end', [PatientGuardianController::class, 'end'])->middleware('can:patients.patient.update')->name('guardians.end');
+    // Verificación de identidad antes de dar información (R14): se registra quién pidió qué y cómo se comprobó.
+    Route::get('{patient}/verifications', [IdentityVerificationController::class, 'index'])->middleware('can:patients.patient.view')->name('verifications.index');
+    Route::post('{patient}/verifications', [IdentityVerificationController::class, 'store'])->middleware('can:patients.verification.record')->name('verifications.store');
     Route::post('{patient}/reverse-death', [PatientController::class, 'reverseDeath'])->middleware('can:patients.patient.reverse_death')->name('death.reverse');
 });

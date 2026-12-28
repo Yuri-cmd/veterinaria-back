@@ -194,6 +194,11 @@ function filasAjenas(array $z = []): array
         'POST patients/{patient}/weights' => ['POST', "patients/{$id('patient')}/weights", ['weight_kg' => 10], [404]],
         'POST patients/{patient}/death' => ['POST', "patients/{$id('patient')}/death", ['lock_version' => 0, 'deceased_at' => '2026-12-01', 'death_type' => 'natural'], [404]],
         // Alertas manuales: recepción no las administra (403); aun con permiso, la ajena responde 404 (ver PatientAlertsTest).
+        'POST patients/{patient}/verifications' => ['POST', "patients/{$id('patient')}/verifications", ['client_id' => $id('client'), 'scope' => 'receive_info', 'channel' => 'phone', 'method' => 'document_and_pet'], [404]],
+        'GET patients/{patient}/verifications' => ['GET', "patients/{$id('patient')}/verifications", [], [404]],
+        'POST patients/{patient}/guardians' => ['POST', "patients/{$id('patient')}/guardians", ['client_id' => $id('client'), 'relationship' => 'family', 'can_pick_up' => true, 'evidence' => 'Prueba de aislamiento'], [404]],
+        'PUT patients/{patient}/guardians/{client}' => ['PUT', "patients/{$id('patient')}/guardians/{$id('client')}", ['relationship' => 'family', 'can_pick_up' => true, 'evidence' => 'Prueba de aislamiento'], [404]],
+        'POST patients/{patient}/guardians/{client}/end' => ['POST', "patients/{$id('patient')}/guardians/{$id('client')}/end", [], [404]],
         'GET scheduling/appointments/{appointment}' => ['GET', "scheduling/appointments/{$id('appointment')}", [], [404]],
         'POST scheduling/appointments/{appointment}/transition' => ['POST', "scheduling/appointments/{$id('appointment')}/transition", ['to' => 'confirmed', 'lock_version' => 0], [404]],
         'POST scheduling/appointments/{appointment}/reschedule' => ['POST', "scheduling/appointments/{$id('appointment')}/reschedule", ['date' => '2027-03-03', 'start_time' => '09:00', 'reason_code' => 'client_request', 'lock_version' => 0], [404]],

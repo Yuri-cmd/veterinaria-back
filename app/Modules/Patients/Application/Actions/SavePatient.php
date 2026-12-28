@@ -257,9 +257,12 @@ final class SavePatient
      */
     private function replaceOwners(Patient $patient, array $owners): void
     {
+        // Quien ya tenía respaldo (evidencia y quién lo concedió) lo conserva aunque se reescriba la lista de titulares.
+        $previous = PatientOwner::query()->where('patient_id', $patient->id)->get()->keyBy('client_id');
         PatientOwner::query()->where('patient_id', $patient->id)->delete();
         foreach ($owners as $owner) {
-            PatientOwner::query()->create([...$owner, 'patient_id' => $patient->id]);
+            $before = $previous->get($owner['client_id']);
+            PatientOwner::query()->create([...$owner, 'patient_id' => $patient->id, 'evidence' => $before?->evidence, 'granted_by' => $before?->granted_by]);
         }
     }
 
