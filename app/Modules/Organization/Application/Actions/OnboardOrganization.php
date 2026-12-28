@@ -10,6 +10,7 @@ use App\Modules\Auth\Application\Actions\SeedOrganizationRoles;
 use App\Modules\Clinical\Application\DefaultDiagnoses;
 use App\Modules\Organization\Models\Branch;
 use App\Modules\Organization\Models\Organization;
+use App\Modules\Pharmacy\Application\DefaultMedications;
 use App\Modules\Scheduling\Application\DefaultServices;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -60,6 +61,7 @@ final class OnboardOrganization
                 $admin->branchScopes()->attach($branch->id, ['organization_id' => $organization->id]);
                 app(DefaultServices::class)->seed();
                 app(DefaultDiagnoses::class)->seed();
+                app(DefaultMedications::class)->seed();
 
                 $this->registrar->setPermissionsTeamId($organization->id);
                 $admin->assignRole('clinic_admin');

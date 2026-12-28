@@ -1,0 +1,21 @@
+<?php
+
+use App\Modules\Pharmacy\Http\Controllers\MedicationController;
+use App\Modules\Pharmacy\Http\Controllers\PrescriptionController;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('pharmacy')->name('pharmacy.')->middleware(['auth:sanctum', 'tenant'])->group(function (): void {
+    Route::get('dosage-options', [MedicationController::class, 'options'])->middleware('can:clinical.encounter.view')->name('dosage.options');
+    Route::get('medications', [MedicationController::class, 'index'])->middleware('can:clinical.encounter.view')->name('medications.index');
+    Route::post('medications', [MedicationController::class, 'store'])->middleware('can:pharmacy.medication.manage')->name('medications.store');
+    Route::patch('medications/{medication}', [MedicationController::class, 'update'])->middleware('can:pharmacy.medication.manage')->name('medications.update');
+
+    Route::get('prescriptions', [PrescriptionController::class, 'index'])->middleware('can:clinical.encounter.view')->name('prescriptions.index');
+    Route::get('prescriptions/{prescription}', [PrescriptionController::class, 'show'])->middleware('can:clinical.encounter.view')->name('prescriptions.show');
+    Route::post('prescriptions', [PrescriptionController::class, 'store'])->middleware('can:pharmacy.prescription.issue')->name('prescriptions.store');
+    Route::patch('prescriptions/{prescription}', [PrescriptionController::class, 'update'])->middleware('can:pharmacy.prescription.issue')->name('prescriptions.update');
+    Route::delete('prescriptions/{prescription}', [PrescriptionController::class, 'destroy'])->middleware('can:pharmacy.prescription.issue')->name('prescriptions.destroy');
+    Route::post('prescriptions/{prescription}/issue', [PrescriptionController::class, 'issue'])->middleware('can:pharmacy.prescription.issue')->name('prescriptions.issue');
+    Route::post('prescriptions/{prescription}/revise', [PrescriptionController::class, 'revise'])->middleware('can:pharmacy.prescription.modify')->name('prescriptions.revise');
+    Route::post('prescriptions/{prescription}/void', [PrescriptionController::class, 'void'])->middleware('can:pharmacy.prescription.void')->name('prescriptions.void');
+});

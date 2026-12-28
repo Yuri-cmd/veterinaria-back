@@ -10594,6 +10594,379 @@
                 }
             }
         },
+        "/pharmacy/dosage-options": {
+            "get": {
+                "operationId": "pharmacy.dosage.options",
+                "tags": [
+                    "Medication"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "dose_units_per_kg": {
+                                                    "type": "array",
+                                                    "prefixItems": [
+                                                        {
+                                                            "type": "string",
+                                                            "const": "mcg_kg"
+                                                        },
+                                                        {
+                                                            "type": "string",
+                                                            "const": "mg_kg"
+                                                        },
+                                                        {
+                                                            "type": "string",
+                                                            "const": "g_kg"
+                                                        },
+                                                        {
+                                                            "type": "string",
+                                                            "const": "ml_kg"
+                                                        },
+                                                        {
+                                                            "type": "string",
+                                                            "const": "iu_kg"
+                                                        }
+                                                    ],
+                                                    "minItems": 5,
+                                                    "maxItems": 5
+                                                },
+                                                "dose_units": {
+                                                    "type": "array",
+                                                    "prefixItems": [
+                                                        {
+                                                            "type": "string",
+                                                            "const": "mcg"
+                                                        },
+                                                        {
+                                                            "type": "string",
+                                                            "const": "mg"
+                                                        },
+                                                        {
+                                                            "type": "string",
+                                                            "const": "g"
+                                                        },
+                                                        {
+                                                            "type": "string",
+                                                            "const": "ml"
+                                                        },
+                                                        {
+                                                            "type": "string",
+                                                            "const": "iu"
+                                                        },
+                                                        {
+                                                            "type": "string",
+                                                            "const": "tablet"
+                                                        },
+                                                        {
+                                                            "type": "string",
+                                                            "const": "capsule"
+                                                        },
+                                                        {
+                                                            "type": "string",
+                                                            "const": "drop"
+                                                        },
+                                                        {
+                                                            "type": "string",
+                                                            "const": "puff"
+                                                        },
+                                                        {
+                                                            "type": "string",
+                                                            "const": "ampoule"
+                                                        }
+                                                    ],
+                                                    "minItems": 10,
+                                                    "maxItems": 10
+                                                }
+                                            },
+                                            "required": [
+                                                "dose_units_per_kg",
+                                                "dose_units"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/pharmacy/medications": {
+            "get": {
+                "operationId": "pharmacy.medications.index",
+                "tags": [
+                    "Medication"
+                ],
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 80
+                        }
+                    },
+                    {
+                        "name": "all",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "boolean",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "type": "string"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "pharmacy.medications.store",
+                "tags": [
+                    "Medication"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MedicationRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "active_ingredient": {
+                                                    "type": "string"
+                                                },
+                                                "form": {
+                                                    "type": "string"
+                                                },
+                                                "concentration": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "presentation": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "is_controlled": {
+                                                    "type": "boolean"
+                                                },
+                                                "is_active": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "active_ingredient",
+                                                "form",
+                                                "concentration",
+                                                "presentation",
+                                                "is_controlled",
+                                                "is_active"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pharmacy/medications/{medication}": {
+            "patch": {
+                "operationId": "pharmacy.medications.update",
+                "tags": [
+                    "Medication"
+                ],
+                "parameters": [
+                    {
+                        "name": "medication",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MedicationRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "active_ingredient": {
+                                                    "type": "string"
+                                                },
+                                                "form": {
+                                                    "type": "string"
+                                                },
+                                                "concentration": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "presentation": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "is_controlled": {
+                                                    "type": "boolean"
+                                                },
+                                                "is_active": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "active_ingredient",
+                                                "form",
+                                                "concentration",
+                                                "presentation",
+                                                "is_controlled",
+                                                "is_active"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/clients/{client}/merge": {
             "post": {
                 "operationId": "clients.merge",
@@ -15224,6 +15597,1683 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/pharmacy/prescriptions": {
+            "get": {
+                "operationId": "pharmacy.prescriptions.index",
+                "tags": [
+                    "Prescription"
+                ],
+                "parameters": [
+                    {
+                        "name": "patient_id",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "encounter_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 15
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "code": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "version": {
+                                                        "type": "integer"
+                                                    },
+                                                    "replaces_id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "status": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "draft",
+                                                            "issued",
+                                                            "superseded",
+                                                            "void"
+                                                        ]
+                                                    },
+                                                    "status_label": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "Borrador",
+                                                            "Emitida",
+                                                            "Reemplazada",
+                                                            "Anulada"
+                                                        ]
+                                                    },
+                                                    "patient_id": {
+                                                        "type": "string"
+                                                    },
+                                                    "encounter_id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "prescriber": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ]
+                                                    },
+                                                    "weight_kg": {
+                                                        "type": [
+                                                            "number",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "weight_measured_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "instructions": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "issued_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "voided_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "void_reason": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "lock_version": {
+                                                        "type": "integer"
+                                                    },
+                                                    "created_at": {
+                                                        "type": "string"
+                                                    },
+                                                    "allergy_overrides": {
+                                                        "type": "integer",
+                                                        "minimum": 0
+                                                    },
+                                                    "items": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "warnings": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "code",
+                                                    "version",
+                                                    "replaces_id",
+                                                    "status",
+                                                    "status_label",
+                                                    "patient_id",
+                                                    "encounter_id",
+                                                    "prescriber",
+                                                    "weight_kg",
+                                                    "weight_measured_at",
+                                                    "instructions",
+                                                    "issued_at",
+                                                    "voided_at",
+                                                    "void_reason",
+                                                    "lock_version",
+                                                    "created_at",
+                                                    "allergy_overrides",
+                                                    "items",
+                                                    "warnings"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "pharmacy.prescriptions.store",
+                "tags": [
+                    "Prescription"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PrescriptionRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "code": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "version": {
+                                                    "type": "integer"
+                                                },
+                                                "replaces_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "draft",
+                                                        "issued",
+                                                        "superseded",
+                                                        "void"
+                                                    ]
+                                                },
+                                                "status_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "Borrador",
+                                                        "Emitida",
+                                                        "Reemplazada",
+                                                        "Anulada"
+                                                    ]
+                                                },
+                                                "patient_id": {
+                                                    "type": "string"
+                                                },
+                                                "encounter_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prescriber": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "weight_kg": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "weight_measured_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "instructions": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "issued_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "voided_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "void_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "lock_version": {
+                                                    "type": "integer"
+                                                },
+                                                "created_at": {
+                                                    "type": "string"
+                                                },
+                                                "allergy_overrides": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "items": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "warnings": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "anyOf": [
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "weight_missing"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string",
+                                                                        "const": "El paciente no tiene un peso registrado: no se puede calcular la dosis por kilo."
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "weight_stale"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "controlled"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
+                                                            }
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "code",
+                                                "version",
+                                                "replaces_id",
+                                                "status",
+                                                "status_label",
+                                                "patient_id",
+                                                "encounter_id",
+                                                "prescriber",
+                                                "weight_kg",
+                                                "weight_measured_at",
+                                                "instructions",
+                                                "issued_at",
+                                                "voided_at",
+                                                "void_reason",
+                                                "lock_version",
+                                                "created_at",
+                                                "allergy_overrides",
+                                                "items",
+                                                "warnings"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pharmacy/prescriptions/{prescription}": {
+            "get": {
+                "operationId": "pharmacy.prescriptions.show",
+                "tags": [
+                    "Prescription"
+                ],
+                "parameters": [
+                    {
+                        "name": "prescription",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "code": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "version": {
+                                                    "type": "integer"
+                                                },
+                                                "replaces_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "draft",
+                                                        "issued",
+                                                        "superseded",
+                                                        "void"
+                                                    ]
+                                                },
+                                                "status_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "Borrador",
+                                                        "Emitida",
+                                                        "Reemplazada",
+                                                        "Anulada"
+                                                    ]
+                                                },
+                                                "patient_id": {
+                                                    "type": "string"
+                                                },
+                                                "encounter_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prescriber": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "weight_kg": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "weight_measured_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "instructions": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "issued_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "voided_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "void_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "lock_version": {
+                                                    "type": "integer"
+                                                },
+                                                "created_at": {
+                                                    "type": "string"
+                                                },
+                                                "allergy_overrides": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "items": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "warnings": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "anyOf": [
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "weight_missing"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string",
+                                                                        "const": "El paciente no tiene un peso registrado: no se puede calcular la dosis por kilo."
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "weight_stale"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "controlled"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
+                                                            }
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "code",
+                                                "version",
+                                                "replaces_id",
+                                                "status",
+                                                "status_label",
+                                                "patient_id",
+                                                "encounter_id",
+                                                "prescriber",
+                                                "weight_kg",
+                                                "weight_measured_at",
+                                                "instructions",
+                                                "issued_at",
+                                                "voided_at",
+                                                "void_reason",
+                                                "lock_version",
+                                                "created_at",
+                                                "allergy_overrides",
+                                                "items",
+                                                "warnings"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "pharmacy.prescriptions.update",
+                "tags": [
+                    "Prescription"
+                ],
+                "parameters": [
+                    {
+                        "name": "prescription",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PrescriptionRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "code": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "version": {
+                                                    "type": "integer"
+                                                },
+                                                "replaces_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "draft",
+                                                        "issued",
+                                                        "superseded",
+                                                        "void"
+                                                    ]
+                                                },
+                                                "status_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "Borrador",
+                                                        "Emitida",
+                                                        "Reemplazada",
+                                                        "Anulada"
+                                                    ]
+                                                },
+                                                "patient_id": {
+                                                    "type": "string"
+                                                },
+                                                "encounter_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prescriber": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "weight_kg": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "weight_measured_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "instructions": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "issued_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "voided_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "void_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "lock_version": {
+                                                    "type": "integer"
+                                                },
+                                                "created_at": {
+                                                    "type": "string"
+                                                },
+                                                "allergy_overrides": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "items": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "warnings": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "anyOf": [
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "weight_missing"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string",
+                                                                        "const": "El paciente no tiene un peso registrado: no se puede calcular la dosis por kilo."
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "weight_stale"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "controlled"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
+                                                            }
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "code",
+                                                "version",
+                                                "replaces_id",
+                                                "status",
+                                                "status_label",
+                                                "patient_id",
+                                                "encounter_id",
+                                                "prescriber",
+                                                "weight_kg",
+                                                "weight_measured_at",
+                                                "instructions",
+                                                "issued_at",
+                                                "voided_at",
+                                                "void_reason",
+                                                "lock_version",
+                                                "created_at",
+                                                "allergy_overrides",
+                                                "items",
+                                                "warnings"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "pharmacy.prescriptions.destroy",
+                "tags": [
+                    "Prescription"
+                ],
+                "parameters": [
+                    {
+                        "name": "prescription",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/pharmacy/prescriptions/{prescription}/issue": {
+            "post": {
+                "operationId": "pharmacy.prescriptions.issue",
+                "tags": [
+                    "Prescription"
+                ],
+                "parameters": [
+                    {
+                        "name": "prescription",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/IssuePrescriptionRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "code": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "version": {
+                                                    "type": "integer"
+                                                },
+                                                "replaces_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "draft",
+                                                        "issued",
+                                                        "superseded",
+                                                        "void"
+                                                    ]
+                                                },
+                                                "status_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "Borrador",
+                                                        "Emitida",
+                                                        "Reemplazada",
+                                                        "Anulada"
+                                                    ]
+                                                },
+                                                "patient_id": {
+                                                    "type": "string"
+                                                },
+                                                "encounter_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prescriber": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "weight_kg": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "weight_measured_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "instructions": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "issued_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "voided_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "void_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "lock_version": {
+                                                    "type": "integer"
+                                                },
+                                                "created_at": {
+                                                    "type": "string"
+                                                },
+                                                "allergy_overrides": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "items": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "warnings": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "anyOf": [
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "weight_missing"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string",
+                                                                        "const": "El paciente no tiene un peso registrado: no se puede calcular la dosis por kilo."
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "weight_stale"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "controlled"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
+                                                            }
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "code",
+                                                "version",
+                                                "replaces_id",
+                                                "status",
+                                                "status_label",
+                                                "patient_id",
+                                                "encounter_id",
+                                                "prescriber",
+                                                "weight_kg",
+                                                "weight_measured_at",
+                                                "instructions",
+                                                "issued_at",
+                                                "voided_at",
+                                                "void_reason",
+                                                "lock_version",
+                                                "created_at",
+                                                "allergy_overrides",
+                                                "items",
+                                                "warnings"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pharmacy/prescriptions/{prescription}/revise": {
+            "post": {
+                "operationId": "pharmacy.prescriptions.revise",
+                "tags": [
+                    "Prescription"
+                ],
+                "parameters": [
+                    {
+                        "name": "prescription",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "code": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "version": {
+                                                    "type": "integer"
+                                                },
+                                                "replaces_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "draft",
+                                                        "issued",
+                                                        "superseded",
+                                                        "void"
+                                                    ]
+                                                },
+                                                "status_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "Borrador",
+                                                        "Emitida",
+                                                        "Reemplazada",
+                                                        "Anulada"
+                                                    ]
+                                                },
+                                                "patient_id": {
+                                                    "type": "string"
+                                                },
+                                                "encounter_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prescriber": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "weight_kg": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "weight_measured_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "instructions": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "issued_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "voided_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "void_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "lock_version": {
+                                                    "type": "integer"
+                                                },
+                                                "created_at": {
+                                                    "type": "string"
+                                                },
+                                                "allergy_overrides": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "items": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "warnings": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "anyOf": [
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "weight_missing"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string",
+                                                                        "const": "El paciente no tiene un peso registrado: no se puede calcular la dosis por kilo."
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "weight_stale"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "controlled"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
+                                                            }
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "code",
+                                                "version",
+                                                "replaces_id",
+                                                "status",
+                                                "status_label",
+                                                "patient_id",
+                                                "encounter_id",
+                                                "prescriber",
+                                                "weight_kg",
+                                                "weight_measured_at",
+                                                "instructions",
+                                                "issued_at",
+                                                "voided_at",
+                                                "void_reason",
+                                                "lock_version",
+                                                "created_at",
+                                                "allergy_overrides",
+                                                "items",
+                                                "warnings"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/pharmacy/prescriptions/{prescription}/void": {
+            "post": {
+                "operationId": "pharmacy.prescriptions.void",
+                "tags": [
+                    "Prescription"
+                ],
+                "parameters": [
+                    {
+                        "name": "prescription",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/VoidPrescriptionRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "code": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "version": {
+                                                    "type": "integer"
+                                                },
+                                                "replaces_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "draft",
+                                                        "issued",
+                                                        "superseded",
+                                                        "void"
+                                                    ]
+                                                },
+                                                "status_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "Borrador",
+                                                        "Emitida",
+                                                        "Reemplazada",
+                                                        "Anulada"
+                                                    ]
+                                                },
+                                                "patient_id": {
+                                                    "type": "string"
+                                                },
+                                                "encounter_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prescriber": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "weight_kg": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "weight_measured_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "instructions": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "issued_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "voided_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "void_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "lock_version": {
+                                                    "type": "integer"
+                                                },
+                                                "created_at": {
+                                                    "type": "string"
+                                                },
+                                                "allergy_overrides": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "items": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "warnings": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "code",
+                                                "version",
+                                                "replaces_id",
+                                                "status",
+                                                "status_label",
+                                                "patient_id",
+                                                "encounter_id",
+                                                "prescriber",
+                                                "weight_kg",
+                                                "weight_measured_at",
+                                                "instructions",
+                                                "issued_at",
+                                                "voided_at",
+                                                "void_reason",
+                                                "lock_version",
+                                                "created_at",
+                                                "allergy_overrides",
+                                                "items",
+                                                "warnings"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -20841,6 +22891,44 @@
                 ],
                 "title": "IdentityVerificationRequest"
             },
+            "IssuePrescriptionRequest": {
+                "type": "object",
+                "description": "Emitir una receta: la versi\u00f3n vista y, si hay alergias, el motivo de prescribir igualmente.",
+                "properties": {
+                    "lock_version": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "overrides": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "medication_id": {
+                                    "type": "string"
+                                },
+                                "reason": {
+                                    "type": "string",
+                                    "minLength": 10,
+                                    "maxLength": 300
+                                }
+                            },
+                            "required": [
+                                "medication_id",
+                                "reason"
+                            ]
+                        },
+                        "maxItems": 15
+                    }
+                },
+                "required": [
+                    "lock_version"
+                ],
+                "title": "IssuePrescriptionRequest"
+            },
             "LockedRequest": {
                 "type": "object",
                 "description": "Para acciones que solo necesitan la versi\u00f3n que la persona ten\u00eda a la vista.",
@@ -20876,6 +22964,53 @@
                     "password"
                 ],
                 "title": "LoginRequest"
+            },
+            "MedicationRequest": {
+                "type": "object",
+                "description": "Alta y edici\u00f3n de un medicamento del cat\u00e1logo.",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 160
+                    },
+                    "active_ingredient": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 160
+                    },
+                    "form": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 40
+                    },
+                    "concentration": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 60
+                    },
+                    "presentation": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
+                    },
+                    "is_controlled": {
+                        "type": "boolean"
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "name",
+                    "active_ingredient",
+                    "form"
+                ],
+                "title": "MedicationRequest"
             },
             "MergeLogResource": {
                 "type": "object",
@@ -21605,6 +23740,119 @@
                     "primary_owner"
                 ],
                 "title": "PatientSummaryResource"
+            },
+            "PrescriptionRequest": {
+                "type": "object",
+                "description": "Alta y edici\u00f3n del borrador de una receta: la posolog\u00eda va estructurada, con unidades y v\u00edas del cat\u00e1logo.",
+                "properties": {
+                    "patient_id": {
+                        "type": "string"
+                    },
+                    "encounter_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "lock_version": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "instructions": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 1000
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "medication_id": {
+                                    "type": "string"
+                                },
+                                "dose_amount": {
+                                    "type": "number",
+                                    "maximum": 100000
+                                },
+                                "dose_unit": {
+                                    "type": "string",
+                                    "enum": [
+                                        "mcg_kg",
+                                        "mg_kg",
+                                        "g_kg",
+                                        "ml_kg",
+                                        "iu_kg",
+                                        "mcg",
+                                        "mg",
+                                        "g",
+                                        "ml",
+                                        "iu",
+                                        "tablet",
+                                        "capsule",
+                                        "drop",
+                                        "puff",
+                                        "ampoule"
+                                    ]
+                                },
+                                "route": {
+                                    "type": "string"
+                                },
+                                "frequency_hours": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ],
+                                    "minimum": 1,
+                                    "maximum": 168
+                                },
+                                "duration_days": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ],
+                                    "minimum": 1,
+                                    "maximum": 365
+                                },
+                                "quantity": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ],
+                                    "maximum": 100000
+                                },
+                                "quantity_unit": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "instructions": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 300
+                                }
+                            },
+                            "required": [
+                                "medication_id",
+                                "dose_amount",
+                                "dose_unit",
+                                "route"
+                            ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 15
+                    }
+                },
+                "required": [
+                    "patient_id",
+                    "items"
+                ],
+                "title": "PrescriptionRequest"
             },
             "PriorityRequest": {
                 "type": "object",
@@ -24189,6 +26437,7 @@
                                 "clinical.addendum.create",
                                 "clinical.diagnosis.validate",
                                 "clinical.diagnosis.manage",
+                                "pharmacy.medication.manage",
                                 "pharmacy.prescription.issue",
                                 "pharmacy.prescription.modify",
                                 "pharmacy.prescription.void",
@@ -24541,6 +26790,21 @@
                     }
                 },
                 "title": "VitalsRequest"
+            },
+            "VoidPrescriptionRequest": {
+                "type": "object",
+                "description": "Anular una receta emitida: el motivo es obligatorio y el n\u00famero se conserva.",
+                "properties": {
+                    "reason": {
+                        "type": "string",
+                        "minLength": 5,
+                        "maxLength": 300
+                    }
+                },
+                "required": [
+                    "reason"
+                ],
+                "title": "VoidPrescriptionRequest"
             }
         },
         "responses": {

@@ -11,6 +11,7 @@ use App\Modules\Patients\Application\Actions\SavePatient;
 use App\Modules\Patients\Application\Actions\SavePatientAlert;
 use App\Modules\Patients\Application\Actions\SavePatientBackground;
 use App\Modules\Patients\Models\PatientWeight;
+use App\Modules\Staff\Models\Credential;
 use App\Modules\Staff\Models\Staff;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Auth;
@@ -46,15 +47,20 @@ class DemoPatientsSeeder extends Seeder
         });
     }
 
-    /** Quien atiende una consulta debe estar vinculado a una ficha de personal: así cada registro clínico tiene autor. */
+    /**
+     * Quien atiende una consulta debe estar vinculado a una ficha de personal: así cada registro clínico tiene autor.
+     * Emitir recetas exige además una credencial verificada y vigente (C03); aquí queda lista para poder probarlo.
+     */
     private function linkVeterinarian(User $vet): void
     {
-        if (Staff::query()->where('user_id', $vet->id)->exists()) {
-            return;
-        }
-        Staff::query()->create([
+        $staff = Staff::query()->where('user_id', $vet->id)->first() ?? Staff::query()->create([
             'user_id' => $vet->id, 'full_name' => 'Dra. Sofía Martínez (ejemplo)', 'document_type' => 'dni', 'document_number' => '90000100', 'job_title' => 'Veterinaria',
         ]);
+        if (Credential::query()->where('staff_id', $staff->id)->exists()) {
+            return;
+        }
+        $credential = new Credential(['staff_id' => $staff->id, 'type' => Credential::TYPE_CMVP, 'number' => '90000', 'expires_at' => now()->addYears(2)->toDateString()]);
+        $credential->forceFill(['status' => Credential::STATUS_VERIFIED, 'verified_at' => now()])->save();
     }
 
     /**
