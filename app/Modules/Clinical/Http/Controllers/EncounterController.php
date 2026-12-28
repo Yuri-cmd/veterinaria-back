@@ -9,6 +9,7 @@ use App\Modules\Clinical\Domain\EncounterForm;
 use App\Modules\Clinical\Domain\EncounterStatus;
 use App\Modules\Clinical\Http\Requests\AddendumRequest;
 use App\Modules\Clinical\Http\Requests\CloseEncounterRequest;
+use App\Modules\Clinical\Http\Requests\EncounterVitalsRequest;
 use App\Modules\Clinical\Http\Requests\LockedRequest;
 use App\Modules\Clinical\Http\Requests\OpenEncounterRequest;
 use App\Modules\Clinical\Http\Requests\SaveEncounterRequest;
@@ -40,7 +41,7 @@ class EncounterController extends Controller
 
     public function show(string $encounter, AccessLogger $access): JsonResponse
     {
-        $model = self::find($encounter)->load(['patient', 'client', 'staff', 'examItems', 'addenda.author', 'admission']);
+        $model = self::find($encounter)->load(Encounter::DETAIL_RELATIONS);
         $access->record(AccessLogger::VIEW, 'clinical_encounter', $model->id);
 
         return response()->json(['data' => EncounterResource::detail($model)]);
@@ -78,7 +79,15 @@ class EncounterController extends Controller
         $model = self::find($encounter);
         $flow->addAddendum($model, $request->validated());
 
-        return response()->json(['data' => EncounterResource::detail($model->refresh()->load(['patient', 'client', 'staff', 'examItems', 'addenda.author', 'admission']))], 201);
+        return response()->json(['data' => EncounterResource::detail($model->refresh()->load(Encounter::DETAIL_RELATIONS))], 201);
+    }
+
+    public function vitals(EncounterVitalsRequest $request, string $encounter, EncounterFlow $flow): JsonResponse
+    {
+        $model = self::find($encounter);
+        $flow->recordVitals($model, $request->validated());
+
+        return response()->json(['data' => EncounterResource::detail($model->refresh()->load(Encounter::DETAIL_RELATIONS))], 201);
     }
 
     public static function find(string $id): Encounter

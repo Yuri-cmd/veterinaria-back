@@ -7,6 +7,7 @@ use App\Core\Features\FeatureCatalog;
 use App\Core\Tenancy\TenantContext;
 use App\Models\User;
 use App\Modules\Auth\Application\Actions\SeedOrganizationRoles;
+use App\Modules\Clinical\Application\DefaultDiagnoses;
 use App\Modules\Organization\Models\Branch;
 use App\Modules\Organization\Models\Organization;
 use App\Modules\Scheduling\Application\DefaultServices;
@@ -58,6 +59,7 @@ final class OnboardOrganization
 
                 $admin->branchScopes()->attach($branch->id, ['organization_id' => $organization->id]);
                 app(DefaultServices::class)->seed();
+                app(DefaultDiagnoses::class)->seed();
 
                 $this->registrar->setPermissionsTeamId($organization->id);
                 $admin->assignRole('clinic_admin');

@@ -60,11 +60,22 @@ class Encounter extends Model
 
     protected $table = 'clinical_encounters';
 
+    /** @var list<string> */
+    public const DETAIL_RELATIONS = ['patient', 'client', 'staff', 'examItems', 'addenda.author', 'admission', 'diagnoses.diagnosis'];
+
     /** @var list<string> El texto clínico libre no viaja a la bitácora: quién y cuándo sí. */
     protected array $auditExclude = [
         'lock_version', 'reason', 'an_onset', 'an_evolution', 'an_symptoms', 'an_diet', 'an_water', 'an_elimination', 'an_behavior', 'an_exposure',
         'an_previous_meds', 'assessment', 'plan', 'restricted_note', 'closing_summary', 'late_reason',
     ];
+
+    /**
+     * @return HasMany<EncounterDiagnosis, $this>
+     */
+    public function diagnoses(): HasMany
+    {
+        return $this->hasMany(EncounterDiagnosis::class)->orderBy('created_at');
+    }
 
     /**
      * @return BelongsTo<Patient, $this>

@@ -7563,6 +7563,1675 @@
                 }
             }
         },
+        "/clinical/diagnosis-options": {
+            "get": {
+                "operationId": "clinical.diagnoses.options",
+                "tags": [
+                    "Diagnosis"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "classifications": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "value": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "value",
+                                                            "label"
+                                                        ]
+                                                    }
+                                                },
+                                                "risks": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "value": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "value",
+                                                            "label"
+                                                        ]
+                                                    }
+                                                },
+                                                "types": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "value": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "presumptive",
+                                                                    "differential",
+                                                                    "confirmed"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "Presuntivo",
+                                                                    "Diferencial",
+                                                                    "Confirmado"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "value",
+                                                            "label"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "classifications",
+                                                "risks",
+                                                "types"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/clinical/diagnoses": {
+            "get": {
+                "operationId": "clinical.diagnoses.index",
+                "tags": [
+                    "Diagnosis"
+                ],
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 80
+                        }
+                    },
+                    {
+                        "name": "species",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 30
+                        }
+                    },
+                    {
+                        "name": "all",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "boolean",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "type": "string"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "clinical.diagnoses.store",
+                "tags": [
+                    "Diagnosis"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DiagnosisRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "synonyms": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "classification": {
+                                                    "type": "string"
+                                                },
+                                                "classification_label": {
+                                                    "type": "string"
+                                                },
+                                                "species": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "is_zoonotic": {
+                                                    "type": "boolean"
+                                                },
+                                                "risk": {
+                                                    "type": "string"
+                                                },
+                                                "risk_label": {
+                                                    "type": "string"
+                                                },
+                                                "is_active": {
+                                                    "type": "boolean"
+                                                },
+                                                "replaced_by": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "synonyms",
+                                                "classification",
+                                                "classification_label",
+                                                "species",
+                                                "is_zoonotic",
+                                                "risk",
+                                                "risk_label",
+                                                "is_active",
+                                                "replaced_by"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/clinical/diagnoses/{diagnosis}": {
+            "patch": {
+                "operationId": "clinical.diagnoses.update",
+                "tags": [
+                    "Diagnosis"
+                ],
+                "parameters": [
+                    {
+                        "name": "diagnosis",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DiagnosisRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "synonyms": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "classification": {
+                                                    "type": "string"
+                                                },
+                                                "classification_label": {
+                                                    "type": "string"
+                                                },
+                                                "species": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "is_zoonotic": {
+                                                    "type": "boolean"
+                                                },
+                                                "risk": {
+                                                    "type": "string"
+                                                },
+                                                "risk_label": {
+                                                    "type": "string"
+                                                },
+                                                "is_active": {
+                                                    "type": "boolean"
+                                                },
+                                                "replaced_by": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "synonyms",
+                                                "classification",
+                                                "classification_label",
+                                                "species",
+                                                "is_zoonotic",
+                                                "risk",
+                                                "risk_label",
+                                                "is_active",
+                                                "replaced_by"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/clinical/encounters/{encounter}/diagnoses": {
+            "post": {
+                "operationId": "clinical.encounters.diagnoses.store",
+                "tags": [
+                    "Diagnosis"
+                ],
+                "parameters": [
+                    {
+                        "name": "encounter",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/EncounterDiagnosisRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/clinical/encounters/{encounter}/diagnoses/{row}": {
+            "patch": {
+                "operationId": "clinical.encounters.diagnoses.update",
+                "tags": [
+                    "Diagnosis"
+                ],
+                "parameters": [
+                    {
+                        "name": "encounter",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "row",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/EncounterDiagnosisRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "clinical.encounters.diagnoses.destroy",
+                "tags": [
+                    "Diagnosis"
+                ],
+                "parameters": [
+                    {
+                        "name": "encounter",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "row",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/clinical/patients/{patient}/problems": {
+            "get": {
+                "operationId": "clinical.problems.index",
+                "tags": [
+                    "Diagnosis"
+                ],
+                "parameters": [
+                    {
+                        "name": "patient",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/clinical/problems/{problem}/resolve": {
+            "post": {
+                "operationId": "clinical.problems.resolve",
+                "tags": [
+                    "Diagnosis"
+                ],
+                "parameters": [
+                    {
+                        "name": "problem",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string"
+                                                },
+                                                "status_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "Activo",
+                                                        "Resuelto"
+                                                    ]
+                                                },
+                                                "onset_date": {
+                                                    "type": "string"
+                                                },
+                                                "resolved_on": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "source_encounter_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "diagnosis": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "synonyms": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "classification": {
+                                                            "type": "string"
+                                                        },
+                                                        "classification_label": {
+                                                            "type": "string"
+                                                        },
+                                                        "species": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "is_zoonotic": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "risk": {
+                                                            "type": "string"
+                                                        },
+                                                        "risk_label": {
+                                                            "type": "string"
+                                                        },
+                                                        "is_active": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "replaced_by": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name",
+                                                        "synonyms",
+                                                        "classification",
+                                                        "classification_label",
+                                                        "species",
+                                                        "is_zoonotic",
+                                                        "risk",
+                                                        "risk_label",
+                                                        "is_active",
+                                                        "replaced_by"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "status",
+                                                "status_label",
+                                                "onset_date",
+                                                "resolved_on",
+                                                "source_encounter_id",
+                                                "diagnosis"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/clinical/problems/{problem}/reopen": {
+            "post": {
+                "operationId": "clinical.problems.reopen",
+                "tags": [
+                    "Diagnosis"
+                ],
+                "parameters": [
+                    {
+                        "name": "problem",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string"
+                                                },
+                                                "status_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "Activo",
+                                                        "Resuelto"
+                                                    ]
+                                                },
+                                                "onset_date": {
+                                                    "type": "string"
+                                                },
+                                                "resolved_on": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "source_encounter_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "diagnosis": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "synonyms": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "classification": {
+                                                            "type": "string"
+                                                        },
+                                                        "classification_label": {
+                                                            "type": "string"
+                                                        },
+                                                        "species": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "is_zoonotic": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "risk": {
+                                                            "type": "string"
+                                                        },
+                                                        "risk_label": {
+                                                            "type": "string"
+                                                        },
+                                                        "is_active": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "replaced_by": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name",
+                                                        "synonyms",
+                                                        "classification",
+                                                        "classification_label",
+                                                        "species",
+                                                        "is_zoonotic",
+                                                        "risk",
+                                                        "risk_label",
+                                                        "is_active",
+                                                        "replaced_by"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "status",
+                                                "status_label",
+                                                "onset_date",
+                                                "resolved_on",
+                                                "source_encounter_id",
+                                                "diagnosis"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/clinical/encounter-form": {
+            "get": {
+                "operationId": "clinical.encounters.form",
+                "tags": [
+                    "Encounter"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "kinds": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "general": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "attitude": {
+                                                            "type": "string",
+                                                            "const": "Actitud"
+                                                        },
+                                                        "body_condition": {
+                                                            "type": "string",
+                                                            "const": "Condici\u00f3n corporal"
+                                                        },
+                                                        "hydration": {
+                                                            "type": "string",
+                                                            "const": "Hidrataci\u00f3n"
+                                                        },
+                                                        "mucous": {
+                                                            "type": "string",
+                                                            "const": "Mucosas"
+                                                        },
+                                                        "pain": {
+                                                            "type": "string",
+                                                            "const": "Dolor"
+                                                        },
+                                                        "mobility": {
+                                                            "type": "string",
+                                                            "const": "Movilidad"
+                                                        },
+                                                        "general_state": {
+                                                            "type": "string",
+                                                            "const": "Estado general"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "attitude",
+                                                        "body_condition",
+                                                        "hydration",
+                                                        "mucous",
+                                                        "pain",
+                                                        "mobility",
+                                                        "general_state"
+                                                    ]
+                                                },
+                                                "systems": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "cardiovascular": {
+                                                            "type": "string",
+                                                            "const": "Cardiovascular"
+                                                        },
+                                                        "respiratory": {
+                                                            "type": "string",
+                                                            "const": "Respiratorio"
+                                                        },
+                                                        "digestive": {
+                                                            "type": "string",
+                                                            "const": "Digestivo"
+                                                        },
+                                                        "neurological": {
+                                                            "type": "string",
+                                                            "const": "Neurol\u00f3gico"
+                                                        },
+                                                        "integumentary": {
+                                                            "type": "string",
+                                                            "const": "Piel y pelaje"
+                                                        },
+                                                        "musculoskeletal": {
+                                                            "type": "string",
+                                                            "const": "Musculoesquel\u00e9tico"
+                                                        },
+                                                        "ophthalmic": {
+                                                            "type": "string",
+                                                            "const": "Ojos"
+                                                        },
+                                                        "auditory": {
+                                                            "type": "string",
+                                                            "const": "O\u00eddos"
+                                                        },
+                                                        "genitourinary": {
+                                                            "type": "string",
+                                                            "const": "Genitourinario"
+                                                        },
+                                                        "lymphatic": {
+                                                            "type": "string",
+                                                            "const": "Ganglios linf\u00e1ticos"
+                                                        },
+                                                        "oral": {
+                                                            "type": "string",
+                                                            "const": "Boca y dientes"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "cardiovascular",
+                                                        "respiratory",
+                                                        "digestive",
+                                                        "neurological",
+                                                        "integumentary",
+                                                        "musculoskeletal",
+                                                        "ophthalmic",
+                                                        "auditory",
+                                                        "genitourinary",
+                                                        "lymphatic",
+                                                        "oral"
+                                                    ]
+                                                },
+                                                "anamnesis": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "an_onset": {
+                                                            "type": "string",
+                                                            "const": "Inicio"
+                                                        },
+                                                        "an_evolution": {
+                                                            "type": "string",
+                                                            "const": "Evoluci\u00f3n"
+                                                        },
+                                                        "an_symptoms": {
+                                                            "type": "string",
+                                                            "const": "S\u00edntomas"
+                                                        },
+                                                        "an_diet": {
+                                                            "type": "string",
+                                                            "const": "Alimentaci\u00f3n"
+                                                        },
+                                                        "an_water": {
+                                                            "type": "string",
+                                                            "const": "Agua"
+                                                        },
+                                                        "an_elimination": {
+                                                            "type": "string",
+                                                            "const": "Eliminaci\u00f3n"
+                                                        },
+                                                        "an_behavior": {
+                                                            "type": "string",
+                                                            "const": "Comportamiento"
+                                                        },
+                                                        "an_exposure": {
+                                                            "type": "string",
+                                                            "const": "Exposici\u00f3n"
+                                                        },
+                                                        "an_previous_meds": {
+                                                            "type": "string",
+                                                            "const": "Medicamentos previos"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "an_onset",
+                                                        "an_evolution",
+                                                        "an_symptoms",
+                                                        "an_diet",
+                                                        "an_water",
+                                                        "an_elimination",
+                                                        "an_behavior",
+                                                        "an_exposure",
+                                                        "an_previous_meds"
+                                                    ]
+                                                },
+                                                "statuses": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "normal": {
+                                                            "type": "string",
+                                                            "const": "Normal"
+                                                        },
+                                                        "abnormal": {
+                                                            "type": "string",
+                                                            "const": "Anormal"
+                                                        },
+                                                        "not_evaluated": {
+                                                            "type": "string",
+                                                            "const": "No evaluado"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "normal",
+                                                        "abnormal",
+                                                        "not_evaluated"
+                                                    ]
+                                                },
+                                                "sources": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "reported": {
+                                                            "type": "string",
+                                                            "const": "Reportado"
+                                                        },
+                                                        "observed": {
+                                                            "type": "string",
+                                                            "const": "Observado"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "reported",
+                                                        "observed"
+                                                    ]
+                                                },
+                                                "severities": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "mild": {
+                                                            "type": "string",
+                                                            "const": "Leve"
+                                                        },
+                                                        "moderate": {
+                                                            "type": "string",
+                                                            "const": "Moderada"
+                                                        },
+                                                        "severe": {
+                                                            "type": "string",
+                                                            "const": "Grave"
+                                                        },
+                                                        "critical": {
+                                                            "type": "string",
+                                                            "const": "Cr\u00edtica"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "mild",
+                                                        "moderate",
+                                                        "severe",
+                                                        "critical"
+                                                    ]
+                                                },
+                                                "prognoses": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "good": {
+                                                            "type": "string",
+                                                            "const": "Bueno"
+                                                        },
+                                                        "reserved": {
+                                                            "type": "string",
+                                                            "const": "Reservado"
+                                                        },
+                                                        "guarded": {
+                                                            "type": "string",
+                                                            "const": "Cuidado"
+                                                        },
+                                                        "poor": {
+                                                            "type": "string",
+                                                            "const": "Malo"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "good",
+                                                        "reserved",
+                                                        "guarded",
+                                                        "poor"
+                                                    ]
+                                                },
+                                                "reporters": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "owner": {
+                                                            "type": "string",
+                                                            "const": "El titular"
+                                                        },
+                                                        "caretaker": {
+                                                            "type": "string",
+                                                            "const": "Un cuidador"
+                                                        },
+                                                        "other": {
+                                                            "type": "string",
+                                                            "const": "Otra persona"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "owner",
+                                                        "caretaker",
+                                                        "other"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "kinds",
+                                                "general",
+                                                "systems",
+                                                "anamnesis",
+                                                "statuses",
+                                                "sources",
+                                                "severities",
+                                                "prognoses",
+                                                "reporters"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/clinical/encounters": {
+            "get": {
+                "operationId": "clinical.encounters.index",
+                "tags": [
+                    "Encounter"
+                ],
+                "parameters": [
+                    {
+                        "name": "patient_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "draft",
+                                "closed",
+                                null
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "clinical.encounters.store",
+                "tags": [
+                    "Encounter"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OpenEncounterRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/clinical/encounters/{encounter}": {
+            "get": {
+                "operationId": "clinical.encounters.show",
+                "tags": [
+                    "Encounter"
+                ],
+                "parameters": [
+                    {
+                        "name": "encounter",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "clinical.encounters.update",
+                "tags": [
+                    "Encounter"
+                ],
+                "parameters": [
+                    {
+                        "name": "encounter",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveEncounterRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/clinical/encounters/{encounter}/all-normal": {
+            "post": {
+                "operationId": "clinical.encounters.all-normal",
+                "tags": [
+                    "Encounter"
+                ],
+                "parameters": [
+                    {
+                        "name": "encounter",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LockedRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/clinical/encounters/{encounter}/close": {
+            "post": {
+                "operationId": "clinical.encounters.close",
+                "tags": [
+                    "Encounter"
+                ],
+                "parameters": [
+                    {
+                        "name": "encounter",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CloseEncounterRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/clinical/encounters/{encounter}/addenda": {
+            "post": {
+                "operationId": "clinical.encounters.addenda",
+                "tags": [
+                    "Encounter"
+                ],
+                "parameters": [
+                    {
+                        "name": "encounter",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AddendumRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/clinical/encounters/{encounter}/vitals": {
+            "post": {
+                "operationId": "clinical.encounters.vitals",
+                "tags": [
+                    "Encounter"
+                ],
+                "parameters": [
+                    {
+                        "name": "encounter",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/EncounterVitalsRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/facility-types": {
             "get": {
                 "operationId": "facility-types",
@@ -17066,6 +18735,26 @@
                 ],
                 "title": "AddWeightRequest"
             },
+            "AddendumRequest": {
+                "type": "object",
+                "properties": {
+                    "reason": {
+                        "type": "string",
+                        "minLength": 5,
+                        "maxLength": 300
+                    },
+                    "body": {
+                        "type": "string",
+                        "minLength": 10,
+                        "maxLength": 5000
+                    }
+                },
+                "required": [
+                    "reason",
+                    "body"
+                ],
+                "title": "AddendumRequest"
+            },
             "AdmissionPriority": {
                 "type": "string",
                 "description": "Clasificaci\u00f3n de prioridad bajo el protocolo de la cl\u00ednica. El n\u00famero m\u00e1s bajo se atiende primero.\n",
@@ -18087,6 +19776,25 @@
                 ],
                 "title": "ClientSummaryResource"
             },
+            "CloseEncounterRequest": {
+                "type": "object",
+                "properties": {
+                    "lock_version": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "closing_summary": {
+                        "type": "string",
+                        "minLength": 10,
+                        "maxLength": 3000
+                    }
+                },
+                "required": [
+                    "lock_version",
+                    "closing_summary"
+                ],
+                "title": "CloseEncounterRequest"
+            },
             "ConfirmBackgroundRequest": {
                 "type": "object",
                 "properties": {
@@ -18190,6 +19898,87 @@
                 ],
                 "title": "DestinationRequest"
             },
+            "DiagnosisRequest": {
+                "type": "object",
+                "description": "Alta y edici\u00f3n de un diagn\u00f3stico del cat\u00e1logo.",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 160
+                    },
+                    "classification": {
+                        "type": "string",
+                        "enum": [
+                            "infectious",
+                            "parasitic",
+                            "digestive",
+                            "respiratory",
+                            "urinary",
+                            "skin",
+                            "musculoskeletal",
+                            "cardiovascular",
+                            "neurologic",
+                            "eye_ear",
+                            "dental",
+                            "metabolic",
+                            "trauma",
+                            "neoplastic",
+                            "reproductive",
+                            "other"
+                        ]
+                    },
+                    "risk": {
+                        "type": "string",
+                        "enum": [
+                            "low",
+                            "medium",
+                            "high"
+                        ]
+                    },
+                    "synonyms": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "string",
+                            "minLength": 2,
+                            "maxLength": 80
+                        },
+                        "maxItems": 10
+                    },
+                    "species": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "string",
+                            "maxLength": 30
+                        },
+                        "maxItems": 20
+                    },
+                    "is_zoonotic": {
+                        "type": "boolean"
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "replaced_by": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "name",
+                    "classification",
+                    "risk"
+                ],
+                "title": "DiagnosisRequest"
+            },
             "DuplicateCheckRequest": {
                 "type": "object",
                 "properties": {
@@ -18250,6 +20039,120 @@
                     "full_name"
                 ],
                 "title": "DuplicateCheckRequest"
+            },
+            "EncounterDiagnosisRequest": {
+                "type": "object",
+                "description": "Agregar o cambiar un diagn\u00f3stico dentro de una consulta.",
+                "properties": {
+                    "diagnosis_id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "presumptive",
+                            "differential",
+                            "confirmed"
+                        ]
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 300
+                    },
+                    "is_primary": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "diagnosis_id",
+                    "type"
+                ],
+                "title": "EncounterDiagnosisRequest"
+            },
+            "EncounterKind": {
+                "type": "string",
+                "description": "Tipo de atenci\u00f3n. Define qu\u00e9 formulario se usa y, m\u00e1s adelante, qu\u00e9 plantillas se ofrecen.\n",
+                "enum": [
+                    "general",
+                    "follow_up",
+                    "emergency",
+                    "preventive",
+                    "specialty"
+                ],
+                "title": "EncounterKind"
+            },
+            "EncounterVitalsRequest": {
+                "type": "object",
+                "description": "Signos vitales tomados durante la consulta: mismos rangos que en el triaje.",
+                "properties": {
+                    "weight_kg": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "minimum": 0.01,
+                        "maximum": 500
+                    },
+                    "temperature_c": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "minimum": 25,
+                        "maximum": 45
+                    },
+                    "heart_rate": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 10,
+                        "maximum": 400
+                    },
+                    "respiratory_rate": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 1,
+                        "maximum": 200
+                    },
+                    "bp_systolic": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 30,
+                        "maximum": 300
+                    },
+                    "bp_diastolic": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 10,
+                        "maximum": 250
+                    },
+                    "spo2": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 30,
+                        "maximum": 100
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 300
+                    }
+                },
+                "title": "EncounterVitalsRequest"
             },
             "ForgotPasswordRequest": {
                 "type": "object",
@@ -18381,6 +20284,20 @@
                     "method"
                 ],
                 "title": "IdentityVerificationRequest"
+            },
+            "LockedRequest": {
+                "type": "object",
+                "description": "Para acciones que solo necesitan la versi\u00f3n que la persona ten\u00eda a la vista.",
+                "properties": {
+                    "lock_version": {
+                        "type": "integer",
+                        "minimum": 0
+                    }
+                },
+                "required": [
+                    "lock_version"
+                ],
+                "title": "LockedRequest"
             },
             "LoginRequest": {
                 "type": "object",
@@ -18582,6 +20499,55 @@
                     "plan"
                 ],
                 "title": "OnboardOrganizationRequest"
+            },
+            "OpenEncounterRequest": {
+                "type": "object",
+                "properties": {
+                    "admission_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "patient_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "kind": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/EncounterKind"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 500
+                    },
+                    "occurred_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "late_reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 300
+                    }
+                },
+                "title": "OpenEncounterRequest"
             },
             "PatientAlertRequest": {
                 "type": "object",
@@ -19626,6 +21592,192 @@
                     "code"
                 ],
                 "title": "SaveBranchRequest"
+            },
+            "SaveEncounterRequest": {
+                "type": "object",
+                "properties": {
+                    "lock_version": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/EncounterKind"
+                    },
+                    "reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 500
+                    },
+                    "reported_by": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "owner",
+                            "caretaker",
+                            "other",
+                            null
+                        ]
+                    },
+                    "assessment": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 5000
+                    },
+                    "severity": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "mild",
+                            "moderate",
+                            "severe",
+                            "critical",
+                            null
+                        ]
+                    },
+                    "prognosis": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "good",
+                            "reserved",
+                            "guarded",
+                            "poor",
+                            null
+                        ]
+                    },
+                    "plan": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 5000
+                    },
+                    "restricted_note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 5000
+                    },
+                    "occurred_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "late_reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 300
+                    },
+                    "exam": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "status": {
+                                    "type": "string",
+                                    "enum": [
+                                        "normal",
+                                        "abnormal",
+                                        "not_evaluated"
+                                    ]
+                                },
+                                "source": {
+                                    "type": "string",
+                                    "enum": [
+                                        "reported",
+                                        "observed"
+                                    ]
+                                },
+                                "finding": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 1000
+                                }
+                            }
+                        }
+                    },
+                    "an_onset": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 3000
+                    },
+                    "an_evolution": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 3000
+                    },
+                    "an_symptoms": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 3000
+                    },
+                    "an_diet": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 3000
+                    },
+                    "an_water": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 3000
+                    },
+                    "an_elimination": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 3000
+                    },
+                    "an_behavior": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 3000
+                    },
+                    "an_exposure": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 3000
+                    },
+                    "an_previous_meds": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 3000
+                    }
+                },
+                "required": [
+                    "lock_version"
+                ],
+                "title": "SaveEncounterRequest"
             },
             "SaveResourceBlockRequest": {
                 "type": "object",
@@ -21480,6 +23632,7 @@
                                 "clinical.encounter.close",
                                 "clinical.addendum.create",
                                 "clinical.diagnosis.validate",
+                                "clinical.diagnosis.manage",
                                 "pharmacy.prescription.issue",
                                 "pharmacy.prescription.modify",
                                 "pharmacy.prescription.void",

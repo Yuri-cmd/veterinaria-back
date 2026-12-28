@@ -2,10 +2,12 @@
 
 namespace App\Modules\Clinical\Http\Resources;
 
+use App\Modules\Admission\Models\VitalSign;
 use App\Modules\Clinical\Application\ClosingRules;
 use App\Modules\Clinical\Domain\EncounterForm;
 use App\Modules\Clinical\Models\Encounter;
 use App\Modules\Clinical\Models\EncounterAddendum;
+use App\Modules\Clinical\Models\EncounterDiagnosis;
 use Illuminate\Support\Facades\Auth;
 
 /** Forma de una consulta para la API. Las notas restringidas solo salen para quien tiene ese permiso. */
@@ -23,7 +25,7 @@ final class EncounterResource
             'status_label' => $encounter->status->label(),
             'kind' => $encounter->kind->value,
             'kind_label' => $encounter->kind->label(),
-            'patient' => $encounter->patient === null ? null : ['id' => $encounter->patient->id, 'name' => $encounter->patient->name, 'code' => $encounter->patient->code],
+            'patient' => $encounter->patient === null ? null : ['id' => $encounter->patient->id, 'name' => $encounter->patient->name, 'code' => $encounter->patient->code, 'species' => $encounter->patient->species],
             'client' => $encounter->client === null ? null : ['id' => $encounter->client->id, 'name' => $encounter->client->full_name],
             'staff' => $encounter->staff === null ? null : ['id' => $encounter->staff->id, 'name' => $encounter->staff->full_name],
             'reason' => $encounter->reason,
@@ -68,7 +70,50 @@ final class EncounterResource
                 'author' => $addendum->author?->name,
                 'created_at' => $addendum->created_at->toIso8601String(),
             ])->values()->all(),
+            'diagnoses' => $encounter->diagnoses->map(self::diagnosisRow(...))->values()->all(),
+            'vitals' => self::vitals($encounter),
             'missing' => $withMissing && ! $encounter->isClosed() ? app(ClosingRules::class)->missing($encounter) : [],
         ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function diagnosisRow(EncounterDiagnosis $row): array
+    {
+        return [
+            'id' => $row->id,
+            'type' => $row->type->value,
+            'type_label' => $row->type->label(),
+            'is_primary' => $row->is_primary,
+            'note' => $row->note,
+            'diagnosis' => DiagnosisResource::shape($row->diagnosis),
+        ];
+    }
+
+    /**
+     * Signos vitales de la atención: los tomados en el triaje de su admisión y los de la propia consulta, del más reciente al más antiguo.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function vitals(Encounter $encounter): array
+    {
+        return VitalSign::query()
+            ->where(fn ($query) => $query->where('encounter_id', $encounter->id)
+                ->when($encounter->admission_id !== null, fn ($inner) => $inner->orWhere('admission_id', $encounter->admission_id)))
+            ->orderByDesc('measured_at')->get()
+            ->map(fn (VitalSign $sign): array => [
+                'id' => $sign->id,
+                'source' => $sign->encounter_id !== null ? 'consulta' : 'triaje',
+                'measured_at' => $sign->measured_at->toIso8601String(),
+                'weight_kg' => $sign->weight_kg === null ? null : (float) $sign->weight_kg,
+                'temperature_c' => $sign->temperature_c === null ? null : (float) $sign->temperature_c,
+                'heart_rate' => $sign->heart_rate,
+                'respiratory_rate' => $sign->respiratory_rate,
+                'bp_systolic' => $sign->bp_systolic,
+                'bp_diastolic' => $sign->bp_diastolic,
+                'spo2' => $sign->spo2,
+                'note' => $sign->note,
+            ])->values()->all();
     }
 }

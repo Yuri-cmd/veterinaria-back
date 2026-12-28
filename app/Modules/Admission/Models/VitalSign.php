@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $id
  * @property string $patient_id
  * @property string|null $admission_id
+ * @property string|null $encounter_id
  * @property CarbonImmutable $measured_at
  * @property string|null $weight_kg
  * @property string|null $temperature_c
@@ -25,7 +26,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $note
  * @property string|null $measured_by
  */
-#[Fillable(['patient_id', 'admission_id', 'measured_at', 'weight_kg', 'temperature_c', 'heart_rate', 'respiratory_rate', 'bp_systolic', 'bp_diastolic', 'spo2', 'note', 'measured_by'])]
+#[Fillable(['patient_id', 'admission_id', 'encounter_id', 'measured_at', 'weight_kg', 'temperature_c', 'heart_rate', 'respiratory_rate', 'bp_systolic', 'bp_diastolic', 'spo2', 'note', 'measured_by'])]
 class VitalSign extends Model
 {
     use BelongsToOrganization, HasUlids;

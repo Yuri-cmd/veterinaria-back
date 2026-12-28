@@ -9,6 +9,7 @@ use App\Core\Tenancy\TenantContext;
 use App\Modules\Admission\Application\AdmissionFlow;
 use App\Modules\Admission\Domain\AdmissionStatus;
 use App\Modules\Admission\Models\Admission;
+use App\Modules\Admission\Models\VitalSign;
 use App\Modules\Clinical\Domain\EncounterForm;
 use App\Modules\Clinical\Domain\EncounterKind;
 use App\Modules\Clinical\Domain\EncounterStatus;
@@ -17,6 +18,7 @@ use App\Modules\Clinical\Models\EncounterAddendum;
 use App\Modules\Clinical\Models\EncounterExamItem;
 use App\Modules\Patients\Models\Patient;
 use App\Modules\Patients\Models\PatientOwner;
+use App\Modules\Patients\Models\PatientWeight;
 use App\Modules\Staff\Models\Staff;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Auth;
@@ -205,6 +207,33 @@ final class EncounterFlow
         });
     }
 
+    /**
+     * Toma de signos vitales dentro de la consulta. Con peso, también queda en la curva de peso del paciente.
+     *
+     * @param  array<string, mixed>  $vitals
+     */
+    public function recordVitals(Encounter $encounter, array $vitals): VitalSign
+    {
+        $this->assertDraft($encounter);
+
+        return DB::transaction(function () use ($encounter, $vitals): VitalSign {
+            $now = CarbonImmutable::now();
+            $sign = VitalSign::query()->create([
+                'patient_id' => $encounter->patient_id, 'admission_id' => $encounter->admission_id, 'encounter_id' => $encounter->id,
+                'measured_at' => $now, 'measured_by' => Auth::id(),
+                'weight_kg' => $vitals['weight_kg'] ?? null, 'temperature_c' => $vitals['temperature_c'] ?? null,
+                'heart_rate' => $vitals['heart_rate'] ?? null, 'respiratory_rate' => $vitals['respiratory_rate'] ?? null,
+                'bp_systolic' => $vitals['bp_systolic'] ?? null, 'bp_diastolic' => $vitals['bp_diastolic'] ?? null,
+                'spo2' => $vitals['spo2'] ?? null, 'note' => $this->clean($vitals['note'] ?? null),
+            ]);
+            if (($vitals['weight_kg'] ?? null) !== null && $vitals['weight_kg'] !== '') {
+                PatientWeight::query()->create(['patient_id' => $encounter->patient_id, 'weight_kg' => $vitals['weight_kg'], 'measured_at' => $now, 'recorded_by' => Auth::id(), 'note' => 'Consulta '.$encounter->code]);
+            }
+
+            return $sign;
+        });
+    }
+
     /** Solo un profesional vinculado a su usuario atiende: así cada registro clínico tiene autor identificable. */
     public function currentStaff(): Staff
     {
@@ -279,6 +308,6 @@ final class EncounterFlow
 
     private function fresh(Encounter $encounter): Encounter
     {
-        return $encounter->refresh()->load(['patient', 'client', 'staff', 'examItems', 'addenda.author', 'admission']);
+        return $encounter->refresh()->load(Encounter::DETAIL_RELATIONS);
     }
 }
