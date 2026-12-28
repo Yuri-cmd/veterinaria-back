@@ -1,6 +1,7 @@
 <?php
 
 use App\Core\Tenancy\TenantContext;
+use App\Modules\Organization\Domain\PeruHolidays;
 use App\Modules\Organization\Models\Branch;
 use App\Modules\Patients\Application\Events\PatientDeceased;
 use App\Modules\Scheduling\Models\Appointment;
@@ -58,7 +59,12 @@ it('rechaza horas fuera del horario de la sede, feriados, el pasado y servicios 
     $this->postJson('/api/v1/scheduling/appointments', citaValida($agenda, $paciente, ['start_time' => '17:45']))->assertUnprocessable()->assertJsonValidationErrors('start_time');
     $feriado = CarbonImmutable::now('America/Lima')->addYear()->month(7)->day(28)->toDateString();
     $this->postJson('/api/v1/scheduling/appointments', citaValida($agenda, $paciente, ['date' => $feriado]))->assertUnprocessable()->assertJsonValidationErrors('date');
-    $this->postJson('/api/v1/scheduling/appointments', citaValida($agenda, $paciente, ['date' => CarbonImmutable::now('America/Lima')->subDays(3)->toDateString()]))->assertUnprocessable()->assertJsonValidationErrors('start_time');
+    // Un día hábil pasado (sin feriado ni domingo), para que el rechazo sea por la hora y no por el calendario.
+    $pasado = CarbonImmutable::now('America/Lima')->subDays(3);
+    while ($pasado->isSunday() || PeruHolidays::nameOf($pasado) !== null) {
+        $pasado = $pasado->subDay();
+    }
+    $this->postJson('/api/v1/scheduling/appointments', citaValida($agenda, $paciente, ['date' => $pasado->toDateString()]))->assertUnprocessable()->assertJsonValidationErrors('start_time');
 
     $cirugia = collect($this->getJson('/api/v1/scheduling/services')->json('data'))->firstWhere('name', 'Cirugía');
     $this->postJson('/api/v1/scheduling/appointments', citaValida($agenda, $paciente, ['service_id' => $cirugia['id']]))->assertUnprocessable()->assertJsonValidationErrors('resource_id');

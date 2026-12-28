@@ -24,6 +24,9 @@ Route::prefix('scheduling')->name('scheduling.')->middleware(['auth:sanctum', 't
     Route::post('appointments/{appointment}/transition', [AppointmentController::class, 'transition'])->middleware('can:scheduling.appointment.manage')->name('appointments.transition');
     Route::get('appointments/{appointment}/reminders', [AppointmentReminderController::class, 'index'])->middleware('can:scheduling.appointment.view')->name('appointments.reminders.index');
     Route::post('appointments/{appointment}/reminders', [AppointmentReminderController::class, 'store'])->middleware('can:scheduling.appointment.manage')->name('appointments.reminders.store');
+    Route::get('appointments/{appointment}/freed-slot', [WaitingListController::class, 'freedSlot'])->middleware('can:scheduling.appointment.view')->name('appointments.freed-slot');
+    Route::post('appointments/{appointment}/series/cancel', [AppointmentController::class, 'cancelSeries'])->middleware('can:scheduling.appointment.manage')->name('appointments.series.cancel');
+    Route::post('appointments/{appointment}/series/reschedule', [AppointmentController::class, 'rescheduleSeries'])->middleware('can:scheduling.appointment.manage')->name('appointments.series.reschedule');
     Route::post('appointments/{appointment}/reschedule', [AppointmentController::class, 'reschedule'])->middleware('can:scheduling.appointment.manage')->name('appointments.reschedule');
     Route::get('waiting-list', [WaitingListController::class, 'index'])->middleware('can:scheduling.appointment.view')->name('waiting-list.index');
     Route::post('waiting-list', [WaitingListController::class, 'store'])->middleware('can:scheduling.appointment.manage')->name('waiting-list.store');

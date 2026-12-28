@@ -17,6 +17,7 @@ class BookFromWaitingListRequest extends FormRequest
             'staff_id' => ['nullable', 'string', 'size:26'],
             'resource_id' => ['nullable', 'string', 'size:26'],
             'confirm' => ['nullable', 'boolean'],
+            'freed_from' => ['nullable', 'string', 'size:26'],
             'lock_version' => ['required', 'integer', 'min:0'],
         ];
     }

@@ -125,6 +125,8 @@ final class BookAppointment
                 'staff_id' => $data['staff_id'] ?? $old->staff_id, 'resource_id' => $data['resource_id'] ?? $old->resource_id,
                 'date' => $data['date'], 'start_time' => $data['start_time'], 'channel' => $old->channel === 'web' ? 'phone' : $old->channel,
                 'visit_reason' => $old->visit_reason, 'notes' => $old->notes, 'priority' => $old->priority, 'confirm' => $old->status === AppointmentStatus::Confirmed,
+                // La cita nueva sigue en la misma serie, en el mismo lugar.
+                'series_id' => $old->series_id, 'series_position' => $old->series_position, 'series_total' => $old->series_total,
             ], $old->id);
 
             $label = trim($reason->label.(isset($data['reason_note']) && trim((string) $data['reason_note']) !== '' ? ': '.trim((string) $data['reason_note']) : ''));

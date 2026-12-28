@@ -6,7 +6,6 @@ use App\Core\Tasks\Assignee;
 use App\Core\Tasks\TaskPriority;
 use App\Core\Tasks\Tasks;
 use App\Modules\Scheduling\Models\Appointment;
-use App\Modules\Scheduling\Models\WaitingListEntry;
 use Carbon\CarbonImmutable;
 
 /**
@@ -15,7 +14,7 @@ use Carbon\CarbonImmutable;
  */
 final class NotifyWaitingList
 {
-    public function __construct(private readonly Tasks $tasks, private readonly ClinicTime $clock) {}
+    public function __construct(private readonly Tasks $tasks, private readonly ClinicTime $clock, private readonly WaitingListMatcher $matcher) {}
 
     public function handle(Appointment $appointment): void
     {
@@ -24,12 +23,7 @@ final class NotifyWaitingList
         }
         $date = $this->clock->local($appointment->starts_at)->toDateString();
 
-        $matches = WaitingListEntry::query()->where('branch_id', $appointment->branch_id)->where('status', 'waiting')
-            ->where('service_id', $appointment->service_id)
-            ->where(fn ($q) => $q->whereNull('staff_id')->orWhere('staff_id', $appointment->staff_id))
-            ->where('preferred_from', '<=', $date)
-            ->where(fn ($q) => $q->whereNull('preferred_to')->orWhere('preferred_to', '>=', $date))
-            ->count();
+        $matches = $this->matcher->forAppointment($appointment)->count();
         if ($matches === 0) {
             return;
         }
@@ -39,8 +33,9 @@ final class NotifyWaitingList
             'scheduling.waitlist',
             sprintf('Se liberó un horario de %s: %d %s en lista de espera', $service, $matches, $matches === 1 ? 'persona' : 'personas'),
             Assignee::role('receptionist'),
+            $appointment,
             priority: TaskPriority::High,
-            description: "Se canceló una cita de {$service} para el {$date} a las {$this->clock->local($appointment->starts_at)->format('H:i')}. Revisa la lista de espera de la agenda y ofrece ese horario.",
+            description: "Se canceló una cita de {$service} para el {$date} a las {$this->clock->local($appointment->starts_at)->format('H:i')}. Desde la tarea puedes ofrecer ese horario a quien espera.",
             branchId: $appointment->branch_id,
             dedupeKey: "waitlist:{$appointment->id}",
         );

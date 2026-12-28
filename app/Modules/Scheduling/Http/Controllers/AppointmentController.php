@@ -7,11 +7,14 @@ use App\Http\Controllers\Controller;
 use App\Modules\Patients\Application\PatientAlerts;
 use App\Modules\Scheduling\Application\Actions\BookAppointment;
 use App\Modules\Scheduling\Application\Actions\BookAppointmentSeries;
+use App\Modules\Scheduling\Application\Actions\ChangeAppointmentSeries;
 use App\Modules\Scheduling\Application\Actions\TransitionAppointment;
 use App\Modules\Scheduling\Application\ClinicTime;
 use App\Modules\Scheduling\Domain\AppointmentStatus;
 use App\Modules\Scheduling\Http\Requests\BookAppointmentRequest;
+use App\Modules\Scheduling\Http\Requests\CancelSeriesRequest;
 use App\Modules\Scheduling\Http\Requests\RescheduleAppointmentRequest;
+use App\Modules\Scheduling\Http\Requests\RescheduleSeriesRequest;
 use App\Modules\Scheduling\Http\Requests\TransitionAppointmentRequest;
 use App\Modules\Scheduling\Models\Appointment;
 use App\Modules\Staff\Models\Staff;
@@ -96,6 +99,22 @@ class AppointmentController extends Controller
         $new = $book->reschedule(self::find($appointment), $request->validated(), $request->integer('lock_version'));
 
         return response()->json(['data' => $this->shapeMany(collect([$new->load(['patient:id,name,code', 'client:id,full_name', 'service:id,name'])]), [])[0]], 201);
+    }
+
+    /** Cancela esta cita y las siguientes de su serie, todo o nada. */
+    public function cancelSeries(CancelSeriesRequest $request, string $appointment, ChangeAppointmentSeries $series): JsonResponse
+    {
+        $result = $series->cancelFollowing(self::find($appointment), $request->safe()->except('lock_version'), $request->integer('lock_version'));
+
+        return response()->json(['data' => $result]);
+    }
+
+    /** Mueve esta cita y las siguientes de su serie el mismo número de días, todo o nada. */
+    public function rescheduleSeries(RescheduleSeriesRequest $request, string $appointment, ChangeAppointmentSeries $series): JsonResponse
+    {
+        $result = $series->rescheduleFollowing(self::find($appointment), $request->safe()->except('lock_version'), $request->integer('lock_version'));
+
+        return response()->json(['data' => $result]);
     }
 
     /** Se resuelve aquí (no por enlace de ruta) porque el enlace corre antes de saber la clínica activa. */
