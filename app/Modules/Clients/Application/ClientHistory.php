@@ -9,7 +9,10 @@ use App\Modules\Clients\Models\Client;
 use App\Modules\Patients\Application\GuardianAccess;
 use App\Modules\Patients\Models\Patient;
 use App\Modules\Patients\Models\PatientOwner;
+use App\Modules\Privacy\Domain\BusinessDays;
+use App\Modules\Privacy\Models\PrivacyRequest;
 use App\Modules\Scheduling\Models\Appointment;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -105,6 +108,32 @@ class ClientHistory
                 'reason' => $message->status === MessageStatus::Suppressed ? $message->suppression_reason : $message->last_error,
                 'is_manual' => $message->is_manual,
                 'at' => ($message->sent_at ?? $message->created_at)?->toIso8601String() ?? '',
+            ])
+            ->all();
+    }
+
+    /**
+     * Solicitudes de datos personales (ARCO) del cliente, las más recientes primero.
+     *
+     * @return list<array{id: string, code: string, type_label: string, status: string, status_label: string, due_on: string, overdue: bool}>
+     */
+    public function privacyRequests(Client $client): array
+    {
+        $today = CarbonImmutable::parse($this->guardians->today()->toDateString());
+
+        return PrivacyRequest::query()
+            ->where('client_id', $client->id)
+            ->latest('received_on')
+            ->limit(self::LIMIT)
+            ->get()
+            ->map(fn (PrivacyRequest $request): array => [
+                'id' => $request->id,
+                'code' => $request->code,
+                'type_label' => $request->type->label(),
+                'status' => $request->status->value,
+                'status_label' => $request->status->label(),
+                'due_on' => $request->due_on->toDateString(),
+                'overdue' => $request->status->isOpen() && BusinessDays::between($today, $request->due_on) < 0,
             ])
             ->all();
     }

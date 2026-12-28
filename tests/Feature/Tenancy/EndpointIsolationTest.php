@@ -19,6 +19,7 @@ use App\Modules\Organization\Models\Resource;
 use App\Modules\Patients\Application\Actions\SavePatient;
 use App\Modules\Patients\Application\Actions\SavePatientAlert;
 use App\Modules\Patients\Application\Actions\SavePatientBackground;
+use App\Modules\Privacy\Application\Actions\SavePrivacyRequest;
 use App\Modules\Scheduling\Models\Appointment;
 use App\Modules\Scheduling\Models\AppointmentService;
 use App\Modules\Scheduling\Models\ResourceBlock;
@@ -109,6 +110,7 @@ function dosClinicas(): array
 
         return $entrada;
     });
+    $privacidad = $dentroDeZeta(fn () => app(SavePrivacyRequest::class)->create(['client_id' => $cliente->id, 'type' => 'access', 'channel' => 'in_person', 'received_on' => now()->toDateString(), 'detail' => 'Solicitud Zeta de acceso', 'identity_check' => 'document_seen'], null));
     $bloqueo = $dentroDeZeta(function () use ($zeta, $recurso): ResourceBlock {
         $bloqueo = new ResourceBlock(['resource_id' => $recurso->id, 'starts_at' => now()->addDay(), 'ends_at' => now()->addDays(2), 'reason' => 'Bloqueo Zeta', 'status' => 'active']);
         $bloqueo->branch_id = $zeta['branch']->id;
@@ -137,9 +139,9 @@ function dosClinicas(): array
         'ids' => [
             'org' => $orgZeta, 'branch' => $zeta['branch']->id, 'admin' => $zeta['admin']->id, 'user' => $vetZeta->id,
             'area' => $area->id, 'resource' => $recurso->id, 'holiday' => $feriado->id, 'staff' => $ficha->id,
-            'credential' => $credencial->id, 'client' => $cliente->id, 'patient' => $paciente->id, 'history' => $antecedente->id, 'patient_alert' => $aviso->id, 'service' => $servicio->id, 'appointment' => $cita->id, 'waiting' => $espera->id, 'block' => $bloqueo->id, 'admission' => $admision->id, 'merge' => $fusion->id, 'allergy' => $alergia->id, 'task' => $tarea->id, 'alert' => $alerta->id, 'grant' => $acceso->id, 'session' => $sesion,
+            'credential' => $credencial->id, 'client' => $cliente->id, 'privacyRequest' => $privacidad->id, 'patient' => $paciente->id, 'history' => $antecedente->id, 'patient_alert' => $aviso->id, 'service' => $servicio->id, 'appointment' => $cita->id, 'waiting' => $espera->id, 'block' => $bloqueo->id, 'admission' => $admision->id, 'merge' => $fusion->id, 'allergy' => $alergia->id, 'task' => $tarea->id, 'alert' => $alerta->id, 'grant' => $acceso->id, 'session' => $sesion,
         ],
-        'marcas' => ['Zona Zeta', 'Sala Zeta', 'Feriado Zeta', 'Persona Zeta', 'Cliente Zeta', '70000009', '955000111', 'Paciente Zeta', 'Antecedente Zeta', 'Alergia Zeta', 'Aviso Zeta', 'Servicio Zeta', 'Cita Zeta', 'CIT-ZETA-1', 'Admision Zeta', 'Fusion Zeta', 'Fusionado Zeta', 'ADM-ZETA-1', '900000000000099', 'ZETA-1', 'Tarea Zeta', 'Alerta Zeta', 'Especie Zeta', 'zeta_especie', 'vet@zeta.test', 'admin@zeta.test', 'Veterinaria Zeta', 'Sede zeta', 'Clínica zeta'],
+        'marcas' => ['Zona Zeta', 'Sala Zeta', 'Feriado Zeta', 'Persona Zeta', 'Cliente Zeta', '70000009', '955000111', 'Paciente Zeta', 'Antecedente Zeta', 'Alergia Zeta', 'Aviso Zeta', 'Servicio Zeta', 'Cita Zeta', 'CIT-ZETA-1', 'Admision Zeta', 'Fusion Zeta', 'Fusionado Zeta', 'ADM-ZETA-1', '900000000000099', 'ZETA-1', 'Tarea Zeta', 'Solicitud Zeta', 'Alerta Zeta', 'Especie Zeta', 'zeta_especie', 'vet@zeta.test', 'admin@zeta.test', 'Veterinaria Zeta', 'Sede zeta', 'Clínica zeta'],
     ];
 }
 
@@ -184,6 +186,9 @@ function filasAjenas(array $z = []): array
         'PUT branches/{branch}/hours' => ['PUT', "branches/{$id('branch')}/hours", ['ranges' => []], [404]],
         'GET branches/{branch}/calendar' => ['GET', "branches/{$id('branch')}/calendar?date=2026-12-24", [], [404]],
         'DELETE holidays/{holiday}' => ['DELETE', "holidays/{$id('holiday')}", [], [404]],
+        'GET privacy-requests/{privacyRequest}' => ['GET', "privacy-requests/{$id('privacyRequest')}", [], [404]],
+        'POST privacy-requests' => ['POST', 'privacy-requests', ['client_id' => $id('client'), 'type' => 'access', 'channel' => 'in_person', 'received_on' => '2027-01-04', 'detail' => 'Quiere saber qué datos tenemos', 'identity_check' => 'document_seen'], [422]],
+        'POST privacy-requests/{privacyRequest}/status' => ['POST', "privacy-requests/{$id('privacyRequest')}/status", ['to' => 'in_review', 'lock_version' => 0], [404]],
         'GET clients/{client}/history' => ['GET', "clients/{$id('client')}/history", [], [404]],
         'GET clients/{client}' => ['GET', "clients/{$id('client')}", [], [404]],
         'PUT clients/{client}' => ['PUT', "clients/{$id('client')}", ['full_name' => 'Hackeado Zeta', 'lock_version' => 0], [404]],
@@ -293,6 +298,8 @@ function listadosPropios(string $sedeAlfa): array
     return [
         'GET users' => 'users',
         'GET users/options' => 'users/options',
+        'GET privacy-requests' => 'privacy-requests?state=all',
+        'GET privacy-requests/types' => 'privacy-requests/types',
         'GET roles' => 'roles',
         'GET staff' => 'staff?status=active',
         'GET staff/linkable-users' => 'staff/linkable-users',

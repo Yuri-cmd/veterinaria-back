@@ -52,6 +52,7 @@ class ClientController extends Controller
             'appointments' => $user?->can('scheduling.appointment.view') ? $history->appointments($model) : null,
             'communications' => $history->communications($model),
             'consents' => $history->consents($model),
+            'privacy_requests' => $user?->can('privacy.request.view') ? $history->privacyRequests($model) : null,
         ]]);
     }
 
