@@ -184,6 +184,7 @@ function filasAjenas(array $z = []): array
         'PUT branches/{branch}/hours' => ['PUT', "branches/{$id('branch')}/hours", ['ranges' => []], [404]],
         'GET branches/{branch}/calendar' => ['GET', "branches/{$id('branch')}/calendar?date=2026-12-24", [], [404]],
         'DELETE holidays/{holiday}' => ['DELETE', "holidays/{$id('holiday')}", [], [404]],
+        'GET clients/{client}/history' => ['GET', "clients/{$id('client')}/history", [], [404]],
         'GET clients/{client}' => ['GET', "clients/{$id('client')}", [], [404]],
         'PUT clients/{client}' => ['PUT', "clients/{$id('client')}", ['full_name' => 'Hackeado Zeta', 'lock_version' => 0], [404]],
         'POST clients/{client}/merge' => ['POST', "clients/{$id('client')}/merge", ['source_id' => str_repeat('0', 26), 'reason' => 'Prueba de aislamiento'], [404]],

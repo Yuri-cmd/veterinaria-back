@@ -7060,6 +7060,325 @@
                 }
             }
         },
+        "/clients/{client}/history": {
+            "get": {
+                "operationId": "clients.history",
+                "summary": "Historial del cliente. Cada bloque exige el permiso de su m\u00f3dulo: quien solo ve clientes recibe `null` en lo dem\u00e1s",
+                "tags": [
+                    "Client"
+                ],
+                "parameters": [
+                    {
+                        "name": "client",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "pets": {
+                                                    "type": [
+                                                        "array",
+                                                        "null"
+                                                    ],
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "patient_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "code": {
+                                                                "type": "string"
+                                                            },
+                                                            "species": {
+                                                                "type": "string"
+                                                            },
+                                                            "status": {
+                                                                "type": "string"
+                                                            },
+                                                            "relationship": {
+                                                                "type": "string"
+                                                            },
+                                                            "is_primary": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "link_status": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "scheduled",
+                                                                    "active",
+                                                                    "ended"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "patient_id",
+                                                            "name",
+                                                            "code",
+                                                            "species",
+                                                            "status",
+                                                            "relationship",
+                                                            "is_primary",
+                                                            "link_status"
+                                                        ]
+                                                    }
+                                                },
+                                                "appointments": {
+                                                    "type": [
+                                                        "array",
+                                                        "null"
+                                                    ],
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "code": {
+                                                                "type": "string"
+                                                            },
+                                                            "starts_at": {
+                                                                "type": "string"
+                                                            },
+                                                            "status": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "requested",
+                                                                    "pending",
+                                                                    "confirmed",
+                                                                    "waiting",
+                                                                    "in_service",
+                                                                    "done",
+                                                                    "cancelled",
+                                                                    "rescheduled",
+                                                                    "no_show"
+                                                                ]
+                                                            },
+                                                            "status_label": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "Solicitada",
+                                                                    "Por confirmar",
+                                                                    "Confirmada",
+                                                                    "En espera",
+                                                                    "En atenci\u00f3n",
+                                                                    "Atendida",
+                                                                    "Cancelada",
+                                                                    "Reprogramada",
+                                                                    "Inasistencia"
+                                                                ]
+                                                            },
+                                                            "patient": {
+                                                                "type": "string"
+                                                            },
+                                                            "service": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "code",
+                                                            "starts_at",
+                                                            "status",
+                                                            "status_label",
+                                                            "patient",
+                                                            "service"
+                                                        ]
+                                                    }
+                                                },
+                                                "communications": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "template": {
+                                                                "type": "string"
+                                                            },
+                                                            "channel": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "email",
+                                                                    "whatsapp",
+                                                                    "sms"
+                                                                ]
+                                                            },
+                                                            "status": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "queued",
+                                                                    "sent",
+                                                                    "failed",
+                                                                    "suppressed",
+                                                                    "cancelled"
+                                                                ]
+                                                            },
+                                                            "status_label": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "Pendiente",
+                                                                    "Enviado",
+                                                                    "No se pudo enviar",
+                                                                    "No se envi\u00f3",
+                                                                    "Cancelado"
+                                                                ]
+                                                            },
+                                                            "reason": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "is_manual": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "at": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "template",
+                                                            "channel",
+                                                            "status",
+                                                            "status_label",
+                                                            "reason",
+                                                            "is_manual",
+                                                            "at"
+                                                        ]
+                                                    }
+                                                },
+                                                "consents": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "current": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "operational_opt_in": {
+                                                                    "type": "boolean"
+                                                                },
+                                                                "marketing_opt_in": {
+                                                                    "type": "boolean"
+                                                                },
+                                                                "marketing_opt_in_at": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "preferred_channel": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "operational_opt_in",
+                                                                "marketing_opt_in",
+                                                                "marketing_opt_in_at",
+                                                                "preferred_channel"
+                                                            ]
+                                                        },
+                                                        "changes": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "at": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "by": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "changes": {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "field": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "label": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "from": {
+                                                                                    "type": [
+                                                                                        "string",
+                                                                                        "null"
+                                                                                    ]
+                                                                                },
+                                                                                "to": {
+                                                                                    "type": "string"
+                                                                                }
+                                                                            },
+                                                                            "required": [
+                                                                                "field",
+                                                                                "label",
+                                                                                "from",
+                                                                                "to"
+                                                                            ]
+                                                                        }
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "at",
+                                                                    "by",
+                                                                    "changes"
+                                                                ]
+                                                            }
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "current",
+                                                        "changes"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "pets",
+                                                "appointments",
+                                                "communications",
+                                                "consents"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/staff/{staff}/credentials": {
             "post": {
                 "operationId": "staff.credentials.store",

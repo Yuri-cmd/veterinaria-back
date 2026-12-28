@@ -5,6 +5,7 @@ namespace App\Modules\Clients\Http\Controllers;
 use App\Core\Audit\AccessLogger;
 use App\Http\Controllers\Controller;
 use App\Modules\Clients\Application\Actions\SaveClient;
+use App\Modules\Clients\Application\ClientHistory;
 use App\Modules\Clients\Application\ClientNormalizer;
 use App\Modules\Clients\Application\ClientSearch;
 use App\Modules\Clients\Application\DuplicateFinder;
@@ -35,6 +36,23 @@ class ClientController extends Controller
         $access->record(AccessLogger::VIEW, 'client', $model->id);
 
         return new ClientResource($model);
+    }
+
+    /**
+     * Historial del cliente. Cada bloque exige el permiso de su módulo: quien solo ve clientes recibe `null` en lo demás.
+     */
+    public function history(Request $request, string $client, ClientHistory $history, AccessLogger $access): JsonResponse
+    {
+        $model = self::find($client);
+        $user = $request->user();
+        $access->record(AccessLogger::VIEW, 'client', $model->id, 'history');
+
+        return response()->json(['data' => [
+            'pets' => $user?->can('patients.patient.view') ? $history->pets($model) : null,
+            'appointments' => $user?->can('scheduling.appointment.view') ? $history->appointments($model) : null,
+            'communications' => $history->communications($model),
+            'consents' => $history->consents($model),
+        ]]);
     }
 
     public function store(StoreClientRequest $request, SaveClient $save): JsonResponse
