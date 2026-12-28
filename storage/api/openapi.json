@@ -13980,6 +13980,386 @@
                 }
             }
         },
+        "/clinical/patients/{patient}/history": {
+            "get": {
+                "operationId": "clinical.history.show",
+                "tags": [
+                    "PatientHistory"
+                ],
+                "parameters": [
+                    {
+                        "name": "patient",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "kind",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "general",
+                                "follow_up",
+                                "emergency",
+                                "preventive",
+                                "specialty",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "draft",
+                                "closed",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "diagnosis",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 80
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "patient": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "code": {
+                                                            "type": "string"
+                                                        },
+                                                        "species": {
+                                                            "type": "string"
+                                                        },
+                                                        "status": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name",
+                                                        "code",
+                                                        "species",
+                                                        "status"
+                                                    ]
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "latest_vitals": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "source": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "consulta",
+                                                                "triaje"
+                                                            ]
+                                                        },
+                                                        "measured_at": {
+                                                            "type": "string"
+                                                        },
+                                                        "weight_kg": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "temperature_c": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "heart_rate": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "respiratory_rate": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "bp_systolic": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "bp_diastolic": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "spo2": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "note": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "source",
+                                                        "measured_at",
+                                                        "weight_kg",
+                                                        "temperature_c",
+                                                        "heart_rate",
+                                                        "respiratory_rate",
+                                                        "bp_systolic",
+                                                        "bp_diastolic",
+                                                        "spo2",
+                                                        "note"
+                                                    ]
+                                                },
+                                                "weights": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "measured_at": {
+                                                                "type": "string"
+                                                            },
+                                                            "weight_kg": {
+                                                                "type": "number"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "measured_at",
+                                                            "weight_kg"
+                                                        ]
+                                                    }
+                                                },
+                                                "encounters": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "code": {
+                                                                "type": "string"
+                                                            },
+                                                            "status": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "draft",
+                                                                    "closed"
+                                                                ]
+                                                            },
+                                                            "status_label": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "En curso",
+                                                                    "Cerrada"
+                                                                ]
+                                                            },
+                                                            "kind": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "general",
+                                                                    "follow_up",
+                                                                    "emergency",
+                                                                    "preventive",
+                                                                    "specialty"
+                                                                ]
+                                                            },
+                                                            "kind_label": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "Consulta general",
+                                                                    "Control",
+                                                                    "Emergencia",
+                                                                    "Medicina preventiva",
+                                                                    "Especialidad"
+                                                                ]
+                                                            },
+                                                            "occurred_at": {
+                                                                "type": "string"
+                                                            },
+                                                            "is_late": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "staff": {
+                                                                "type": "string"
+                                                            },
+                                                            "reason": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "severity": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "diagnoses": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "id": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "name": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "type": {
+                                                                            "type": "string",
+                                                                            "enum": [
+                                                                                "presumptive",
+                                                                                "differential",
+                                                                                "confirmed"
+                                                                            ]
+                                                                        },
+                                                                        "type_label": {
+                                                                            "type": "string",
+                                                                            "enum": [
+                                                                                "Presuntivo",
+                                                                                "Diferencial",
+                                                                                "Confirmado"
+                                                                            ]
+                                                                        },
+                                                                        "is_primary": {
+                                                                            "type": "boolean"
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "id",
+                                                                        "name",
+                                                                        "type",
+                                                                        "type_label",
+                                                                        "is_primary"
+                                                                    ]
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "code",
+                                                            "status",
+                                                            "status_label",
+                                                            "kind",
+                                                            "kind_label",
+                                                            "occurred_at",
+                                                            "is_late",
+                                                            "staff",
+                                                            "reason",
+                                                            "severity",
+                                                            "diagnoses"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "patient",
+                                                "total",
+                                                "latest_vitals",
+                                                "weights",
+                                                "encounters"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/auth/pin": {
             "get": {
                 "operationId": "auth.pin.show",

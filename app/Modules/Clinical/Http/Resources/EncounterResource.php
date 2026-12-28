@@ -102,18 +102,26 @@ final class EncounterResource
             ->where(fn ($query) => $query->where('encounter_id', $encounter->id)
                 ->when($encounter->admission_id !== null, fn ($inner) => $inner->orWhere('admission_id', $encounter->admission_id)))
             ->orderByDesc('measured_at')->get()
-            ->map(fn (VitalSign $sign): array => [
-                'id' => $sign->id,
-                'source' => $sign->encounter_id !== null ? 'consulta' : 'triaje',
-                'measured_at' => $sign->measured_at->toIso8601String(),
-                'weight_kg' => $sign->weight_kg === null ? null : (float) $sign->weight_kg,
-                'temperature_c' => $sign->temperature_c === null ? null : (float) $sign->temperature_c,
-                'heart_rate' => $sign->heart_rate,
-                'respiratory_rate' => $sign->respiratory_rate,
-                'bp_systolic' => $sign->bp_systolic,
-                'bp_diastolic' => $sign->bp_diastolic,
-                'spo2' => $sign->spo2,
-                'note' => $sign->note,
-            ])->values()->all();
+            ->map(self::vitalShape(...))->values()->all();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function vitalShape(VitalSign $sign): array
+    {
+        return [
+            'id' => $sign->id,
+            'source' => $sign->encounter_id !== null ? 'consulta' : 'triaje',
+            'measured_at' => $sign->measured_at->toIso8601String(),
+            'weight_kg' => $sign->weight_kg === null ? null : (float) $sign->weight_kg,
+            'temperature_c' => $sign->temperature_c === null ? null : (float) $sign->temperature_c,
+            'heart_rate' => $sign->heart_rate,
+            'respiratory_rate' => $sign->respiratory_rate,
+            'bp_systolic' => $sign->bp_systolic,
+            'bp_diastolic' => $sign->bp_diastolic,
+            'spo2' => $sign->spo2,
+            'note' => $sign->note,
+        ];
     }
 }

@@ -239,6 +239,7 @@ function filasAjenas(array $z = []): array
         'POST clinical/encounters/{encounter}/diagnoses' => ['POST', "clinical/encounters/{$id('encounter')}/diagnoses", ['diagnosis_id' => $id('encounter'), 'type' => 'presumptive'], [403, 404]],
         'PATCH clinical/encounters/{encounter}/diagnoses/{row}' => ['PATCH', "clinical/encounters/{$id('encounter')}/diagnoses/{$id('encounter')}", ['type' => 'presumptive'], [403, 404]],
         'DELETE clinical/encounters/{encounter}/diagnoses/{row}' => ['DELETE', "clinical/encounters/{$id('encounter')}/diagnoses/{$id('encounter')}", [], [403, 404]],
+        'GET clinical/patients/{patient}/history' => ['GET', "clinical/patients/{$id('patient')}/history", [], [403, 404]],
         'GET clinical/patients/{patient}/problems' => ['GET', "clinical/patients/{$id('patient')}/problems", [], [403, 404]],
         'POST clinical/problems/{problem}/resolve' => ['POST', "clinical/problems/{$id('encounter')}/resolve", [], [403, 404]],
         'POST clinical/problems/{problem}/reopen' => ['POST', "clinical/problems/{$id('encounter')}/reopen", [], [403, 404]],

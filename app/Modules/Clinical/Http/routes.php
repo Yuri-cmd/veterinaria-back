@@ -2,6 +2,7 @@
 
 use App\Modules\Clinical\Http\Controllers\DiagnosisController;
 use App\Modules\Clinical\Http\Controllers\EncounterController;
+use App\Modules\Clinical\Http\Controllers\PatientHistoryController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('clinical')->name('clinical.')->middleware(['auth:sanctum', 'tenant'])->group(function (): void {
@@ -23,6 +24,7 @@ Route::prefix('clinical')->name('clinical.')->middleware(['auth:sanctum', 'tenan
     Route::post('encounters/{encounter}/diagnoses', [DiagnosisController::class, 'addToEncounter'])->middleware('can:clinical.encounter.edit')->name('encounters.diagnoses.store');
     Route::patch('encounters/{encounter}/diagnoses/{row}', [DiagnosisController::class, 'changeInEncounter'])->middleware('can:clinical.encounter.edit')->name('encounters.diagnoses.update');
     Route::delete('encounters/{encounter}/diagnoses/{row}', [DiagnosisController::class, 'removeFromEncounter'])->middleware('can:clinical.encounter.edit')->name('encounters.diagnoses.destroy');
+    Route::get('patients/{patient}/history', [PatientHistoryController::class, 'show'])->middleware('can:clinical.encounter.view')->name('history.show');
     Route::get('patients/{patient}/problems', [DiagnosisController::class, 'problems'])->middleware('can:clinical.encounter.view')->name('problems.index');
     Route::post('problems/{problem}/resolve', [DiagnosisController::class, 'resolve'])->middleware('can:clinical.diagnosis.validate')->name('problems.resolve');
     Route::post('problems/{problem}/reopen', [DiagnosisController::class, 'reopen'])->middleware('can:clinical.diagnosis.validate')->name('problems.reopen');
