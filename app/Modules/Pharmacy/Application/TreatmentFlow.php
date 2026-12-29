@@ -94,6 +94,24 @@ final class TreatmentFlow
         return $administration;
     }
 
+    /** Una entrega mal registrada no se borra: queda anulada con su motivo. */
+    public function voidDispensation(MedicationDispensation $dispensation, string $reason): MedicationDispensation
+    {
+        $reason = trim($reason);
+        if (mb_strlen($reason) < 5) {
+            throw ValidationException::withMessages(['reason' => ['Indica el motivo (mínimo 5 caracteres).']]);
+        }
+        if ($dispensation->voided_at !== null) {
+            throw new ApiProblem(409, 'Ese registro ya está anulado.', 'dispensation_voided');
+        }
+        $dispensation->voided_at = CarbonImmutable::now('UTC');
+        $dispensation->voided_by = Auth::id();
+        $dispensation->void_reason = $reason;
+        $dispensation->save();
+
+        return $dispensation;
+    }
+
     /**
      * Entregas y tomas de una receta, de la más reciente a la más antigua, con el nombre de quien las registró.
      *
@@ -109,6 +127,7 @@ final class TreatmentFlow
             'dispensations' => $dispensations->map(fn (MedicationDispensation $row): array => [
                 'id' => $row->id, 'prescription_item_id' => $row->prescription_item_id, 'quantity' => (float) $row->quantity, 'quantity_unit' => $row->quantity_unit,
                 'note' => $row->note, 'dispensed_at' => $row->dispensed_at->toIso8601String(), 'by' => $names[$row->dispensed_by] ?? null,
+                'voided_at' => $row->voided_at?->toIso8601String(), 'void_reason' => $row->void_reason,
             ])->all(),
             'administrations' => $administrations->map(fn (MedicationAdministration $row): array => [
                 'id' => $row->id, 'prescription_item_id' => $row->prescription_item_id, 'status' => $row->status->value, 'status_label' => $row->status->label(),

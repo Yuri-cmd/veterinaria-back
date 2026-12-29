@@ -149,3 +149,25 @@ it('lista las recetas emitidas y anuladas como eventos, sin borradores, y respet
     $this->postJson("/api/v1/pharmacy/prescriptions/{$receta['id']}/void", ['lock_version' => $receta['lock_version'], 'reason' => 'Error de dosis'])->assertOk();
     expect($eventos()[0]['status'])->toBe('void');
 });
+
+it('incluye en la línea de tiempo los documentos emitidos, sin borradores, y las recetas vigentes en la exportación', function (): void {
+    [, $paciente, , $receta] = recetaEmitida($this);
+    $plantilla = collect($this->getJson('/api/v1/documents/templates')->assertOk()->json('data'))->firstWhere('name', 'Constancia de atención')['id'];
+    $crear = fn (): array => $this->postJson('/api/v1/documents/records', ['template_id' => $plantilla, 'patient_id' => $paciente])->assertCreated()->json('data');
+    $borrador = $crear();
+    $crear();
+    $emitido = $this->postJson("/api/v1/documents/records/{$borrador['id']}/issue", ['lock_version' => $borrador['lock_version']])->assertOk()->json('data');
+
+    $url = "/api/v1/clinical/patients/{$paciente}/history";
+    $documentos = $this->getJson($url)->assertOk()->json('data.documents');
+    expect($documentos)->toHaveCount(1)->and($documentos[0]['code'])->toBe($emitido['code']);
+    expect($this->getJson("{$url}?diagnosis=gastritis")->json('data.documents'))->toBe([]);
+
+    $consulta = $this->postJson('/api/v1/clinical/encounters', ['patient_id' => $paciente])->assertSuccessful()->json('data');
+    $this->patchJson("/api/v1/clinical/encounters/{$consulta['id']}", consultaCompleta(0))->assertOk();
+    $version = Encounter::query()->whereKey($consulta['id'])->value('lock_version');
+    $this->postJson("/api/v1/clinical/encounters/{$consulta['id']}/close", ['lock_version' => $version, 'closing_summary' => 'Control en una semana'])->assertOk();
+    // La receta se hizo fuera de una consulta: sale al exportar la historia completa.
+    $exportada = $this->postJson("{$url}/export", ['reason' => 'El tutor pide copia de la historia'])->assertOk()->json('data.prescriptions');
+    expect($exportada)->toHaveCount(1)->and($exportada[0]['code'])->toBe($receta['code'])->and($exportada[0]['items'][0]['medication'])->toBe('Amoxicilina');
+});

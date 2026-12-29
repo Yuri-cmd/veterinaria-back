@@ -17965,6 +17965,57 @@
                                                         ]
                                                     }
                                                 },
+                                                "documents": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "code": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "title": {
+                                                                "type": "string"
+                                                            },
+                                                            "status": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "draft",
+                                                                    "issued",
+                                                                    "signed",
+                                                                    "void",
+                                                                    "superseded"
+                                                                ]
+                                                            },
+                                                            "status_label": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "Borrador",
+                                                                    "Emitido",
+                                                                    "Firmado",
+                                                                    "Anulado",
+                                                                    "Sustituido"
+                                                                ]
+                                                            },
+                                                            "occurred_at": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "code",
+                                                            "title",
+                                                            "status",
+                                                            "status_label",
+                                                            "occurred_at"
+                                                        ]
+                                                    }
+                                                },
                                                 "weights": {
                                                     "type": "array",
                                                     "items": {
@@ -18119,6 +18170,7 @@
                                                 "active_medications",
                                                 "adverse_reactions",
                                                 "prescriptions",
+                                                "documents",
                                                 "weights",
                                                 "encounters"
                                             ]
@@ -18233,6 +18285,83 @@
                                                         "type": "array",
                                                         "items": {}
                                                     }
+                                                },
+                                                "prescriptions": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "code": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "version": {
+                                                                "type": "integer"
+                                                            },
+                                                            "issued_at": {
+                                                                "type": "string"
+                                                            },
+                                                            "prescriber": {
+                                                                "type": "string"
+                                                            },
+                                                            "items": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "medication": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "dose_amount": {
+                                                                            "type": "number"
+                                                                        },
+                                                                        "dose_unit": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "route": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "frequency_hours": {
+                                                                            "type": [
+                                                                                "integer",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "duration_days": {
+                                                                            "type": [
+                                                                                "integer",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "instructions": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "medication",
+                                                                        "dose_amount",
+                                                                        "dose_unit",
+                                                                        "route",
+                                                                        "frequency_hours",
+                                                                        "duration_days",
+                                                                        "instructions"
+                                                                    ]
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "code",
+                                                            "version",
+                                                            "issued_at",
+                                                            "prescriber",
+                                                            "items"
+                                                        ]
+                                                    }
                                                 }
                                             },
                                             "required": [
@@ -18240,7 +18369,8 @@
                                                 "generated_at",
                                                 "generated_by",
                                                 "reason",
-                                                "encounters"
+                                                "encounters",
+                                                "prescriptions"
                                             ]
                                         }
                                     },
@@ -23804,6 +23934,18 @@
                                                                     "string",
                                                                     "null"
                                                                 ]
+                                                            },
+                                                            "voided_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "void_reason": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
                                                             }
                                                         },
                                                         "required": [
@@ -23813,7 +23955,9 @@
                                                             "quantity_unit",
                                                             "note",
                                                             "dispensed_at",
-                                                            "by"
+                                                            "by",
+                                                            "voided_at",
+                                                            "void_reason"
                                                         ]
                                                     }
                                                 },
@@ -24007,6 +24151,18 @@
                                                                     "string",
                                                                     "null"
                                                                 ]
+                                                            },
+                                                            "voided_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "void_reason": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
                                                             }
                                                         },
                                                         "required": [
@@ -24016,7 +24172,9 @@
                                                             "quantity_unit",
                                                             "note",
                                                             "dispensed_at",
-                                                            "by"
+                                                            "by",
+                                                            "voided_at",
+                                                            "void_reason"
                                                         ]
                                                     }
                                                 },
@@ -24213,6 +24371,18 @@
                                                                     "string",
                                                                     "null"
                                                                 ]
+                                                            },
+                                                            "voided_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "void_reason": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
                                                             }
                                                         },
                                                         "required": [
@@ -24222,7 +24392,9 @@
                                                             "quantity_unit",
                                                             "note",
                                                             "dispensed_at",
-                                                            "by"
+                                                            "by",
+                                                            "voided_at",
+                                                            "void_reason"
                                                         ]
                                                     }
                                                 },
@@ -24387,6 +24559,226 @@
                 }
             }
         },
+        "/pharmacy/dispensations/{dispensation}/void": {
+            "post": {
+                "operationId": "pharmacy.treatment.void-dispensation",
+                "tags": [
+                    "Treatment"
+                ],
+                "parameters": [
+                    {
+                        "name": "dispensation",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/VoidPrescriptionRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "dispensations": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "prescription_item_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "quantity": {
+                                                                "type": "number"
+                                                            },
+                                                            "quantity_unit": {
+                                                                "type": "string"
+                                                            },
+                                                            "note": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "dispensed_at": {
+                                                                "type": "string"
+                                                            },
+                                                            "by": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "voided_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "void_reason": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "prescription_item_id",
+                                                            "quantity",
+                                                            "quantity_unit",
+                                                            "note",
+                                                            "dispensed_at",
+                                                            "by",
+                                                            "voided_at",
+                                                            "void_reason"
+                                                        ]
+                                                    }
+                                                },
+                                                "administrations": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "prescription_item_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "status": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "given",
+                                                                    "omitted",
+                                                                    "refused"
+                                                                ]
+                                                            },
+                                                            "status_label": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "Administrada",
+                                                                    "Omitida",
+                                                                    "Rechazada"
+                                                                ]
+                                                            },
+                                                            "administered_at": {
+                                                                "type": "string"
+                                                            },
+                                                            "dose_amount": {
+                                                                "type": [
+                                                                    "number",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "dose_unit": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "route": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "reason": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "note": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "by": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "voided_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "void_reason": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "prescription_item_id",
+                                                            "status",
+                                                            "status_label",
+                                                            "administered_at",
+                                                            "dose_amount",
+                                                            "dose_unit",
+                                                            "route",
+                                                            "reason",
+                                                            "note",
+                                                            "by",
+                                                            "voided_at",
+                                                            "void_reason"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "dispensations",
+                                                "administrations"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/pharmacy/administrations/{administration}/void": {
             "post": {
                 "operationId": "pharmacy.treatment.void",
@@ -24455,6 +24847,18 @@
                                                                     "string",
                                                                     "null"
                                                                 ]
+                                                            },
+                                                            "voided_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "void_reason": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
                                                             }
                                                         },
                                                         "required": [
@@ -24464,7 +24868,9 @@
                                                             "quantity_unit",
                                                             "note",
                                                             "dispensed_at",
-                                                            "by"
+                                                            "by",
+                                                            "voided_at",
+                                                            "void_reason"
                                                         ]
                                                     }
                                                 },

@@ -12,6 +12,8 @@ use App\Modules\Clinical\Http\Requests\ExportHistoryRequest;
 use App\Modules\Clinical\Http\Resources\EncounterResource;
 use App\Modules\Clinical\Models\Encounter;
 use App\Modules\Clinical\Models\EncounterDiagnosis;
+use App\Modules\Documents\Domain\DocumentStatus;
+use App\Modules\Documents\Models\Document;
 use App\Modules\Patients\Models\Patient;
 use App\Modules\Patients\Models\PatientWeight;
 use App\Modules\Pharmacy\Domain\PrescriptionStatus;
@@ -73,6 +75,7 @@ class PatientHistoryController extends Controller
             'adverse_reactions' => AdverseReaction::query()->with(['medication', 'recorder'])->where('patient_id', $found->id)->orderByDesc('occurred_on')->limit(50)->get()
                 ->map(fn (AdverseReaction $row): array => AdverseReactionResource::shape($row))->all(),
             'prescriptions' => $this->prescriptionEvents($request, $found->id),
+            'documents' => $this->documentEvents($request, $found->id),
             'weights' => $weights->map(fn (PatientWeight $weight): array => ['id' => $weight->id, 'measured_at' => $weight->measured_at->toIso8601String(), 'weight_kg' => (float) $weight->weight_kg])->all(),
             'encounters' => $encounters->map(fn (Encounter $encounter): array => [
                 'id' => $encounter->id,
@@ -177,6 +180,36 @@ class PatientHistoryController extends Controller
     }
 
     /**
+     * Documentos emitidos como eventos de la línea de tiempo (sin borradores ni sustituidos), solo para quien puede ver
+     * documentos. Los filtros propios de consultas y el de profesional los ocultan.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function documentEvents(Request $request, string $patientId): array
+    {
+        if ($request->filled('kind') || $request->filled('status') || $request->filled('diagnosis') || $request->filled('staff_id')
+            || ! $request->user()?->can('documents.document.create')) {
+            return [];
+        }
+
+        return Document::query()
+            ->where('patient_id', $patientId)
+            ->whereIn('status', [DocumentStatus::Issued->value, DocumentStatus::Signed->value, DocumentStatus::Void->value])
+            ->whereNotNull('issued_at')
+            ->when($request->filled('from'), fn ($inner) => $inner->where('issued_at', '>=', $this->clock->at((string) $request->query('from'), '00:00')->utc()))
+            ->when($request->filled('to'), fn ($inner) => $inner->where('issued_at', '<', $this->clock->at((string) $request->query('to'), '00:00')->addDay()->utc()))
+            ->orderByDesc('issued_at')->limit(100)->get()
+            ->map(fn (Document $document): array => [
+                'id' => $document->id,
+                'code' => $document->code,
+                'title' => $document->title,
+                'status' => $document->status->value,
+                'status_label' => $document->status->label(),
+                'occurred_at' => ($document->issued_at ?? $document->created_at)->toIso8601String(),
+            ])->values()->all();
+    }
+
+    /**
      * Datos para imprimir o guardar como PDF la historia (completa o de las consultas elegidas). Pide un motivo y deja
      * constancia en `access_logs` como exportación. Solo incluye consultas cerradas y nunca las notas restringidas.
      */
@@ -207,6 +240,36 @@ class PatientHistoryController extends Controller
 
                 return $detail;
             })->all(),
+            'prescriptions' => $this->exportedPrescriptions($found->id, $ids),
         ]]);
+    }
+
+    /**
+     * Recetas vigentes (emitidas) para la exportación: las de las consultas elegidas, o todas si no se eligió ninguna.
+     *
+     * @param  list<string>  $encounterIds
+     * @return list<array<string, mixed>>
+     */
+    private function exportedPrescriptions(string $patientId, array $encounterIds): array
+    {
+        return Prescription::query()->with(['items.medication', 'prescriber'])
+            ->where('patient_id', $patientId)->where('status', PrescriptionStatus::Issued->value)
+            ->when($encounterIds !== [], fn ($query) => $query->whereIn('encounter_id', $encounterIds))
+            ->orderBy('issued_at')->get()
+            ->map(fn (Prescription $prescription): array => [
+                'code' => $prescription->code,
+                'version' => $prescription->version,
+                'issued_at' => ($prescription->issued_at ?? $prescription->created_at)->toIso8601String(),
+                'prescriber' => $prescription->prescriber?->full_name,
+                'items' => $prescription->items->map(fn ($item): array => [
+                    'medication' => $item->medication?->name,
+                    'dose_amount' => (float) $item->dose_amount,
+                    'dose_unit' => $item->dose_unit,
+                    'route' => $item->route,
+                    'frequency_hours' => $item->frequency_hours,
+                    'duration_days' => $item->duration_days,
+                    'instructions' => $item->instructions,
+                ])->values()->all(),
+            ])->values()->all();
     }
 }

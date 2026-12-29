@@ -111,6 +111,19 @@ it('un error se anula con motivo y el registro original se conserva', function (
     expect(MedicationAdministration::query()->count())->toBe(1);
 });
 
+it('una entrega mal registrada se anula con motivo y queda a la vista', function (): void {
+    [, , , $receta] = recetaEmitida($this);
+    $entrega = $this->postJson("/api/v1/pharmacy/prescriptions/{$receta['id']}/dispensations", ['prescription_item_id' => $receta['items'][0]['id'], 'quantity' => 14, 'quantity_unit' => 'tablet'])
+        ->assertCreated()->json('data.dispensations.0');
+    $url = "/api/v1/pharmacy/dispensations/{$entrega['id']}/void";
+
+    $this->postJson($url, [])->assertStatus(422)->assertJsonValidationErrors('reason');
+    $anulada = $this->postJson($url, ['reason' => 'Se entregó a otro tutor'])->assertOk()->json('data.dispensations.0');
+    expect($anulada['voided_at'])->not->toBeNull()->and($anulada['void_reason'])->toBe('Se entregó a otro tutor')->and($anulada['quantity'])->toEqual(14);
+    $this->postJson($url, ['reason' => 'Otra vez por favor'])->assertStatus(409)->assertJsonPath('code', 'dispensation_voided');
+    expect((string) json_encode(DB::table('audit_logs')->get()))->not->toContain('Se entregó a otro tutor');
+});
+
 it('enfermería registra entregas y tomas; recepción no ve nada clínico (C04)', function (): void {
     [$clinica, , , $receta] = recetaEmitida($this);
     $linea = $receta['items'][0]['id'];

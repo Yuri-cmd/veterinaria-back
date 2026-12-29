@@ -281,6 +281,7 @@ function filasAjenas(array $z = []): array
         'GET pharmacy/prescriptions/{prescription}/treatment' => ['GET', "pharmacy/prescriptions/{$id('encounter')}/treatment", [], [403, 404]],
         'POST pharmacy/prescriptions/{prescription}/dispensations' => ['POST', "pharmacy/prescriptions/{$id('encounter')}/dispensations", ['prescription_item_id' => $id('encounter'), 'quantity' => 1, 'quantity_unit' => 'tablet'], [403, 404]],
         'POST pharmacy/prescriptions/{prescription}/administrations' => ['POST', "pharmacy/prescriptions/{$id('encounter')}/administrations", ['prescription_item_id' => $id('encounter'), 'status' => 'omitted', 'reason' => 'Un motivo válido'], [403, 404]],
+        'POST pharmacy/dispensations/{dispensation}/void' => ['POST', "pharmacy/dispensations/{$id('encounter')}/void", ['reason' => 'Un motivo válido'], [403, 404]],
         'POST pharmacy/administrations/{administration}/void' => ['POST', "pharmacy/administrations/{$id('encounter')}/void", ['reason' => 'Un motivo válido'], [403, 404]],
         'POST pharmacy/prescriptions' => ['POST', 'pharmacy/prescriptions', ['patient_id' => $id('patient'), 'items' => [['medication_id' => $id('encounter'), 'dose_amount' => 1, 'dose_unit' => 'mg', 'route' => 'oral']]], [403, 404, 422]],
         'GET admission/admissions/{admission}' => ['GET', "admission/admissions/{$id('admission')}", [], [404]],

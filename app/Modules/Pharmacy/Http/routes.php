@@ -38,5 +38,6 @@ Route::prefix('pharmacy')->name('pharmacy.')->middleware(['auth:sanctum', 'tenan
     Route::get('prescriptions/{prescription}/treatment', [TreatmentController::class, 'show'])->middleware('can:clinical.encounter.view')->name('treatment.show');
     Route::post('prescriptions/{prescription}/dispensations', [TreatmentController::class, 'dispense'])->middleware('can:pharmacy.dispensation.record')->name('treatment.dispense');
     Route::post('prescriptions/{prescription}/administrations', [TreatmentController::class, 'administer'])->middleware('can:clinical.medication.administer')->name('treatment.administer');
+    Route::post('dispensations/{dispensation}/void', [TreatmentController::class, 'voidDispensation'])->middleware('can:pharmacy.dispensation.record')->name('treatment.void-dispensation');
     Route::post('administrations/{administration}/void', [TreatmentController::class, 'voidAdministration'])->middleware('can:clinical.medication.administer')->name('treatment.void');
 });

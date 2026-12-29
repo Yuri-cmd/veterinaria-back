@@ -22,17 +22,20 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $note
  * @property CarbonImmutable $dispensed_at
  * @property string|null $dispensed_by
+ * @property CarbonImmutable|null $voided_at
+ * @property string|null $void_reason
+ * @property string|null $voided_by
  */
-#[Fillable(['prescription_id', 'prescription_item_id', 'patient_id', 'quantity', 'quantity_unit', 'note', 'dispensed_at', 'dispensed_by'])]
+#[Fillable(['prescription_id', 'prescription_item_id', 'patient_id', 'quantity', 'quantity_unit', 'note', 'dispensed_at', 'dispensed_by', 'voided_at', 'voided_by', 'void_reason'])]
 class MedicationDispensation extends Model
 {
     use Auditable, BelongsToBranch, BelongsToOrganization, HasUlids;
 
     /** @var list<string> */
-    protected array $auditExclude = ['note'];
+    protected array $auditExclude = ['note', 'void_reason'];
 
     protected function casts(): array
     {
-        return ['dispensed_at' => 'immutable_datetime'];
+        return ['dispensed_at' => 'immutable_datetime', 'voided_at' => 'immutable_datetime'];
     }
 }

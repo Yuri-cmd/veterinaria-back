@@ -9,6 +9,7 @@ use App\Modules\Pharmacy\Http\Requests\AdministerRequest;
 use App\Modules\Pharmacy\Http\Requests\DispenseRequest;
 use App\Modules\Pharmacy\Http\Requests\VoidPrescriptionRequest;
 use App\Modules\Pharmacy\Models\MedicationAdministration;
+use App\Modules\Pharmacy\Models\MedicationDispensation;
 use App\Modules\Pharmacy\Models\Prescription;
 use Illuminate\Http\JsonResponse;
 
@@ -43,6 +44,14 @@ class TreatmentController extends Controller
         $result = $this->flow->administer($row, $data);
 
         return response()->json(['data' => $this->flow->history($row), 'warnings' => $result['warnings']], 201);
+    }
+
+    public function voidDispensation(VoidPrescriptionRequest $request, string $dispensation): JsonResponse
+    {
+        $row = MedicationDispensation::query()->findOrFail($dispensation);
+        $this->flow->voidDispensation($row, (string) $request->validated('reason'));
+
+        return response()->json(['data' => $this->flow->history(Prescription::query()->findOrFail($row->prescription_id))]);
     }
 
     public function voidAdministration(VoidPrescriptionRequest $request, string $administration): JsonResponse
