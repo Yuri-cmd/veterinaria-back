@@ -68,6 +68,7 @@ class PatientHistoryController extends Controller
             'staff_options' => $staffOptions,
             'latest_vitals' => $latest === null ? null : EncounterResource::vitalShape($latest),
             'active_medications' => $this->activeMedications($found->id),
+            'prescriptions' => $this->prescriptionEvents($request, $found->id),
             'weights' => $weights->map(fn (PatientWeight $weight): array => ['id' => $weight->id, 'measured_at' => $weight->measured_at->toIso8601String(), 'weight_kg' => (float) $weight->weight_kg])->all(),
             'encounters' => $encounters->map(fn (Encounter $encounter): array => [
                 'id' => $encounter->id,
@@ -137,6 +138,38 @@ class PatientHistoryController extends Controller
         }
 
         return $rows;
+    }
+
+    /**
+     * Recetas como eventos de la línea de tiempo: las emitidas y las anuladas (una versión reemplazada ya está en la
+     * nueva y un borrador aún no es receta). Los filtros propios de consultas (tipo, estado, diagnóstico) las ocultan.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function prescriptionEvents(Request $request, string $patientId): array
+    {
+        if ($request->filled('kind') || $request->filled('status') || $request->filled('diagnosis')) {
+            return [];
+        }
+
+        return Prescription::query()->with(['items.medication', 'prescriber'])
+            ->where('patient_id', $patientId)
+            ->whereIn('status', [PrescriptionStatus::Issued->value, PrescriptionStatus::Void->value])
+            ->when($request->filled('staff_id'), fn ($inner) => $inner->where('staff_id', (string) $request->query('staff_id')))
+            ->when($request->filled('from'), fn ($inner) => $inner->where('issued_at', '>=', $this->clock->at((string) $request->query('from'), '00:00')->utc()))
+            ->when($request->filled('to'), fn ($inner) => $inner->where('issued_at', '<', $this->clock->at((string) $request->query('to'), '00:00')->addDay()->utc()))
+            ->orderByDesc('issued_at')->limit(100)->get()
+            ->map(fn (Prescription $prescription): array => [
+                'id' => $prescription->id,
+                'code' => $prescription->code,
+                'version' => $prescription->version,
+                'status' => $prescription->status->value,
+                'status_label' => $prescription->status->label(),
+                'occurred_at' => ($prescription->issued_at ?? $prescription->created_at)->toIso8601String(),
+                'encounter_id' => $prescription->encounter_id,
+                'staff' => $prescription->prescriber?->full_name,
+                'medications' => $prescription->items->map(fn ($item): string => $item->medication->name ?? 'Medicamento')->values()->all(),
+            ])->values()->all();
     }
 
     /**

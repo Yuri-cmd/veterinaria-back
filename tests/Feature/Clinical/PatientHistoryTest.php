@@ -133,3 +133,19 @@ it('muestra la medicación activa con su última toma y deja fuera lo vencido, a
     $this->postJson("/api/v1/pharmacy/prescriptions/{$receta['id']}/void", ['lock_version' => DB::table('prescriptions')->where('id', $receta['id'])->value('lock_version'), 'reason' => 'Error de dosis'])->assertOk();
     expect($this->getJson("/api/v1/clinical/patients/{$paciente}/history")->json('data.active_medications'))->toBe([]);
 });
+
+it('lista las recetas emitidas y anuladas como eventos, sin borradores, y respeta los filtros', function (): void {
+    [, $paciente, , $receta] = recetaEmitida($this);
+    $this->postJson('/api/v1/pharmacy/prescriptions', ['patient_id' => $paciente, 'items' => [lineaDeAmoxicilina()]])->assertCreated();
+    $eventos = fn (string $query = ''): array => $this->getJson("/api/v1/clinical/patients/{$paciente}/history?{$query}")->assertOk()->json('data.prescriptions');
+
+    expect($eventos())->toHaveCount(1)
+        ->and($eventos()[0]['code'])->toBe($receta['code'])
+        ->and($eventos()[0]['medications'])->toBe(['Amoxicilina'])
+        ->and($eventos('kind=general'))->toBe([])
+        ->and($eventos('diagnosis=gastritis'))->toBe([])
+        ->and($eventos('to=2020-01-01'))->toBe([]);
+
+    $this->postJson("/api/v1/pharmacy/prescriptions/{$receta['id']}/void", ['lock_version' => $receta['lock_version'], 'reason' => 'Error de dosis'])->assertOk();
+    expect($eventos()[0]['status'])->toBe('void');
+});
