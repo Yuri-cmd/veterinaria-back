@@ -111,7 +111,7 @@ function dosClinicas(): array
 
         return $entrada;
     });
-    $privacidad = $dentroDeZeta(fn () => app(SavePrivacyRequest::class)->create(['client_id' => $cliente->id, 'type' => 'access', 'channel' => 'in_person', 'received_on' => now()->toDateString(), 'detail' => 'Solicitud Zeta de acceso', 'identity_check' => 'document_seen'], null));
+    $privacidad = $dentroDeZeta(fn () => app(SavePrivacyRequest::class)->create(['client_id' => $cliente->id, 'type' => 'access', 'channel' => 'in_person', 'received_on' => now('America/Lima')->toDateString(), 'detail' => 'Solicitud Zeta de acceso', 'identity_check' => 'document_seen'], null));
     $consulta = app(TenantContext::class)->runAs($orgZeta, function () use ($zeta, $paciente, $cliente, $ficha): Encounter {
         $consulta = new Encounter([
             'code' => 'CON-ZETA-1', 'patient_id' => $paciente->id, 'client_id' => $cliente->id, 'staff_id' => $ficha->id, 'kind' => 'general', 'status' => 'draft',
@@ -252,6 +252,10 @@ function filasAjenas(array $z = []): array
         'POST pharmacy/prescriptions/{prescription}/issue' => ['POST', "pharmacy/prescriptions/{$id('encounter')}/issue", ['lock_version' => 0], [403, 404]],
         'POST pharmacy/prescriptions/{prescription}/revise' => ['POST', "pharmacy/prescriptions/{$id('encounter')}/revise", [], [403, 404]],
         'POST pharmacy/prescriptions/{prescription}/void' => ['POST', "pharmacy/prescriptions/{$id('encounter')}/void", ['reason' => 'Un motivo válido'], [403, 404]],
+        'GET pharmacy/prescriptions/{prescription}/treatment' => ['GET', "pharmacy/prescriptions/{$id('encounter')}/treatment", [], [403, 404]],
+        'POST pharmacy/prescriptions/{prescription}/dispensations' => ['POST', "pharmacy/prescriptions/{$id('encounter')}/dispensations", ['prescription_item_id' => $id('encounter'), 'quantity' => 1, 'quantity_unit' => 'tablet'], [403, 404]],
+        'POST pharmacy/prescriptions/{prescription}/administrations' => ['POST', "pharmacy/prescriptions/{$id('encounter')}/administrations", ['prescription_item_id' => $id('encounter'), 'status' => 'omitted', 'reason' => 'Un motivo válido'], [403, 404]],
+        'POST pharmacy/administrations/{administration}/void' => ['POST', "pharmacy/administrations/{$id('encounter')}/void", ['reason' => 'Un motivo válido'], [403, 404]],
         'POST pharmacy/prescriptions' => ['POST', 'pharmacy/prescriptions', ['patient_id' => $id('patient'), 'items' => [['medication_id' => $id('encounter'), 'dose_amount' => 1, 'dose_unit' => 'mg', 'route' => 'oral']]], [403, 404, 422]],
         'GET admission/admissions/{admission}' => ['GET', "admission/admissions/{$id('admission')}", [], [404]],
         'POST admission/admissions' => ['POST', 'admission/admissions', ['patient_id' => $id('patient')], [403, 422]],

@@ -19,3 +19,4 @@ require_once __DIR__.'/Support/ClientFixtures.php';
 require_once __DIR__.'/Support/SchedulingFixtures.php';
 require_once __DIR__.'/Support/AdmissionFixtures.php';
 require_once __DIR__.'/Support/ClinicalFixtures.php';
+require_once __DIR__.'/Support/PharmacyFixtures.php';

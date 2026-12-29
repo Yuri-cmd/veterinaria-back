@@ -2,6 +2,7 @@
 
 use App\Modules\Pharmacy\Http\Controllers\MedicationController;
 use App\Modules\Pharmacy\Http\Controllers\PrescriptionController;
+use App\Modules\Pharmacy\Http\Controllers\TreatmentController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('pharmacy')->name('pharmacy.')->middleware(['auth:sanctum', 'tenant'])->group(function (): void {
@@ -18,4 +19,9 @@ Route::prefix('pharmacy')->name('pharmacy.')->middleware(['auth:sanctum', 'tenan
     Route::post('prescriptions/{prescription}/issue', [PrescriptionController::class, 'issue'])->middleware('can:pharmacy.prescription.issue')->name('prescriptions.issue');
     Route::post('prescriptions/{prescription}/revise', [PrescriptionController::class, 'revise'])->middleware('can:pharmacy.prescription.modify')->name('prescriptions.revise');
     Route::post('prescriptions/{prescription}/void', [PrescriptionController::class, 'void'])->middleware('can:pharmacy.prescription.void')->name('prescriptions.void');
+
+    Route::get('prescriptions/{prescription}/treatment', [TreatmentController::class, 'show'])->middleware('can:clinical.encounter.view')->name('treatment.show');
+    Route::post('prescriptions/{prescription}/dispensations', [TreatmentController::class, 'dispense'])->middleware('can:pharmacy.dispensation.record')->name('treatment.dispense');
+    Route::post('prescriptions/{prescription}/administrations', [TreatmentController::class, 'administer'])->middleware('can:clinical.medication.administer')->name('treatment.administer');
+    Route::post('administrations/{administration}/void', [TreatmentController::class, 'voidAdministration'])->middleware('can:clinical.medication.administer')->name('treatment.void');
 });
