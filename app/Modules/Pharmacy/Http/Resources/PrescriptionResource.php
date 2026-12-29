@@ -49,6 +49,7 @@ final class PrescriptionResource
         return [
             'id' => $item->id,
             'medication' => $item->medication === null ? null : self::medication($item->medication),
+            'concentration' => $item->concentration,
             'dose_amount' => (float) $item->dose_amount,
             'dose_unit' => $item->dose_unit,
             'route' => $item->route,

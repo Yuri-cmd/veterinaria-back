@@ -24691,6 +24691,25 @@
                                                             "null"
                                                         ]
                                                     },
+                                                    "prescription_status_label": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ],
+                                                        "enum": [
+                                                            "Borrador",
+                                                            "Emitida",
+                                                            "Reemplazada",
+                                                            "Anulada",
+                                                            null
+                                                        ]
+                                                    },
+                                                    "prescription_medications": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        }
+                                                    },
                                                     "author": {
                                                         "type": [
                                                             "string",
@@ -24764,6 +24783,8 @@
                                                     "transitions",
                                                     "prescription_id",
                                                     "prescription_code",
+                                                    "prescription_status_label",
+                                                    "prescription_medications",
                                                     "author",
                                                     "lock_version",
                                                     "events"
@@ -24887,6 +24908,25 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "prescription_status_label": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "Borrador",
+                                                        "Emitida",
+                                                        "Reemplazada",
+                                                        "Anulada",
+                                                        null
+                                                    ]
+                                                },
+                                                "prescription_medications": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
                                                 "author": {
                                                     "type": [
                                                         "string",
@@ -24960,6 +25000,8 @@
                                                 "transitions",
                                                 "prescription_id",
                                                 "prescription_code",
+                                                "prescription_status_label",
+                                                "prescription_medications",
                                                 "author",
                                                 "lock_version",
                                                 "events"
@@ -25094,6 +25136,25 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "prescription_status_label": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "Borrador",
+                                                        "Emitida",
+                                                        "Reemplazada",
+                                                        "Anulada",
+                                                        null
+                                                    ]
+                                                },
+                                                "prescription_medications": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
                                                 "author": {
                                                     "type": [
                                                         "string",
@@ -25167,6 +25228,8 @@
                                                 "transitions",
                                                 "prescription_id",
                                                 "prescription_code",
+                                                "prescription_status_label",
+                                                "prescription_medications",
                                                 "author",
                                                 "lock_version",
                                                 "events"
@@ -25322,6 +25385,25 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "prescription_status_label": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "Borrador",
+                                                        "Emitida",
+                                                        "Reemplazada",
+                                                        "Anulada",
+                                                        null
+                                                    ]
+                                                },
+                                                "prescription_medications": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
                                                 "author": {
                                                     "type": [
                                                         "string",
@@ -25395,6 +25477,8 @@
                                                 "transitions",
                                                 "prescription_id",
                                                 "prescription_code",
+                                                "prescription_status_label",
+                                                "prescription_medications",
                                                 "author",
                                                 "lock_version",
                                                 "events"
@@ -25551,6 +25635,25 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "prescription_status_label": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "Borrador",
+                                                        "Emitida",
+                                                        "Reemplazada",
+                                                        "Anulada",
+                                                        null
+                                                    ]
+                                                },
+                                                "prescription_medications": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
                                                 "author": {
                                                     "type": [
                                                         "string",
@@ -25624,6 +25727,8 @@
                                                 "transitions",
                                                 "prescription_id",
                                                 "prescription_code",
+                                                "prescription_status_label",
+                                                "prescription_medications",
                                                 "author",
                                                 "lock_version",
                                                 "events"

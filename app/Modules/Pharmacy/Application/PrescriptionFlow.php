@@ -171,7 +171,7 @@ final class PrescriptionFlow
             $draft->save();
             foreach ($prescription->items()->get() as $item) {
                 (new PrescriptionItem([
-                    'prescription_id' => $draft->id, 'medication_id' => $item->medication_id, 'dose_amount' => $item->dose_amount,
+                    'prescription_id' => $draft->id, 'medication_id' => $item->medication_id, 'concentration' => $item->concentration, 'dose_amount' => $item->dose_amount,
                     'dose_unit' => $item->dose_unit, 'route' => $item->route, 'frequency_hours' => $item->frequency_hours,
                     'duration_days' => $item->duration_days, 'quantity' => $item->quantity, 'quantity_unit' => $item->quantity_unit,
                     'instructions' => $item->instructions,
@@ -370,6 +370,7 @@ final class PrescriptionFlow
 
     private function recalculate(PrescriptionItem $item, Prescription $prescription): void
     {
+        $item->concentration = $item->medication?->concentration;
         $item->calculation = $this->calculation((float) $item->dose_amount, $item->dose_unit, $prescription->weight_kg === null ? null : (float) $prescription->weight_kg);
         $item->save();
     }
@@ -416,9 +417,11 @@ final class PrescriptionFlow
     {
         PrescriptionItem::query()->where('prescription_id', $prescription->id)->delete();
         $weight = $prescription->weight_kg === null ? null : (float) $prescription->weight_kg;
+        $concentrations = Medication::query()->whereIn('id', array_column($items, 'medication_id'))->pluck('concentration', 'id');
         foreach ($items as $row) {
             (new PrescriptionItem([
                 'prescription_id' => $prescription->id, 'medication_id' => (string) $row['medication_id'],
+                'concentration' => $concentrations->get((string) $row['medication_id']),
                 'dose_amount' => $row['dose_amount'], 'dose_unit' => (string) $row['dose_unit'], 'route' => (string) $row['route'],
                 'frequency_hours' => $row['frequency_hours'] ?? null, 'duration_days' => $row['duration_days'] ?? null,
                 'quantity' => $row['quantity'] ?? null, 'quantity_unit' => $row['quantity_unit'] ?? null,

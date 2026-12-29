@@ -22,8 +22,8 @@ class TreatmentPlanRequest extends FormRequest
             ...($creating ? [
                 'patient_id' => ['required', 'string'],
                 'encounter_id' => ['nullable', 'string'],
-                'prescription_id' => ['nullable', 'string'],
             ] : ['lock_version' => ['required', 'integer', 'min:0']]),
+            'prescription_id' => ['nullable', 'string'],
             'title' => ['required', 'string', 'min:3', 'max:160'],
             'instructions' => ['nullable', 'string', 'max:2000'],
             'starts_on' => ['required', 'date_format:Y-m-d'],

@@ -26,6 +26,8 @@ class TreatmentPlanResource
             'transitions' => array_map(fn (TreatmentStatus $next): string => $next->value, $plan->status->allowedTransitions()),
             'prescription_id' => $plan->prescription_id,
             'prescription_code' => $plan->prescription?->code,
+            'prescription_status_label' => $plan->prescription?->status->label(),
+            'prescription_medications' => $plan->prescription === null ? [] : $plan->prescription->items->map(fn ($item): ?string => $item->medication?->name)->filter()->values()->all(),
             'author' => $plan->author?->name,
             'lock_version' => $plan->lock_version,
             'events' => $plan->events->map(fn (TreatmentPlanEvent $event): array => [

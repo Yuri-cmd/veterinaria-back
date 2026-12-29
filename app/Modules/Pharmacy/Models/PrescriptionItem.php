@@ -23,9 +23,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $quantity
  * @property string|null $quantity_unit
  * @property string|null $instructions
+ * @property string|null $concentration
  * @property array<string, mixed>|null $calculation
  */
-#[Fillable(['prescription_id', 'medication_id', 'dose_amount', 'dose_unit', 'route', 'frequency_hours', 'duration_days', 'quantity', 'quantity_unit', 'instructions', 'calculation'])]
+#[Fillable(['prescription_id', 'medication_id', 'concentration', 'dose_amount', 'dose_unit', 'route', 'frequency_hours', 'duration_days', 'quantity', 'quantity_unit', 'instructions', 'calculation'])]
 class PrescriptionItem extends Model
 {
     use Auditable, BelongsToOrganization, HasUlids;

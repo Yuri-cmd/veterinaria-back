@@ -45,3 +45,23 @@ it('un plan que empieza más adelante queda pendiente y recepción no lo ve ni l
     $this->getJson("/api/v1/pharmacy/treatment-plans?patient_id={$paciente}")->assertForbidden();
     $this->postJson('/api/v1/pharmacy/treatment-plans', plan($paciente))->assertForbidden();
 });
+
+it('enlaza solo recetas emitidas, y la receta conserva la concentración con que se hizo', function (): void {
+    [, $paciente, $vet, $receta] = recetaEmitida($this);
+    $this->actingAs($vet);
+    $url = '/api/v1/pharmacy/treatment-plans';
+
+    $creado = $this->postJson($url, plan($paciente, ['prescription_id' => $receta['id']]))->assertCreated()
+        ->assertJsonPath('data.prescription_code', $receta['code'])->json('data');
+    $borrador = $this->postJson('/api/v1/pharmacy/prescriptions', ['patient_id' => $paciente, 'items' => [lineaDeAmoxicilina()]])->assertCreated()->json('data');
+    $this->postJson($url, plan($paciente, ['prescription_id' => $borrador['id']]))->assertStatus(422);
+
+    $antes = $receta['items'][0]['concentration'];
+    DB::table('medications')->update(['concentration' => '999 mg']);
+    expect($antes)->not->toBeNull()
+        ->and($this->getJson("/api/v1/pharmacy/prescriptions/{$receta['id']}")->json('data.items.0.concentration'))->toBe($antes);
+
+    $this->postJson("/api/v1/pharmacy/prescriptions/{$receta['id']}/void", ['reason' => 'Cambio de antibiótico'])->assertOk();
+    $this->patchJson("{$url}/{$creado['id']}", ['title' => 'Reposo', 'starts_on' => '2026-01-05', 'prescription_id' => $receta['id'], 'lock_version' => 0])
+        ->assertOk()->assertJsonPath('data.prescription_status_label', 'Anulada');
+});
