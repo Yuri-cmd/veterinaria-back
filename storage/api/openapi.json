@@ -2545,6 +2545,336 @@
                 }
             }
         },
+        "/pharmacy/reactions": {
+            "get": {
+                "operationId": "pharmacy.reactions.index",
+                "tags": [
+                    "AdverseReaction"
+                ],
+                "parameters": [
+                    {
+                        "name": "patient_id",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "medication": {
+                                                        "type": "string"
+                                                    },
+                                                    "active_ingredient": {
+                                                        "type": "string"
+                                                    },
+                                                    "severity": {
+                                                        "type": "string"
+                                                    },
+                                                    "severity_label": {
+                                                        "type": "string"
+                                                    },
+                                                    "description": {
+                                                        "type": "string"
+                                                    },
+                                                    "occurred_on": {
+                                                        "type": "string"
+                                                    },
+                                                    "recorded_by": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "voided_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "void_reason": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "medication",
+                                                    "active_ingredient",
+                                                    "severity",
+                                                    "severity_label",
+                                                    "description",
+                                                    "occurred_on",
+                                                    "recorded_by",
+                                                    "voided_at",
+                                                    "void_reason"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "pharmacy.reactions.store",
+                "tags": [
+                    "AdverseReaction"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AdverseReactionRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "medication": {
+                                                    "type": "string"
+                                                },
+                                                "active_ingredient": {
+                                                    "type": "string"
+                                                },
+                                                "severity": {
+                                                    "type": "string"
+                                                },
+                                                "severity_label": {
+                                                    "type": "string"
+                                                },
+                                                "description": {
+                                                    "type": "string"
+                                                },
+                                                "occurred_on": {
+                                                    "type": "string"
+                                                },
+                                                "recorded_by": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "voided_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "void_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "medication",
+                                                "active_ingredient",
+                                                "severity",
+                                                "severity_label",
+                                                "description",
+                                                "occurred_on",
+                                                "recorded_by",
+                                                "voided_at",
+                                                "void_reason"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pharmacy/reactions/{reaction}/void": {
+            "post": {
+                "operationId": "pharmacy.reactions.void",
+                "tags": [
+                    "AdverseReaction"
+                ],
+                "parameters": [
+                    {
+                        "name": "reaction",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "reason": {
+                                        "type": "string",
+                                        "minLength": 5,
+                                        "maxLength": 200
+                                    }
+                                },
+                                "required": [
+                                    "reason"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "medication": {
+                                                    "type": "string"
+                                                },
+                                                "active_ingredient": {
+                                                    "type": "string"
+                                                },
+                                                "severity": {
+                                                    "type": "string"
+                                                },
+                                                "severity_label": {
+                                                    "type": "string"
+                                                },
+                                                "description": {
+                                                    "type": "string"
+                                                },
+                                                "occurred_on": {
+                                                    "type": "string"
+                                                },
+                                                "recorded_by": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "voided_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "void_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "medication",
+                                                "active_ingredient",
+                                                "severity",
+                                                "severity_label",
+                                                "description",
+                                                "occurred_on",
+                                                "recorded_by",
+                                                "voided_at",
+                                                "void_reason"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/scheduling/appointments": {
             "get": {
                 "operationId": "scheduling.appointments.index",
@@ -13238,6 +13568,9 @@
                                                 "weight_stale": {
                                                     "type": "boolean"
                                                 },
+                                                "reactions": {
+                                                    "type": "string"
+                                                },
                                                 "limits": {
                                                     "type": "array",
                                                     "items": {
@@ -13272,6 +13605,7 @@
                                                 "weight_kg",
                                                 "weight_measured_at",
                                                 "weight_stale",
+                                                "reactions",
                                                 "limits"
                                             ]
                                         }
@@ -17505,6 +17839,65 @@
                                                         ]
                                                     }
                                                 },
+                                                "adverse_reactions": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "medication": {
+                                                                "type": "string"
+                                                            },
+                                                            "active_ingredient": {
+                                                                "type": "string"
+                                                            },
+                                                            "severity": {
+                                                                "type": "string"
+                                                            },
+                                                            "severity_label": {
+                                                                "type": "string"
+                                                            },
+                                                            "description": {
+                                                                "type": "string"
+                                                            },
+                                                            "occurred_on": {
+                                                                "type": "string"
+                                                            },
+                                                            "recorded_by": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "voided_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "void_reason": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "medication",
+                                                            "active_ingredient",
+                                                            "severity",
+                                                            "severity_label",
+                                                            "description",
+                                                            "occurred_on",
+                                                            "recorded_by",
+                                                            "voided_at",
+                                                            "void_reason"
+                                                        ]
+                                                    }
+                                                },
                                                 "prescriptions": {
                                                     "type": "array",
                                                     "items": {
@@ -17724,6 +18117,7 @@
                                                 "staff_options",
                                                 "latest_vitals",
                                                 "active_medications",
+                                                "adverse_reactions",
                                                 "prescriptions",
                                                 "weights",
                                                 "encounters"
@@ -18803,6 +19197,22 @@
                                                                                 "code",
                                                                                 "message"
                                                                             ]
+                                                                        },
+                                                                        {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "code": {
+                                                                                    "type": "string",
+                                                                                    "const": "previous_reaction"
+                                                                                },
+                                                                                "message": {
+                                                                                    "type": "string"
+                                                                                }
+                                                                            },
+                                                                            "required": [
+                                                                                "code",
+                                                                                "message"
+                                                                            ]
                                                                         }
                                                                     ]
                                                                 }
@@ -19051,6 +19461,22 @@
                                                                     "code",
                                                                     "message"
                                                                 ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "previous_reaction"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
                                                             }
                                                         ]
                                                     }
@@ -19281,6 +19707,22 @@
                                                                     "code": {
                                                                         "type": "string",
                                                                         "const": "weight_stale"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "previous_reaction"
                                                                     },
                                                                     "message": {
                                                                         "type": "string"
@@ -19528,6 +19970,22 @@
                                                                     "code": {
                                                                         "type": "string",
                                                                         "const": "weight_stale"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "previous_reaction"
                                                                     },
                                                                     "message": {
                                                                         "type": "string"
@@ -19819,6 +20277,22 @@
                                                                     "code",
                                                                     "message"
                                                                 ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "previous_reaction"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
                                                             }
                                                         ]
                                                     }
@@ -20052,6 +20526,22 @@
                                                                     "code": {
                                                                         "type": "string",
                                                                         "const": "weight_stale"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "previous_reaction"
                                                                     },
                                                                     "message": {
                                                                         "type": "string"
@@ -25613,6 +26103,52 @@
                 ],
                 "title": "AdmissionStatus"
             },
+            "AdverseReactionRequest": {
+                "type": "object",
+                "properties": {
+                    "patient_id": {
+                        "type": "string"
+                    },
+                    "medication_id": {
+                        "type": "string"
+                    },
+                    "prescription_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "severity": {
+                        "type": "string",
+                        "enum": [
+                            "mild",
+                            "moderate",
+                            "severe",
+                            "life_threatening"
+                        ]
+                    },
+                    "description": {
+                        "type": "string",
+                        "minLength": 5,
+                        "maxLength": 1000
+                    },
+                    "occurred_on": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "also_allergy": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "patient_id",
+                    "medication_id",
+                    "severity",
+                    "description",
+                    "occurred_on"
+                ],
+                "title": "AdverseReactionRequest"
+            },
             "AlertResource": {
                 "type": "object",
                 "properties": {
@@ -27288,8 +27824,17 @@
                     },
                     "form": {
                         "type": "string",
-                        "minLength": 3,
-                        "maxLength": 40
+                        "enum": [
+                            "tablet",
+                            "capsule",
+                            "oral_suspension",
+                            "oral_solution",
+                            "injectable",
+                            "topical",
+                            "ophthalmic",
+                            "otic",
+                            "other"
+                        ]
                     },
                     "concentration": {
                         "type": [

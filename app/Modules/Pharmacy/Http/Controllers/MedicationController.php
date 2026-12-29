@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Patients\Application\Actions\SavePatientBackground;
 use App\Modules\Patients\Models\Patient;
 use App\Modules\Patients\Models\PatientWeight;
+use App\Modules\Pharmacy\Application\AdverseReactions;
 use App\Modules\Pharmacy\Domain\Dosage;
 use App\Modules\Pharmacy\Http\Requests\MedicationRequest;
 use App\Modules\Pharmacy\Http\Resources\PrescriptionResource;
@@ -28,7 +29,7 @@ class MedicationController extends Controller
     }
 
     /** Lo que la calculadora de la receta necesita del paciente: último peso y máximos de su especie. */
-    public function doseContext(Request $request): JsonResponse
+    public function doseContext(Request $request, AdverseReactions $reactions): JsonResponse
     {
         $request->validate(['patient_id' => ['required', 'string']]);
         $patient = Patient::query()->findOrFail($request->string('patient_id')->toString());
@@ -39,6 +40,7 @@ class MedicationController extends Controller
             'weight_kg' => $weight === null ? null : (float) $weight->weight_kg,
             'weight_measured_at' => $weight?->measured_at->toIso8601String(),
             'weight_stale' => $weight !== null && $weight->measured_at->lt(CarbonImmutable::now('UTC')->subDays($staleDays)),
+            'reactions' => (object) $reactions->warningsFor($patient->id, Medication::query()->where('is_active', true)->get()),
             'limits' => MedicationDoseLimit::query()->where('species', $patient->species)->get()->map(fn (MedicationDoseLimit $limit): array => [
                 'medication_id' => $limit->medication_id,
                 'unit' => $limit->unit,

@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Pharmacy\Http\Controllers\AdverseReactionController;
 use App\Modules\Pharmacy\Http\Controllers\MedicationController;
 use App\Modules\Pharmacy\Http\Controllers\PrescriptionController;
 use App\Modules\Pharmacy\Http\Controllers\TreatmentController;
@@ -13,6 +14,10 @@ Route::prefix('pharmacy')->name('pharmacy.')->middleware(['auth:sanctum', 'tenan
     Route::patch('medications/{medication}', [MedicationController::class, 'update'])->middleware('can:pharmacy.medication.manage')->name('medications.update');
 
     Route::put('medications/{medication}/dose-limits', [MedicationController::class, 'limits'])->middleware('can:pharmacy.medication.manage')->name('medications.limits');
+
+    Route::get('reactions', [AdverseReactionController::class, 'index'])->middleware('can:clinical.encounter.view')->name('reactions.index');
+    Route::post('reactions', [AdverseReactionController::class, 'store'])->middleware('can:clinical.medication.administer')->name('reactions.store');
+    Route::post('reactions/{reaction}/void', [AdverseReactionController::class, 'void'])->middleware('can:clinical.medication.administer')->name('reactions.void');
 
     Route::get('prescriptions', [PrescriptionController::class, 'index'])->middleware('can:clinical.encounter.view')->name('prescriptions.index');
     Route::get('prescriptions/{prescription}', [PrescriptionController::class, 'show'])->middleware('can:clinical.encounter.view')->name('prescriptions.show');

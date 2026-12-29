@@ -15,6 +15,8 @@ use App\Modules\Clinical\Models\EncounterDiagnosis;
 use App\Modules\Patients\Models\Patient;
 use App\Modules\Patients\Models\PatientWeight;
 use App\Modules\Pharmacy\Domain\PrescriptionStatus;
+use App\Modules\Pharmacy\Http\Resources\AdverseReactionResource;
+use App\Modules\Pharmacy\Models\AdverseReaction;
 use App\Modules\Pharmacy\Models\MedicationAdministration;
 use App\Modules\Pharmacy\Models\Prescription;
 use App\Modules\Scheduling\Application\ClinicTime;
@@ -68,6 +70,8 @@ class PatientHistoryController extends Controller
             'staff_options' => $staffOptions,
             'latest_vitals' => $latest === null ? null : EncounterResource::vitalShape($latest),
             'active_medications' => $this->activeMedications($found->id),
+            'adverse_reactions' => AdverseReaction::query()->with(['medication', 'recorder'])->where('patient_id', $found->id)->orderByDesc('occurred_on')->limit(50)->get()
+                ->map(fn (AdverseReaction $row): array => AdverseReactionResource::shape($row))->all(),
             'prescriptions' => $this->prescriptionEvents($request, $found->id),
             'weights' => $weights->map(fn (PatientWeight $weight): array => ['id' => $weight->id, 'measured_at' => $weight->measured_at->toIso8601String(), 'weight_kg' => (float) $weight->weight_kg])->all(),
             'encounters' => $encounters->map(fn (Encounter $encounter): array => [

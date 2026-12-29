@@ -13,6 +13,7 @@ use App\Modules\Patients\Models\PatientAllergy;
 use App\Modules\Patients\Models\PatientWeight;
 use App\Modules\Pharmacy\Domain\Dosage;
 use App\Modules\Pharmacy\Domain\PrescriptionStatus;
+use App\Modules\Pharmacy\Domain\Substance;
 use App\Modules\Pharmacy\Models\AllergyOverride;
 use App\Modules\Pharmacy\Models\Medication;
 use App\Modules\Pharmacy\Models\MedicationDoseLimit;
@@ -32,9 +33,6 @@ use Illuminate\Validation\ValidationException;
 final class PrescriptionFlow
 {
     private const MAX_ITEMS = 15;
-
-    /** Largo mínimo del principio activo para buscar coincidencias parciales con una alergia. */
-    private const MIN_MATCH = 4;
 
     public function __construct(
         private readonly Sequences $sequences,
@@ -222,6 +220,10 @@ final class PrescriptionFlow
                 $warnings[] = ['code' => 'weight_stale', 'message' => "El último peso tiene más de {$days} días ({$prescription->weight_measured_at->format('d/m/Y')}). Conviene pesar de nuevo."];
             }
         }
+        $previous = app(AdverseReactions::class)->warningsFor($prescription->patient_id, $items->pluck('medication')->filter()->all());
+        foreach ($previous as $message) {
+            $warnings[] = ['code' => 'previous_reaction', 'message' => $message];
+        }
         $species = Patient::query()->whereKey($prescription->patient_id)->value('species');
         $limits = MedicationDoseLimit::query()->where('species', $species)->whereIn('medication_id', $items->pluck('medication_id'))->get()->keyBy('medication_id');
         $weight = $prescription->weight_kg === null ? null : (float) $prescription->weight_kg;
@@ -285,7 +287,7 @@ final class PrescriptionFlow
                 continue;
             }
             foreach ($allergies as $allergy) {
-                if ($this->matches($medication->active_ingredient_key, $allergy->substance_key)) {
+                if (Substance::matches($medication->active_ingredient_key, $allergy->substance_key)) {
                     $found[] = [
                         'medication_id' => $medication->id, 'medication' => $medication->name, 'allergy_id' => $allergy->id,
                         'substance' => $allergy->substance, 'severity' => $allergy->severity,
@@ -295,19 +297,6 @@ final class PrescriptionFlow
         }
 
         return $found;
-    }
-
-    private function matches(string $ingredientKey, string $allergyKey): bool
-    {
-        if ($ingredientKey === '' || $allergyKey === '') {
-            return false;
-        }
-        if ($ingredientKey === $allergyKey) {
-            return true;
-        }
-
-        return (strlen($allergyKey) >= self::MIN_MATCH && str_contains($ingredientKey, $allergyKey))
-            || (strlen($ingredientKey) >= self::MIN_MATCH && str_contains($allergyKey, $ingredientKey));
     }
 
     /**
