@@ -63,6 +63,10 @@ final class EncounterResource
             'restricted_note' => $canSeeRestricted ? $encounter->restricted_note : null,
             'has_restricted_note' => $encounter->restricted_note !== null,
             'closing_summary' => $encounter->closing_summary,
+            'copied' => $encounter->copied_fields === null ? null : [
+                'code' => Encounter::query()->whereKey($encounter->copied_from_id)->value('code'),
+                'fields' => $encounter->copied_fields,
+            ],
             'addenda' => $encounter->addenda->map(fn (EncounterAddendum $addendum): array => [
                 'id' => $addendum->id,
                 'reason' => $addendum->reason,

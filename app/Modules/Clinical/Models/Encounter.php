@@ -44,6 +44,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $plan
  * @property string|null $restricted_note
  * @property string|null $closing_summary
+ * @property string|null $copied_from_id
+ * @property list<string>|null $copied_fields
  * @property CarbonImmutable|null $closed_at
  * @property string|null $closed_by
  * @property string|null $created_by
@@ -52,7 +54,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable([
     'code', 'patient_id', 'client_id', 'admission_id', 'appointment_id', 'staff_id', 'kind', 'status', 'occurred_at', 'recorded_at', 'is_late', 'late_reason',
     'reason', 'reported_by', 'an_onset', 'an_evolution', 'an_symptoms', 'an_diet', 'an_water', 'an_elimination', 'an_behavior', 'an_exposure', 'an_previous_meds',
-    'assessment', 'severity', 'prognosis', 'plan', 'restricted_note', 'closing_summary', 'closed_at', 'closed_by', 'created_by',
+    'assessment', 'severity', 'prognosis', 'plan', 'restricted_note', 'closing_summary', 'closed_at', 'closed_by', 'created_by', 'copied_from_id', 'copied_fields',
 ])]
 class Encounter extends Model
 {
@@ -133,6 +135,7 @@ class Encounter extends Model
     protected function casts(): array
     {
         return [
+            'copied_fields' => 'array',
             'kind' => EncounterKind::class,
             'status' => EncounterStatus::class,
             'occurred_at' => 'immutable_datetime',

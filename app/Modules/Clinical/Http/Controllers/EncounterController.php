@@ -67,6 +67,11 @@ class EncounterController extends Controller
         return response()->json(['data' => EncounterResource::detail($flow->markAllNormal(self::find($encounter), $request->integer('lock_version')))]);
     }
 
+    public function copyPrevious(LockedRequest $request, string $encounter, EncounterFlow $flow): JsonResponse
+    {
+        return response()->json(['data' => EncounterResource::detail($flow->copyPrevious(self::find($encounter), $request->integer('lock_version')))]);
+    }
+
     public function close(CloseEncounterRequest $request, string $encounter, EncounterFlow $flow): JsonResponse
     {
         $closed = $flow->close(self::find($encounter), (string) $request->string('closing_summary'), $request->integer('lock_version'));

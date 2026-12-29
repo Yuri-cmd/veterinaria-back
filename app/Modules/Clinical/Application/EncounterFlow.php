@@ -124,10 +124,19 @@ final class EncounterFlow
         return DB::transaction(function () use ($encounter, $data, $lockVersion, $canWriteRestricted): Encounter {
             $this->assertDraft($encounter);
 
+            $changed = [];
             foreach (self::TEXT_FIELDS as $field) {
                 if (array_key_exists($field, $data)) {
-                    $encounter->setAttribute($field, $this->clean($data[$field]));
+                    $next = $this->clean($data[$field]);
+                    if ($next !== $encounter->getAttribute($field)) {
+                        $changed[] = $field;
+                    }
+                    $encounter->setAttribute($field, $next);
                 }
+            }
+            // Lo que alguien cambió ya no es «copiado».
+            if ($encounter->copied_fields !== null) {
+                $encounter->copied_fields = array_values(array_diff($encounter->copied_fields, $changed)) ?: null;
             }
             if ($canWriteRestricted && array_key_exists('restricted_note', $data)) {
                 $encounter->restricted_note = $this->clean($data['restricted_note']);
@@ -147,6 +156,38 @@ final class EncounterFlow
             foreach ((array) ($data['exam'] ?? []) as $key => $entry) {
                 $this->saveExamItem($encounter, (string) $key, (array) $entry);
             }
+
+            return $this->fresh($encounter);
+        });
+    }
+
+    /**
+     * Trae de la última consulta cerrada del paciente la anamnesis, la evaluación y el plan, solo a los campos vacíos, y
+     * los deja señalados como copiados (R18). El examen, los diagnósticos, los signos y la nota restringida no se copian.
+     */
+    public function copyPrevious(Encounter $encounter, int $lockVersion): Encounter
+    {
+        return DB::transaction(function () use ($encounter, $lockVersion): Encounter {
+            $this->assertDraft($encounter);
+            $previous = Encounter::query()->where('patient_id', $encounter->patient_id)->whereKeyNot($encounter->id)
+                ->where('status', EncounterStatus::Closed->value)->orderByDesc('occurred_at')->first();
+            if ($previous === null) {
+                throw new ApiProblem(422, 'Este paciente no tiene una consulta anterior cerrada.', 'no_previous_encounter');
+            }
+
+            $copied = [];
+            foreach ([...array_keys(EncounterForm::ANAMNESIS), 'assessment', 'plan'] as $field) {
+                if ($encounter->getAttribute($field) === null && $previous->getAttribute($field) !== null) {
+                    $encounter->setAttribute($field, $previous->getAttribute($field));
+                    $copied[] = $field;
+                }
+            }
+            if ($copied === []) {
+                throw new ApiProblem(422, 'No hay nada que copiar: los campos ya están escritos o la consulta anterior los dejó vacíos.', 'nothing_to_copy');
+            }
+            $encounter->copied_from_id = $previous->id;
+            $encounter->copied_fields = array_values(array_unique([...($encounter->copied_fields ?? []), ...$copied]));
+            $encounter->forceFill(['lock_version' => $lockVersion + 1])->saveWithVersion($lockVersion);
 
             return $this->fresh($encounter);
         });
