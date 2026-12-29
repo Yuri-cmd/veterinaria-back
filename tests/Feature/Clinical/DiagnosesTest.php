@@ -195,3 +195,14 @@ it('aislamiento: otra clínica no ve ni usa los diagnósticos ni las consultas a
     $this->patchJson("/api/v1/clinical/diagnoses/{$gastritisAlfa}", ['is_active' => false])->assertForbidden();
     expect(collect($this->getJson('/api/v1/clinical/diagnoses?all=1')->assertOk()->json('data'))->pluck('id')->all())->not->toContain($gastritisAlfa);
 });
+
+it('al reactivar un diagnóstico sustituido deja de apuntar a su reemplazo', function (): void {
+    [$clinica] = clinicaDeConsulta($this);
+    $this->actingAs(personaConRol($clinica, 'directora@alfa.test', 'medical_director'));
+    $crear = fn (string $nombre): string => $this->postJson('/api/v1/clinical/diagnoses', ['name' => $nombre, 'classification' => 'digestive', 'risk' => 'low'])->assertCreated()->json('data.id');
+    $viejo = $crear('Cuadro antiguo');
+    $nuevo = $crear('Cuadro nuevo');
+
+    $this->patchJson("/api/v1/clinical/diagnoses/{$viejo}", ['is_active' => false, 'replaced_by' => $nuevo])->assertOk()->assertJsonPath('data.replaced_by', $nuevo);
+    $this->patchJson("/api/v1/clinical/diagnoses/{$viejo}", ['is_active' => true])->assertOk()->assertJsonPath('data.replaced_by', null)->assertJsonPath('data.is_active', true);
+});

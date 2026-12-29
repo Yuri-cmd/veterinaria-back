@@ -136,6 +136,9 @@ class DiagnosisController extends Controller
         unset($fields['replaced_by']);
         if (! empty($data['replaced_by'])) {
             $fields['replaced_by'] = $data['replaced_by'];
+        } elseif (($data['is_active'] ?? null) === true) {
+            // Al reactivarlo deja de estar sustituido.
+            $fields['replaced_by'] = null;
         }
 
         return $fields;
