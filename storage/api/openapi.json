@@ -8473,6 +8473,1677 @@
                 }
             }
         },
+        "/documents/records": {
+            "get": {
+                "operationId": "documents.records.index",
+                "tags": [
+                    "Document"
+                ],
+                "parameters": [
+                    {
+                        "name": "patient_id",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 26
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "patient": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "code": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name",
+                                                        "code"
+                                                    ]
+                                                },
+                                                "signers": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "client_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "relationship": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "client_id",
+                                                            "name",
+                                                            "relationship"
+                                                        ]
+                                                    }
+                                                },
+                                                "documents": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "code": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "title": {
+                                                                "type": "string"
+                                                            },
+                                                            "body": {
+                                                                "type": "string"
+                                                            },
+                                                            "status": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "draft",
+                                                                    "issued",
+                                                                    "signed",
+                                                                    "void",
+                                                                    "superseded"
+                                                                ]
+                                                            },
+                                                            "status_label": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "Borrador",
+                                                                    "Emitido",
+                                                                    "Firmado",
+                                                                    "Anulado",
+                                                                    "Sustituido"
+                                                                ]
+                                                            },
+                                                            "category": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "consent",
+                                                                    "report",
+                                                                    "certificate",
+                                                                    "other"
+                                                                ]
+                                                            },
+                                                            "requires_signature": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "template_version": {
+                                                                "type": "integer"
+                                                            },
+                                                            "patient_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "replaces_id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "content_hash": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "issued_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "voided_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "void_reason": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "created_at": {
+                                                                "type": "string"
+                                                            },
+                                                            "lock_version": {
+                                                                "type": "integer"
+                                                            },
+                                                            "signature": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "signer_name": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "signer_document": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "relationship": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "signed_at": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "image": {
+                                                                        "type": "null"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "signer_name",
+                                                                    "signer_document",
+                                                                    "relationship",
+                                                                    "signed_at",
+                                                                    "image"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "code",
+                                                            "title",
+                                                            "body",
+                                                            "status",
+                                                            "status_label",
+                                                            "category",
+                                                            "requires_signature",
+                                                            "template_version",
+                                                            "patient_id",
+                                                            "replaces_id",
+                                                            "content_hash",
+                                                            "issued_at",
+                                                            "voided_at",
+                                                            "void_reason",
+                                                            "created_at",
+                                                            "lock_version",
+                                                            "signature"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "patient",
+                                                "signers",
+                                                "documents"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "documents.records.store",
+                "tags": [
+                    "Document"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateDocumentRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "code": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "title": {
+                                                    "type": "string"
+                                                },
+                                                "body": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "draft",
+                                                        "issued",
+                                                        "signed",
+                                                        "void",
+                                                        "superseded"
+                                                    ]
+                                                },
+                                                "status_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "Borrador",
+                                                        "Emitido",
+                                                        "Firmado",
+                                                        "Anulado",
+                                                        "Sustituido"
+                                                    ]
+                                                },
+                                                "category": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "consent",
+                                                        "report",
+                                                        "certificate",
+                                                        "other"
+                                                    ]
+                                                },
+                                                "requires_signature": {
+                                                    "type": "boolean"
+                                                },
+                                                "template_version": {
+                                                    "type": "integer"
+                                                },
+                                                "patient_id": {
+                                                    "type": "string"
+                                                },
+                                                "replaces_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "content_hash": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "issued_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "voided_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "void_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "created_at": {
+                                                    "type": "string"
+                                                },
+                                                "lock_version": {
+                                                    "type": "integer"
+                                                },
+                                                "signature": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "signer_name": {
+                                                            "type": "string"
+                                                        },
+                                                        "signer_document": {
+                                                            "type": "string"
+                                                        },
+                                                        "relationship": {
+                                                            "type": "string"
+                                                        },
+                                                        "signed_at": {
+                                                            "type": "string"
+                                                        },
+                                                        "image": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "signer_name",
+                                                        "signer_document",
+                                                        "relationship",
+                                                        "signed_at",
+                                                        "image"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "code",
+                                                "title",
+                                                "body",
+                                                "status",
+                                                "status_label",
+                                                "category",
+                                                "requires_signature",
+                                                "template_version",
+                                                "patient_id",
+                                                "replaces_id",
+                                                "content_hash",
+                                                "issued_at",
+                                                "voided_at",
+                                                "void_reason",
+                                                "created_at",
+                                                "lock_version",
+                                                "signature"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/documents/records/{document}": {
+            "get": {
+                "operationId": "documents.records.show",
+                "tags": [
+                    "Document"
+                ],
+                "parameters": [
+                    {
+                        "name": "document",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "code": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "title": {
+                                                    "type": "string"
+                                                },
+                                                "body": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "draft",
+                                                        "issued",
+                                                        "signed",
+                                                        "void",
+                                                        "superseded"
+                                                    ]
+                                                },
+                                                "status_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "Borrador",
+                                                        "Emitido",
+                                                        "Firmado",
+                                                        "Anulado",
+                                                        "Sustituido"
+                                                    ]
+                                                },
+                                                "category": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "consent",
+                                                        "report",
+                                                        "certificate",
+                                                        "other"
+                                                    ]
+                                                },
+                                                "requires_signature": {
+                                                    "type": "boolean"
+                                                },
+                                                "template_version": {
+                                                    "type": "integer"
+                                                },
+                                                "patient_id": {
+                                                    "type": "string"
+                                                },
+                                                "replaces_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "content_hash": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "issued_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "voided_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "void_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "created_at": {
+                                                    "type": "string"
+                                                },
+                                                "lock_version": {
+                                                    "type": "integer"
+                                                },
+                                                "signature": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "signer_name": {
+                                                            "type": "string"
+                                                        },
+                                                        "signer_document": {
+                                                            "type": "string"
+                                                        },
+                                                        "relationship": {
+                                                            "type": "string"
+                                                        },
+                                                        "signed_at": {
+                                                            "type": "string"
+                                                        },
+                                                        "image": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "signer_name",
+                                                        "signer_document",
+                                                        "relationship",
+                                                        "signed_at",
+                                                        "image"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "code",
+                                                "title",
+                                                "body",
+                                                "status",
+                                                "status_label",
+                                                "category",
+                                                "requires_signature",
+                                                "template_version",
+                                                "patient_id",
+                                                "replaces_id",
+                                                "content_hash",
+                                                "issued_at",
+                                                "voided_at",
+                                                "void_reason",
+                                                "created_at",
+                                                "lock_version",
+                                                "signature"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "documents.records.update",
+                "tags": [
+                    "Document"
+                ],
+                "parameters": [
+                    {
+                        "name": "document",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "body": {
+                                        "type": "string",
+                                        "maxLength": 15000
+                                    },
+                                    "lock_version": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "required": [
+                                    "body",
+                                    "lock_version"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "code": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "title": {
+                                                    "type": "string"
+                                                },
+                                                "body": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "draft",
+                                                        "issued",
+                                                        "signed",
+                                                        "void",
+                                                        "superseded"
+                                                    ]
+                                                },
+                                                "status_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "Borrador",
+                                                        "Emitido",
+                                                        "Firmado",
+                                                        "Anulado",
+                                                        "Sustituido"
+                                                    ]
+                                                },
+                                                "category": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "consent",
+                                                        "report",
+                                                        "certificate",
+                                                        "other"
+                                                    ]
+                                                },
+                                                "requires_signature": {
+                                                    "type": "boolean"
+                                                },
+                                                "template_version": {
+                                                    "type": "integer"
+                                                },
+                                                "patient_id": {
+                                                    "type": "string"
+                                                },
+                                                "replaces_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "content_hash": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "issued_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "voided_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "void_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "created_at": {
+                                                    "type": "string"
+                                                },
+                                                "lock_version": {
+                                                    "type": "integer"
+                                                },
+                                                "signature": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "signer_name": {
+                                                            "type": "string"
+                                                        },
+                                                        "signer_document": {
+                                                            "type": "string"
+                                                        },
+                                                        "relationship": {
+                                                            "type": "string"
+                                                        },
+                                                        "signed_at": {
+                                                            "type": "string"
+                                                        },
+                                                        "image": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "signer_name",
+                                                        "signer_document",
+                                                        "relationship",
+                                                        "signed_at",
+                                                        "image"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "code",
+                                                "title",
+                                                "body",
+                                                "status",
+                                                "status_label",
+                                                "category",
+                                                "requires_signature",
+                                                "template_version",
+                                                "patient_id",
+                                                "replaces_id",
+                                                "content_hash",
+                                                "issued_at",
+                                                "voided_at",
+                                                "void_reason",
+                                                "created_at",
+                                                "lock_version",
+                                                "signature"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "documents.records.destroy",
+                "tags": [
+                    "Document"
+                ],
+                "parameters": [
+                    {
+                        "name": "document",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/documents/records/{document}/issue": {
+            "post": {
+                "operationId": "documents.records.issue",
+                "tags": [
+                    "Document"
+                ],
+                "parameters": [
+                    {
+                        "name": "document",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "lock_version": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "required": [
+                                    "lock_version"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "code": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "title": {
+                                                    "type": "string"
+                                                },
+                                                "body": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "draft",
+                                                        "issued",
+                                                        "signed",
+                                                        "void",
+                                                        "superseded"
+                                                    ]
+                                                },
+                                                "status_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "Borrador",
+                                                        "Emitido",
+                                                        "Firmado",
+                                                        "Anulado",
+                                                        "Sustituido"
+                                                    ]
+                                                },
+                                                "category": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "consent",
+                                                        "report",
+                                                        "certificate",
+                                                        "other"
+                                                    ]
+                                                },
+                                                "requires_signature": {
+                                                    "type": "boolean"
+                                                },
+                                                "template_version": {
+                                                    "type": "integer"
+                                                },
+                                                "patient_id": {
+                                                    "type": "string"
+                                                },
+                                                "replaces_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "content_hash": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "issued_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "voided_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "void_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "created_at": {
+                                                    "type": "string"
+                                                },
+                                                "lock_version": {
+                                                    "type": "integer"
+                                                },
+                                                "signature": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "signer_name": {
+                                                            "type": "string"
+                                                        },
+                                                        "signer_document": {
+                                                            "type": "string"
+                                                        },
+                                                        "relationship": {
+                                                            "type": "string"
+                                                        },
+                                                        "signed_at": {
+                                                            "type": "string"
+                                                        },
+                                                        "image": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "signer_name",
+                                                        "signer_document",
+                                                        "relationship",
+                                                        "signed_at",
+                                                        "image"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "code",
+                                                "title",
+                                                "body",
+                                                "status",
+                                                "status_label",
+                                                "category",
+                                                "requires_signature",
+                                                "template_version",
+                                                "patient_id",
+                                                "replaces_id",
+                                                "content_hash",
+                                                "issued_at",
+                                                "voided_at",
+                                                "void_reason",
+                                                "created_at",
+                                                "lock_version",
+                                                "signature"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/documents/records/{document}/sign": {
+            "post": {
+                "operationId": "documents.records.sign",
+                "tags": [
+                    "Document"
+                ],
+                "parameters": [
+                    {
+                        "name": "document",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SignDocumentRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "code": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "title": {
+                                                    "type": "string"
+                                                },
+                                                "body": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "draft",
+                                                        "issued",
+                                                        "signed",
+                                                        "void",
+                                                        "superseded"
+                                                    ]
+                                                },
+                                                "status_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "Borrador",
+                                                        "Emitido",
+                                                        "Firmado",
+                                                        "Anulado",
+                                                        "Sustituido"
+                                                    ]
+                                                },
+                                                "category": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "consent",
+                                                        "report",
+                                                        "certificate",
+                                                        "other"
+                                                    ]
+                                                },
+                                                "requires_signature": {
+                                                    "type": "boolean"
+                                                },
+                                                "template_version": {
+                                                    "type": "integer"
+                                                },
+                                                "patient_id": {
+                                                    "type": "string"
+                                                },
+                                                "replaces_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "content_hash": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "issued_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "voided_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "void_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "created_at": {
+                                                    "type": "string"
+                                                },
+                                                "lock_version": {
+                                                    "type": "integer"
+                                                },
+                                                "signature": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "signer_name": {
+                                                            "type": "string"
+                                                        },
+                                                        "signer_document": {
+                                                            "type": "string"
+                                                        },
+                                                        "relationship": {
+                                                            "type": "string"
+                                                        },
+                                                        "signed_at": {
+                                                            "type": "string"
+                                                        },
+                                                        "image": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "signer_name",
+                                                        "signer_document",
+                                                        "relationship",
+                                                        "signed_at",
+                                                        "image"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "code",
+                                                "title",
+                                                "body",
+                                                "status",
+                                                "status_label",
+                                                "category",
+                                                "requires_signature",
+                                                "template_version",
+                                                "patient_id",
+                                                "replaces_id",
+                                                "content_hash",
+                                                "issued_at",
+                                                "voided_at",
+                                                "void_reason",
+                                                "created_at",
+                                                "lock_version",
+                                                "signature"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/documents/records/{document}/void": {
+            "post": {
+                "operationId": "documents.records.void",
+                "tags": [
+                    "Document"
+                ],
+                "parameters": [
+                    {
+                        "name": "document",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "reason": {
+                                        "type": "string",
+                                        "minLength": 5,
+                                        "maxLength": 300
+                                    }
+                                },
+                                "required": [
+                                    "reason"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "code": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "title": {
+                                                    "type": "string"
+                                                },
+                                                "body": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "draft",
+                                                        "issued",
+                                                        "signed",
+                                                        "void",
+                                                        "superseded"
+                                                    ]
+                                                },
+                                                "status_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "Borrador",
+                                                        "Emitido",
+                                                        "Firmado",
+                                                        "Anulado",
+                                                        "Sustituido"
+                                                    ]
+                                                },
+                                                "category": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "consent",
+                                                        "report",
+                                                        "certificate",
+                                                        "other"
+                                                    ]
+                                                },
+                                                "requires_signature": {
+                                                    "type": "boolean"
+                                                },
+                                                "template_version": {
+                                                    "type": "integer"
+                                                },
+                                                "patient_id": {
+                                                    "type": "string"
+                                                },
+                                                "replaces_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "content_hash": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "issued_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "voided_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "void_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "created_at": {
+                                                    "type": "string"
+                                                },
+                                                "lock_version": {
+                                                    "type": "integer"
+                                                },
+                                                "signature": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "signer_name": {
+                                                            "type": "string"
+                                                        },
+                                                        "signer_document": {
+                                                            "type": "string"
+                                                        },
+                                                        "relationship": {
+                                                            "type": "string"
+                                                        },
+                                                        "signed_at": {
+                                                            "type": "string"
+                                                        },
+                                                        "image": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "signer_name",
+                                                        "signer_document",
+                                                        "relationship",
+                                                        "signed_at",
+                                                        "image"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "code",
+                                                "title",
+                                                "body",
+                                                "status",
+                                                "status_label",
+                                                "category",
+                                                "requires_signature",
+                                                "template_version",
+                                                "patient_id",
+                                                "replaces_id",
+                                                "content_hash",
+                                                "issued_at",
+                                                "voided_at",
+                                                "void_reason",
+                                                "created_at",
+                                                "lock_version",
+                                                "signature"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/documents/records/{document}/replace": {
+            "post": {
+                "operationId": "documents.records.replace",
+                "tags": [
+                    "Document"
+                ],
+                "parameters": [
+                    {
+                        "name": "document",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "code": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "title": {
+                                                    "type": "string"
+                                                },
+                                                "body": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "draft",
+                                                        "issued",
+                                                        "signed",
+                                                        "void",
+                                                        "superseded"
+                                                    ]
+                                                },
+                                                "status_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "Borrador",
+                                                        "Emitido",
+                                                        "Firmado",
+                                                        "Anulado",
+                                                        "Sustituido"
+                                                    ]
+                                                },
+                                                "category": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "consent",
+                                                        "report",
+                                                        "certificate",
+                                                        "other"
+                                                    ]
+                                                },
+                                                "requires_signature": {
+                                                    "type": "boolean"
+                                                },
+                                                "template_version": {
+                                                    "type": "integer"
+                                                },
+                                                "patient_id": {
+                                                    "type": "string"
+                                                },
+                                                "replaces_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "content_hash": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "issued_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "voided_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "void_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "created_at": {
+                                                    "type": "string"
+                                                },
+                                                "lock_version": {
+                                                    "type": "integer"
+                                                },
+                                                "signature": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "signer_name": {
+                                                            "type": "string"
+                                                        },
+                                                        "signer_document": {
+                                                            "type": "string"
+                                                        },
+                                                        "relationship": {
+                                                            "type": "string"
+                                                        },
+                                                        "signed_at": {
+                                                            "type": "string"
+                                                        },
+                                                        "image": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "signer_name",
+                                                        "signer_document",
+                                                        "relationship",
+                                                        "signed_at",
+                                                        "image"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "code",
+                                                "title",
+                                                "body",
+                                                "status",
+                                                "status_label",
+                                                "category",
+                                                "requires_signature",
+                                                "template_version",
+                                                "patient_id",
+                                                "replaces_id",
+                                                "content_hash",
+                                                "issued_at",
+                                                "voided_at",
+                                                "void_reason",
+                                                "created_at",
+                                                "lock_version",
+                                                "signature"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/clinical/encounter-form": {
             "get": {
                 "operationId": "clinical.encounters.form",
@@ -14588,6 +16259,163 @@
                                                         "note"
                                                     ]
                                                 },
+                                                "active_medications": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "prescription_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "prescription_code": {
+                                                                "type": "string"
+                                                            },
+                                                            "item_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "medication": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "dose_amount": {
+                                                                "type": "number"
+                                                            },
+                                                            "dose_unit": {
+                                                                "type": "string"
+                                                            },
+                                                            "route": {
+                                                                "type": "string"
+                                                            },
+                                                            "frequency_hours": {
+                                                                "type": "string"
+                                                            },
+                                                            "duration_days": {
+                                                                "type": "string"
+                                                            },
+                                                            "prescriber": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "started_at": {
+                                                                "type": "string"
+                                                            },
+                                                            "ends_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "last_administration": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "status": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "status_label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "at": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "status",
+                                                                    "status_label",
+                                                                    "at"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "prescription_id",
+                                                            "prescription_code",
+                                                            "item_id",
+                                                            "medication",
+                                                            "dose_amount",
+                                                            "dose_unit",
+                                                            "route",
+                                                            "frequency_hours",
+                                                            "duration_days",
+                                                            "prescriber",
+                                                            "started_at",
+                                                            "ends_at",
+                                                            "last_administration"
+                                                        ]
+                                                    }
+                                                },
+                                                "prescriptions": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "code": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "version": {
+                                                                "type": "integer"
+                                                            },
+                                                            "status": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "draft",
+                                                                    "issued",
+                                                                    "superseded",
+                                                                    "void"
+                                                                ]
+                                                            },
+                                                            "status_label": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "Borrador",
+                                                                    "Emitida",
+                                                                    "Reemplazada",
+                                                                    "Anulada"
+                                                                ]
+                                                            },
+                                                            "occurred_at": {
+                                                                "type": "string"
+                                                            },
+                                                            "encounter_id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "staff": {
+                                                                "type": "string"
+                                                            },
+                                                            "medications": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string"
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "code",
+                                                            "version",
+                                                            "status",
+                                                            "status_label",
+                                                            "occurred_at",
+                                                            "encounter_id",
+                                                            "staff",
+                                                            "medications"
+                                                        ]
+                                                    }
+                                                },
                                                 "weights": {
                                                     "type": "array",
                                                     "items": {
@@ -14739,6 +16567,8 @@
                                                 "total",
                                                 "staff_options",
                                                 "latest_vitals",
+                                                "active_medications",
+                                                "prescriptions",
                                                 "weights",
                                                 "encounters"
                                             ]
@@ -19925,6 +21755,304 @@
                 }
             }
         },
+        "/documents/templates": {
+            "get": {
+                "operationId": "documents.templates.index",
+                "tags": [
+                    "Template"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "category": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "consent",
+                                                            "report",
+                                                            "certificate",
+                                                            "other"
+                                                        ]
+                                                    },
+                                                    "category_label": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "Consentimiento",
+                                                            "Informe",
+                                                            "Constancia o certificado",
+                                                            "Otro"
+                                                        ]
+                                                    },
+                                                    "requires_signature": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "requires_credential": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "is_active": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "version": {
+                                                        "type": "integer"
+                                                    },
+                                                    "body": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "name",
+                                                    "category",
+                                                    "category_label",
+                                                    "requires_signature",
+                                                    "requires_credential",
+                                                    "is_active",
+                                                    "version",
+                                                    "body"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "documents.templates.store",
+                "tags": [
+                    "Template"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TemplateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "category": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "consent",
+                                                        "report",
+                                                        "certificate",
+                                                        "other"
+                                                    ]
+                                                },
+                                                "category_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "Consentimiento",
+                                                        "Informe",
+                                                        "Constancia o certificado",
+                                                        "Otro"
+                                                    ]
+                                                },
+                                                "requires_signature": {
+                                                    "type": "boolean"
+                                                },
+                                                "requires_credential": {
+                                                    "type": "boolean"
+                                                },
+                                                "is_active": {
+                                                    "type": "boolean"
+                                                },
+                                                "version": {
+                                                    "type": "integer"
+                                                },
+                                                "body": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "category",
+                                                "category_label",
+                                                "requires_signature",
+                                                "requires_credential",
+                                                "is_active",
+                                                "version",
+                                                "body"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/documents/templates/{template}": {
+            "patch": {
+                "operationId": "documents.templates.update",
+                "tags": [
+                    "Template"
+                ],
+                "parameters": [
+                    {
+                        "name": "template",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TemplateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "category": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "consent",
+                                                        "report",
+                                                        "certificate",
+                                                        "other"
+                                                    ]
+                                                },
+                                                "category_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "Consentimiento",
+                                                        "Informe",
+                                                        "Constancia o certificado",
+                                                        "Otro"
+                                                    ]
+                                                },
+                                                "requires_signature": {
+                                                    "type": "boolean"
+                                                },
+                                                "requires_credential": {
+                                                    "type": "boolean"
+                                                },
+                                                "is_active": {
+                                                    "type": "boolean"
+                                                },
+                                                "version": {
+                                                    "type": "integer"
+                                                },
+                                                "body": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "category",
+                                                "category_label",
+                                                "requires_signature",
+                                                "requires_credential",
+                                                "is_active",
+                                                "version",
+                                                "body"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/pharmacy/prescriptions/{prescription}/treatment": {
             "get": {
                 "operationId": "pharmacy.treatment.show",
@@ -23323,6 +25451,31 @@
                 ],
                 "title": "ConfirmPasswordRequest"
             },
+            "CreateDocumentRequest": {
+                "type": "object",
+                "properties": {
+                    "template_id": {
+                        "type": "string",
+                        "maxLength": 26
+                    },
+                    "patient_id": {
+                        "type": "string",
+                        "maxLength": 26
+                    },
+                    "detail": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 5000
+                    }
+                },
+                "required": [
+                    "template_id",
+                    "patient_id"
+                ],
+                "title": "CreateDocumentRequest"
+            },
             "CredentialResource": {
                 "type": "object",
                 "properties": {
@@ -25823,6 +27976,25 @@
                 ],
                 "title": "SetScheduleRequest"
             },
+            "SignDocumentRequest": {
+                "type": "object",
+                "properties": {
+                    "client_id": {
+                        "type": "string",
+                        "maxLength": 26
+                    },
+                    "image": {
+                        "type": "string",
+                        "pattern": "^data:image\\/png;base64,[A-Za-z0-9+\\/=]+$",
+                        "maxLength": 300000
+                    }
+                },
+                "required": [
+                    "client_id",
+                    "image"
+                ],
+                "title": "SignDocumentRequest"
+            },
             "StaffResource": {
                 "type": "object",
                 "properties": {
@@ -26718,6 +28890,47 @@
                 ],
                 "title": "TaskResource"
             },
+            "TemplateCategory": {
+                "type": "string",
+                "enum": [
+                    "consent",
+                    "report",
+                    "certificate",
+                    "other"
+                ],
+                "title": "TemplateCategory"
+            },
+            "TemplateRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 160
+                    },
+                    "category": {
+                        "$ref": "#/components/schemas/TemplateCategory"
+                    },
+                    "body": {
+                        "type": "string",
+                        "maxLength": 10000
+                    },
+                    "requires_signature": {
+                        "type": "boolean"
+                    },
+                    "requires_credential": {
+                        "type": "boolean"
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "name",
+                    "category",
+                    "body"
+                ],
+                "title": "TemplateRequest"
+            },
             "TransitionAdmissionRequest": {
                 "type": "object",
                 "properties": {
@@ -27411,6 +29624,7 @@
                                 "documents.document.create",
                                 "documents.document.sign",
                                 "documents.document.void",
+                                "documents.template.manage",
                                 "admin.users.manage",
                                 "admin.roles.manage",
                                 "admin.catalogs.manage",

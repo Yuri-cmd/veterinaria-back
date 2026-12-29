@@ -8,6 +8,7 @@ use App\Core\Tenancy\TenantContext;
 use App\Models\User;
 use App\Modules\Auth\Application\Actions\SeedOrganizationRoles;
 use App\Modules\Clinical\Application\DefaultDiagnoses;
+use App\Modules\Documents\Application\DefaultTemplates;
 use App\Modules\Organization\Models\Branch;
 use App\Modules\Organization\Models\Organization;
 use App\Modules\Pharmacy\Application\DefaultMedications;
@@ -62,6 +63,7 @@ final class OnboardOrganization
                 app(DefaultServices::class)->seed();
                 app(DefaultDiagnoses::class)->seed();
                 app(DefaultMedications::class)->seed();
+                app(DefaultTemplates::class)->seed();
 
                 $this->registrar->setPermissionsTeamId($organization->id);
                 $admin->assignRole('clinic_admin');

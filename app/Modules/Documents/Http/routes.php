@@ -1,0 +1,21 @@
+<?php
+
+use App\Modules\Documents\Http\Controllers\DocumentController;
+use App\Modules\Documents\Http\Controllers\TemplateController;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('documents')->name('documents.')->middleware(['auth:sanctum', 'tenant'])->group(function (): void {
+    Route::get('templates', [TemplateController::class, 'index'])->middleware('can:documents.document.create')->name('templates.index');
+    Route::post('templates', [TemplateController::class, 'store'])->middleware('can:documents.template.manage')->name('templates.store');
+    Route::patch('templates/{template}', [TemplateController::class, 'update'])->middleware('can:documents.template.manage')->name('templates.update');
+
+    Route::get('records', [DocumentController::class, 'index'])->middleware('can:documents.document.create')->name('records.index');
+    Route::post('records', [DocumentController::class, 'store'])->middleware('can:documents.document.create')->name('records.store');
+    Route::get('records/{document}', [DocumentController::class, 'show'])->middleware('can:documents.document.create')->name('records.show');
+    Route::patch('records/{document}', [DocumentController::class, 'update'])->middleware('can:documents.document.create')->name('records.update');
+    Route::delete('records/{document}', [DocumentController::class, 'destroy'])->middleware('can:documents.document.create')->name('records.destroy');
+    Route::post('records/{document}/issue', [DocumentController::class, 'issue'])->middleware('can:documents.document.sign')->name('records.issue');
+    Route::post('records/{document}/sign', [DocumentController::class, 'sign'])->middleware('can:documents.document.sign')->name('records.sign');
+    Route::post('records/{document}/void', [DocumentController::class, 'void'])->middleware('can:documents.document.void')->name('records.void');
+    Route::post('records/{document}/replace', [DocumentController::class, 'replace'])->middleware('can:documents.document.create')->name('records.replace');
+});
