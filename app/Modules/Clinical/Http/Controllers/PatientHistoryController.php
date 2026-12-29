@@ -14,6 +14,9 @@ use App\Modules\Clinical\Models\Encounter;
 use App\Modules\Clinical\Models\EncounterDiagnosis;
 use App\Modules\Patients\Models\Patient;
 use App\Modules\Patients\Models\PatientWeight;
+use App\Modules\Pharmacy\Domain\PrescriptionStatus;
+use App\Modules\Pharmacy\Models\MedicationAdministration;
+use App\Modules\Pharmacy\Models\Prescription;
 use App\Modules\Scheduling\Application\ClinicTime;
 use App\Modules\Staff\Models\Staff;
 use Carbon\CarbonImmutable;
@@ -64,6 +67,7 @@ class PatientHistoryController extends Controller
             'total' => $total,
             'staff_options' => $staffOptions,
             'latest_vitals' => $latest === null ? null : EncounterResource::vitalShape($latest),
+            'active_medications' => $this->activeMedications($found->id),
             'weights' => $weights->map(fn (PatientWeight $weight): array => ['id' => $weight->id, 'measured_at' => $weight->measured_at->toIso8601String(), 'weight_kg' => (float) $weight->weight_kg])->all(),
             'encounters' => $encounters->map(fn (Encounter $encounter): array => [
                 'id' => $encounter->id,
@@ -82,6 +86,57 @@ class PatientHistoryController extends Controller
                 ])->values()->all(),
             ])->all(),
         ]]);
+    }
+
+    /**
+     * Medicación en curso: líneas de recetas emitidas cuya duración aún no termina (o sin duración fija), con su última
+     * toma registrada. Las recetas anuladas o reemplazadas por una versión nueva no cuentan.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function activeMedications(string $patientId): array
+    {
+        $now = CarbonImmutable::now();
+        $prescriptions = Prescription::query()->with(['items.medication', 'prescriber'])
+            ->where('patient_id', $patientId)->where('status', PrescriptionStatus::Issued->value)
+            ->orderByDesc('issued_at')->limit(50)->get();
+
+        $last = MedicationAdministration::query()
+            ->whereIn('prescription_id', $prescriptions->pluck('id'))->whereNull('voided_at')
+            ->orderBy('administered_at')->get()->keyBy('prescription_item_id');
+
+        $rows = [];
+        foreach ($prescriptions as $prescription) {
+            $issuedAt = $prescription->issued_at ?? $prescription->created_at;
+            foreach ($prescription->items as $item) {
+                $endsAt = $item->duration_days === null ? null : $issuedAt->addDays($item->duration_days);
+                if ($endsAt !== null && $endsAt->lessThan($now)) {
+                    continue;
+                }
+                $given = $last->get($item->id);
+                $rows[] = [
+                    'prescription_id' => $prescription->id,
+                    'prescription_code' => $prescription->code,
+                    'item_id' => $item->id,
+                    'medication' => $item->medication?->name,
+                    'dose_amount' => (float) $item->dose_amount,
+                    'dose_unit' => $item->dose_unit,
+                    'route' => $item->route,
+                    'frequency_hours' => $item->frequency_hours,
+                    'duration_days' => $item->duration_days,
+                    'prescriber' => $prescription->prescriber?->full_name,
+                    'started_at' => $issuedAt->toIso8601String(),
+                    'ends_at' => $endsAt?->toIso8601String(),
+                    'last_administration' => $given === null ? null : [
+                        'status' => $given->status->value,
+                        'status_label' => $given->status->label(),
+                        'at' => $given->administered_at->toIso8601String(),
+                    ],
+                ];
+            }
+        }
+
+        return $rows;
     }
 
     /**

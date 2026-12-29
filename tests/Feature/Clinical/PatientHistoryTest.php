@@ -110,3 +110,26 @@ it('aislamiento: otra clínica no ve la historia de un paciente ajeno', function
 
     $this->getJson("/api/v1/clinical/patients/{$paciente}/history")->assertNotFound();
 });
+
+it('muestra la medicación activa con su última toma y deja fuera lo vencido, anulado o sin receta emitida', function (): void {
+    [, $paciente, , $receta] = recetaEmitida($this);
+    $item = $receta['items'][0]['id'];
+
+    $antes = $this->getJson("/api/v1/clinical/patients/{$paciente}/history")->assertOk()->json('data.active_medications');
+    expect($antes)->toHaveCount(1)
+        ->and($antes[0]['medication'])->toBe('Amoxicilina')
+        ->and($antes[0]['prescription_code'])->toBe($receta['code'])
+        ->and($antes[0]['frequency_hours'])->toBe(12)
+        ->and($antes[0]['last_administration'])->toBeNull();
+
+    $this->postJson("/api/v1/pharmacy/prescriptions/{$receta['id']}/administrations", ['prescription_item_id' => $item, 'status' => 'given', 'administered_at' => now()->subMinutes(5)->toIso8601String(), 'dose_amount' => 200, 'dose_unit' => 'mg', 'route' => 'oral'])->assertCreated();
+    $tras = $this->getJson("/api/v1/clinical/patients/{$paciente}/history")->assertOk()->json('data.active_medications');
+    expect($tras[0]['last_administration']['status'])->toBe('given');
+
+    DB::table('prescriptions')->where('id', $receta['id'])->update(['issued_at' => now()->subDays(8)]);
+    expect($this->getJson("/api/v1/clinical/patients/{$paciente}/history")->json('data.active_medications'))->toBe([]);
+
+    DB::table('prescriptions')->where('id', $receta['id'])->update(['issued_at' => now()->subDay()]);
+    $this->postJson("/api/v1/pharmacy/prescriptions/{$receta['id']}/void", ['lock_version' => DB::table('prescriptions')->where('id', $receta['id'])->value('lock_version'), 'reason' => 'Error de dosis'])->assertOk();
+    expect($this->getJson("/api/v1/clinical/patients/{$paciente}/history")->json('data.active_medications'))->toBe([]);
+});
