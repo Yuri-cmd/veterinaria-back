@@ -6,10 +6,14 @@ use App\Core\Catalogs\InCatalog;
 use App\Core\Http\ApiProblem;
 use App\Http\Controllers\Controller;
 use App\Modules\Patients\Application\Actions\SavePatientBackground;
+use App\Modules\Patients\Models\Patient;
+use App\Modules\Patients\Models\PatientWeight;
 use App\Modules\Pharmacy\Domain\Dosage;
 use App\Modules\Pharmacy\Http\Requests\MedicationRequest;
 use App\Modules\Pharmacy\Http\Resources\PrescriptionResource;
 use App\Modules\Pharmacy\Models\Medication;
+use App\Modules\Pharmacy\Models\MedicationDoseLimit;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +25,27 @@ class MedicationController extends Controller
     public function options(): JsonResponse
     {
         return response()->json(['data' => ['dose_units_per_kg' => Dosage::PER_KG, 'dose_units' => Dosage::ABSOLUTE]]);
+    }
+
+    /** Lo que la calculadora de la receta necesita del paciente: último peso y máximos de su especie. */
+    public function doseContext(Request $request): JsonResponse
+    {
+        $request->validate(['patient_id' => ['required', 'string']]);
+        $patient = Patient::query()->findOrFail($request->string('patient_id')->toString());
+        $weight = PatientWeight::query()->where('patient_id', $patient->id)->orderByDesc('measured_at')->first();
+        $staleDays = (int) config('pharmacy.stale_weight_days', 30);
+
+        return response()->json(['data' => [
+            'weight_kg' => $weight === null ? null : (float) $weight->weight_kg,
+            'weight_measured_at' => $weight?->measured_at->toIso8601String(),
+            'weight_stale' => $weight !== null && $weight->measured_at->lt(CarbonImmutable::now('UTC')->subDays($staleDays)),
+            'limits' => MedicationDoseLimit::query()->where('species', $patient->species)->get()->map(fn (MedicationDoseLimit $limit): array => [
+                'medication_id' => $limit->medication_id,
+                'unit' => $limit->unit,
+                'max_per_dose' => (float) $limit->max_per_dose,
+                'max_per_day' => $limit->max_per_day === null ? null : (float) $limit->max_per_day,
+            ])->values()->all(),
+        ]]);
     }
 
     public function index(Request $request): JsonResponse

@@ -12,6 +12,9 @@ final class Dosage
     public const PER_KG = ['mcg_kg', 'mg_kg', 'g_kg', 'ml_kg', 'iu_kg'];
 
     /** @var list<string> */
+    /** Formas farmacéuticas del catálogo. */
+    public const FORMS = ['tablet', 'capsule', 'oral_suspension', 'oral_solution', 'injectable', 'topical', 'ophthalmic', 'otic', 'other'];
+
     public const ABSOLUTE = ['mcg', 'mg', 'g', 'ml', 'iu', 'tablet', 'capsule', 'drop', 'puff', 'ampoule'];
 
     /** @return list<string> */

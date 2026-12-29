@@ -261,6 +261,7 @@ function filasAjenas(array $z = []): array
         'POST documents/records/{document}/sign' => ['POST', "documents/records/{$id('encounter')}/sign", ['client_id' => $id('encounter'), 'image' => 'data:image/png;base64,AAAA'], [403, 404]],
         'POST documents/records/{document}/void' => ['POST', "documents/records/{$id('encounter')}/void", ['reason' => 'Un motivo válido'], [403, 404]],
         'POST documents/records/{document}/replace' => ['POST', "documents/records/{$id('encounter')}/replace", [], [403, 404]],
+        'GET pharmacy/dose-context' => ['GET', "pharmacy/dose-context?patient_id={$id('patient')}", [], [403, 404]],
         'PUT pharmacy/medications/{medication}/dose-limits' => ['PUT', "pharmacy/medications/{$id('encounter')}/dose-limits", ['limits' => []], [403, 404]],
         'PATCH pharmacy/medications/{medication}' => ['PATCH', "pharmacy/medications/{$id('encounter')}", ['is_active' => false], [403, 404]],
         'GET pharmacy/prescriptions/{prescription}' => ['GET', "pharmacy/prescriptions/{$id('encounter')}", [], [403, 404]],

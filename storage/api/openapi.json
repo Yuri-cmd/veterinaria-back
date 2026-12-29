@@ -13195,6 +13195,109 @@
                 }
             }
         },
+        "/pharmacy/dose-context": {
+            "get": {
+                "operationId": "pharmacy.dose.context",
+                "summary": "Lo que la calculadora de la receta necesita del paciente: \u00faltimo peso y m\u00e1ximos de su especie",
+                "tags": [
+                    "Medication"
+                ],
+                "parameters": [
+                    {
+                        "name": "patient_id",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "weight_kg": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "weight_measured_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "weight_stale": {
+                                                    "type": "boolean"
+                                                },
+                                                "limits": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "medication_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "unit": {
+                                                                "type": "string"
+                                                            },
+                                                            "max_per_dose": {
+                                                                "type": "number"
+                                                            },
+                                                            "max_per_day": {
+                                                                "type": [
+                                                                    "number",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "medication_id",
+                                                            "unit",
+                                                            "max_per_dose",
+                                                            "max_per_day"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "weight_kg",
+                                                "weight_measured_at",
+                                                "weight_stale",
+                                                "limits"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/pharmacy/medications": {
             "get": {
                 "operationId": "pharmacy.medications.index",

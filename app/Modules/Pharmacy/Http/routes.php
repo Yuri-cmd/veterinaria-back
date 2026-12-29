@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('pharmacy')->name('pharmacy.')->middleware(['auth:sanctum', 'tenant'])->group(function (): void {
     Route::get('dosage-options', [MedicationController::class, 'options'])->middleware('can:clinical.encounter.view')->name('dosage.options');
+    Route::get('dose-context', [MedicationController::class, 'doseContext'])->middleware('can:clinical.encounter.view')->name('dose.context');
     Route::get('medications', [MedicationController::class, 'index'])->middleware('can:clinical.encounter.view')->name('medications.index');
     Route::post('medications', [MedicationController::class, 'store'])->middleware('can:pharmacy.medication.manage')->name('medications.store');
     Route::patch('medications/{medication}', [MedicationController::class, 'update'])->middleware('can:pharmacy.medication.manage')->name('medications.update');

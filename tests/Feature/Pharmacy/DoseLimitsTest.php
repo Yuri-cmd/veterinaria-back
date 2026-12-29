@@ -52,3 +52,13 @@ it('solo la dirección médica fija máximos, sin especies repetidas ni día men
     $this->putJson($url, ['limits' => [[...$uno, 'species' => 'dragon']]])->assertStatus(422);
     $this->putJson($url, ['limits' => []])->assertOk()->assertJsonPath('data.dose_limits', []);
 });
+
+it('entrega a la calculadora el último peso y los máximos de la especie', function (): void {
+    [$paciente, $medicamento] = conLimite($this, ['unit' => 'mg_kg', 'max_per_dose' => 25]);
+
+    $this->getJson("/api/v1/pharmacy/dose-context?patient_id={$paciente}")->assertOk()
+        ->assertJsonPath('data.weight_kg', 10)
+        ->assertJsonPath('data.weight_stale', false)
+        ->assertJsonPath('data.limits.0.medication_id', $medicamento)
+        ->assertJsonPath('data.limits.0.max_per_dose', 25);
+});
