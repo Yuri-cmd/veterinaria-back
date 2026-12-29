@@ -23635,6 +23635,28 @@
                                                     },
                                                     "body": {
                                                         "type": "string"
+                                                    },
+                                                    "variants": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "branch_id": {
+                                                                    "type": "string"
+                                                                },
+                                                                "version": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "body": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "branch_id",
+                                                                "version",
+                                                                "body"
+                                                            ]
+                                                        }
                                                     }
                                                 },
                                                 "required": [
@@ -23646,7 +23668,8 @@
                                                     "requires_credential",
                                                     "is_active",
                                                     "version",
-                                                    "body"
+                                                    "body",
+                                                    "variants"
                                                 ]
                                             }
                                         }
@@ -23730,6 +23753,28 @@
                                                 },
                                                 "body": {
                                                     "type": "string"
+                                                },
+                                                "variants": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "branch_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "version": {
+                                                                "type": "integer"
+                                                            },
+                                                            "body": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "branch_id",
+                                                            "version",
+                                                            "body"
+                                                        ]
+                                                    }
                                                 }
                                             },
                                             "required": [
@@ -23741,7 +23786,8 @@
                                                 "requires_credential",
                                                 "is_active",
                                                 "version",
-                                                "body"
+                                                "body",
+                                                "variants"
                                             ]
                                         }
                                     },
@@ -23839,6 +23885,28 @@
                                                 },
                                                 "body": {
                                                     "type": "string"
+                                                },
+                                                "variants": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "branch_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "version": {
+                                                                "type": "integer"
+                                                            },
+                                                            "body": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "branch_id",
+                                                            "version",
+                                                            "body"
+                                                        ]
+                                                    }
                                                 }
                                             },
                                             "required": [
@@ -23850,7 +23918,8 @@
                                                 "requires_credential",
                                                 "is_active",
                                                 "version",
-                                                "body"
+                                                "body",
+                                                "variants"
                                             ]
                                         }
                                     },
@@ -23872,6 +23941,278 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/documents/templates/{template}/branches/{branch}": {
+            "put": {
+                "operationId": "documents.templates.branches.save",
+                "summary": "Texto propio de una sede. Guardar otro texto crea una versi\u00f3n; los documentos ya hechos conservan la suya",
+                "tags": [
+                    "Template"
+                ],
+                "parameters": [
+                    {
+                        "name": "template",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "branch",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TemplateBranchRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "category": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "consent",
+                                                        "report",
+                                                        "certificate",
+                                                        "other"
+                                                    ]
+                                                },
+                                                "category_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "Consentimiento",
+                                                        "Informe",
+                                                        "Constancia o certificado",
+                                                        "Otro"
+                                                    ]
+                                                },
+                                                "requires_signature": {
+                                                    "type": "boolean"
+                                                },
+                                                "requires_credential": {
+                                                    "type": "boolean"
+                                                },
+                                                "is_active": {
+                                                    "type": "boolean"
+                                                },
+                                                "version": {
+                                                    "type": "integer"
+                                                },
+                                                "body": {
+                                                    "type": "string"
+                                                },
+                                                "variants": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "branch_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "version": {
+                                                                "type": "integer"
+                                                            },
+                                                            "body": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "branch_id",
+                                                            "version",
+                                                            "body"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "category",
+                                                "category_label",
+                                                "requires_signature",
+                                                "requires_credential",
+                                                "is_active",
+                                                "version",
+                                                "body",
+                                                "variants"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "documents.templates.branches.delete",
+                "tags": [
+                    "Template"
+                ],
+                "parameters": [
+                    {
+                        "name": "template",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "branch",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "category": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "consent",
+                                                        "report",
+                                                        "certificate",
+                                                        "other"
+                                                    ]
+                                                },
+                                                "category_label": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "Consentimiento",
+                                                        "Informe",
+                                                        "Constancia o certificado",
+                                                        "Otro"
+                                                    ]
+                                                },
+                                                "requires_signature": {
+                                                    "type": "boolean"
+                                                },
+                                                "requires_credential": {
+                                                    "type": "boolean"
+                                                },
+                                                "is_active": {
+                                                    "type": "boolean"
+                                                },
+                                                "version": {
+                                                    "type": "integer"
+                                                },
+                                                "body": {
+                                                    "type": "string"
+                                                },
+                                                "variants": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "branch_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "version": {
+                                                                "type": "integer"
+                                                            },
+                                                            "body": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "branch_id",
+                                                            "version",
+                                                            "body"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "category",
+                                                "category_label",
+                                                "requires_signature",
+                                                "requires_credential",
+                                                "is_active",
+                                                "version",
+                                                "body",
+                                                "variants"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
             }
@@ -32207,6 +32548,20 @@
                     "lock_version"
                 ],
                 "title": "TaskResource"
+            },
+            "TemplateBranchRequest": {
+                "type": "object",
+                "description": "Texto propio de una sede para una plantilla.",
+                "properties": {
+                    "body": {
+                        "type": "string",
+                        "maxLength": 10000
+                    }
+                },
+                "required": [
+                    "body"
+                ],
+                "title": "TemplateBranchRequest"
             },
             "TemplateCategory": {
                 "type": "string",

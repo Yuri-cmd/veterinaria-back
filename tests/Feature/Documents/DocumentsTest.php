@@ -84,3 +84,39 @@ it('un certificado clínico exige credencial y los campos pendientes impiden emi
     $borrador = $this->postJson('/api/v1/documents/records', ['patient_id' => $paciente, 'template_id' => plantilla('Certificado de defunción')])->assertCreated()->json('data');
     $this->postJson("/api/v1/documents/records/{$borrador['id']}/issue", ['lock_version' => 0])->assertStatus(422)->assertJsonPath('code', 'credential_required');
 });
+
+it('una sede puede tener su propio texto; las demás siguen con el general y lo ya hecho no cambia', function (): void {
+    [$clinica, $paciente, $vet] = clinicaDeConsulta($this);
+    $id = plantilla('Constancia de atención');
+    $crear = fn (): array => $this->postJson('/api/v1/documents/records', ['patient_id' => $paciente, 'template_id' => $id])->assertCreated()->json('data');
+    $antes = $crear();
+
+    $directora = personaConRol($clinica, 'directora@alfa.test', 'medical_director');
+    $this->actingAs($directora);
+    $url = "/api/v1/documents/templates/{$id}/branches/{$clinica['branch']->id}";
+    $guardada = $this->putJson($url, ['body' => 'Texto de la sede para {{paciente}}.'])->assertOk()->json('data');
+    expect($guardada['variants'])->toHaveCount(1)->and($guardada['variants'][0]['version'])->toBe(2)->and($guardada['body'])->not->toContain('Texto de la sede');
+
+    $this->actingAs($vet);
+    $propia = $crear();
+    expect($propia['body'])->toStartWith('Texto de la sede para ')->and($propia['template_version'])->toBe(2);
+
+    $this->actingAs($directora);
+    // Cambiar el general no toca el texto de la sede ni repite número de versión.
+    $general = $this->patchJson("/api/v1/documents/templates/{$id}", ['body' => 'Texto general nuevo.'])->assertOk()->json('data');
+    expect($general['version'])->toBe(3);
+    $this->actingAs($vet);
+    expect($crear()['body'])->toStartWith('Texto de la sede');
+
+    $this->actingAs($directora);
+    $this->deleteJson($url)->assertOk()->assertJsonPath('data.variants', []);
+    $this->actingAs($vet);
+    expect($crear()['body'])->toBe('Texto general nuevo.');
+    expect($this->getJson("/api/v1/documents/records/{$antes['id']}")->json('data.body'))->toContain('Se deja constancia')
+        ->and($this->getJson("/api/v1/documents/records/{$propia['id']}")->json('data.body'))->toStartWith('Texto de la sede');
+});
+
+it('solo quien administra plantillas cambia el texto de una sede', function (): void {
+    [$clinica] = clinicaDeConsulta($this);
+    $this->putJson('/api/v1/documents/templates/'.plantilla('Constancia de atención')."/branches/{$clinica['branch']->id}", ['body' => 'Otro'])->assertForbidden();
+});

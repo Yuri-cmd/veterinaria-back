@@ -36,6 +36,7 @@ final class DocumentFlow
         private readonly StateMachine $states,
         private readonly ClinicTime $clock,
         private readonly Catalogs $catalogs,
+        private readonly TenantContext $tenant,
     ) {}
 
     public function createDraft(string $templateId, string $patientId, ?string $detail, ?Document $replaces = null): Document
@@ -46,9 +47,11 @@ final class DocumentFlow
         }
         $patient = Patient::query()->findOrFail($patientId);
 
+        $version = $template->versionFor($this->tenant->branchId());
+
         $document = new Document([
-            'template_id' => $template->id, 'template_version' => $template->current_version, 'patient_id' => $patient->id,
-            'title' => $template->name, 'body' => $this->render($template->body(), $patient, trim((string) $detail)),
+            'template_id' => $template->id, 'template_version' => $version, 'patient_id' => $patient->id,
+            'title' => $template->name, 'body' => $this->render($template->body($version), $patient, trim((string) $detail)),
             'status' => DocumentStatus::Draft, 'replaces_id' => $replaces?->id, 'created_by' => Auth::id(),
         ]);
         $document->save();
@@ -63,7 +66,7 @@ final class DocumentFlow
 
         return DB::transaction(function () use ($document): Document {
             $copy = $this->createDraft($document->template_id, $document->patient_id, null, $document);
-            $copy->forceFill(['body' => $document->body])->save();
+            $copy->forceFill(['body' => $document->body, 'template_version' => $document->template_version])->save();
 
             return $copy;
         });
@@ -173,8 +176,8 @@ final class DocumentFlow
     private function render(string $template, Patient $patient, string $detail): string
     {
         $owner = PatientOwner::query()->with('client')->where('patient_id', $patient->id)->where('is_primary', true)->first();
-        $branch = Branch::query()->find(app(TenantContext::class)->branchId());
-        $organization = Organization::query()->find(app(TenantContext::class)->organizationId());
+        $branch = Branch::query()->find($this->tenant->branchId());
+        $organization = Organization::query()->find($this->tenant->organizationId());
         $values = [
             'paciente' => $patient->name,
             'especie' => $this->catalogs->find('species', $patient->species)->name ?? $patient->species,

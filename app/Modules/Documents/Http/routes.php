@@ -15,6 +15,9 @@ Route::prefix('documents')->name('documents.')->middleware(['auth:sanctum', 'ten
     Route::post('templates', [TemplateController::class, 'store'])->middleware('can:documents.template.manage')->name('templates.store');
     Route::patch('templates/{template}', [TemplateController::class, 'update'])->middleware('can:documents.template.manage')->name('templates.update');
 
+    Route::put('templates/{template}/branches/{branch}', [TemplateController::class, 'saveForBranch'])->middleware('can:documents.template.manage')->name('templates.branches.save');
+    Route::delete('templates/{template}/branches/{branch}', [TemplateController::class, 'useGeneral'])->middleware('can:documents.template.manage')->name('templates.branches.delete');
+
     Route::get('records', [DocumentController::class, 'index'])->middleware('can:documents.document.create')->name('records.index');
     Route::post('records', [DocumentController::class, 'store'])->middleware('can:documents.document.create')->name('records.store');
     Route::get('records/{document}', [DocumentController::class, 'show'])->middleware('can:documents.document.create')->name('records.show');

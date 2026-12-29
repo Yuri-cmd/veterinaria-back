@@ -253,6 +253,8 @@ function filasAjenas(array $z = []): array
         'DELETE clinical/templates/{template}' => ['DELETE', "clinical/templates/{$id('encounter')}", [], [403, 404]],
         'GET documents/records' => ['GET', "documents/records?patient_id={$id('patient')}", [], [404]],
         'POST documents/records' => ['POST', 'documents/records', ['patient_id' => $id('patient'), 'template_id' => str_repeat('0', 26)], [404]],
+        'PUT documents/templates/{template}/branches/{branch}' => ['PUT', "documents/templates/{$id('encounter')}/branches/{$id('branch')}", ['body' => 'Texto'], [403, 404]],
+        'DELETE documents/templates/{template}/branches/{branch}' => ['DELETE', "documents/templates/{$id('encounter')}/branches/{$id('branch')}", [], [403, 404]],
         'PATCH documents/templates/{template}' => ['PATCH', "documents/templates/{$id('encounter')}", ['is_active' => false], [403, 404]],
         'GET documents/records/{document}' => ['GET', "documents/records/{$id('encounter')}", [], [403, 404]],
         'PATCH documents/records/{document}' => ['PATCH', "documents/records/{$id('encounter')}", ['body' => 'Intruso', 'lock_version' => 0], [403, 404]],

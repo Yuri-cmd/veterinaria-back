@@ -39,6 +39,28 @@ class DocumentTemplate extends Model
         return $this->hasMany(DocumentTemplateVersion::class, 'template_id');
     }
 
+    /**
+     * @return HasMany<DocumentTemplateVariant, $this>
+     */
+    public function variants(): HasMany
+    {
+        return $this->hasMany(DocumentTemplateVariant::class, 'template_id');
+    }
+
+    /** La versión que usa una sede: la suya si tiene texto propio, si no la general. */
+    public function versionFor(?string $branchId): int
+    {
+        $own = $branchId === null ? null : $this->variants()->where('branch_id', $branchId)->value('current_version');
+
+        return $own === null ? $this->current_version : (int) $own;
+    }
+
+    /** La numeración es una sola para el texto general y los de sede, así cada versión identifica un texto. */
+    public function nextVersion(): int
+    {
+        return (int) $this->versions()->max('version') + 1;
+    }
+
     public function body(?int $version = null): string
     {
         return (string) $this->versions()->where('version', $version ?? $this->current_version)->value('body');

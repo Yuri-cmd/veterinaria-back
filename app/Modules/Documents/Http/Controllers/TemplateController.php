@@ -2,9 +2,13 @@
 
 namespace App\Modules\Documents\Http\Controllers;
 
+use App\Core\Tenancy\TenantContext;
 use App\Http\Controllers\Controller;
+use App\Modules\Documents\Http\Requests\TemplateBranchRequest;
 use App\Modules\Documents\Http\Requests\TemplateRequest;
 use App\Modules\Documents\Models\DocumentTemplate;
+use App\Modules\Documents\Models\DocumentTemplateVariant;
+use App\Modules\Organization\Models\Branch;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -12,6 +16,8 @@ use Illuminate\Support\Facades\DB;
 /** Plantillas de documentos. Cambiar el texto crea una versión; los documentos ya hechos conservan la suya. */
 class TemplateController extends Controller
 {
+    public function __construct(private readonly TenantContext $tenant) {}
+
     public function index(): JsonResponse
     {
         $rows = DocumentTemplate::query()->orderBy('name')->get();
@@ -39,13 +45,53 @@ class TemplateController extends Controller
         DB::transaction(function () use ($row, $data): void {
             $row->fill(array_diff_key($data, ['body' => 1]));
             if (isset($data['body']) && trim((string) $data['body']) !== $row->body()) {
-                $row->current_version++;
+                DocumentTemplate::query()->whereKey($row->id)->lockForUpdate()->first();
+                $row->current_version = $row->nextVersion();
                 $row->versions()->create(['version' => $row->current_version, 'body' => trim((string) $data['body']), 'created_by' => Auth::id()]);
             }
             $row->save();
         });
 
         return response()->json(['data' => $this->shape($row)]);
+    }
+
+    /** Texto propio de una sede. Guardar otro texto crea una versión; los documentos ya hechos conservan la suya. */
+    public function saveForBranch(TemplateBranchRequest $request, string $template, string $branch): JsonResponse
+    {
+        $row = DocumentTemplate::query()->findOrFail($template);
+        $this->assertBranch($branch);
+        $body = trim((string) $request->validated('body'));
+
+        DB::transaction(function () use ($row, $branch, $body): void {
+            DocumentTemplate::query()->whereKey($row->id)->lockForUpdate()->first();
+            $variant = $row->variants()->where('branch_id', $branch)->first();
+            if ($variant !== null && $row->body($variant->current_version) === $body) {
+                return;
+            }
+            $version = $row->nextVersion();
+            $row->versions()->create(['version' => $version, 'body' => $body, 'created_by' => Auth::id()]);
+            $variant === null
+                ? $row->variants()->create(['branch_id' => $branch, 'current_version' => $version])
+                : $variant->update(['current_version' => $version]);
+        });
+
+        return response()->json(['data' => $this->shape($row)]);
+    }
+
+    public function useGeneral(string $template, string $branch): JsonResponse
+    {
+        $row = DocumentTemplate::query()->findOrFail($template);
+        $this->assertBranch($branch);
+        $row->variants()->where('branch_id', $branch)->first()?->delete();
+
+        return response()->json(['data' => $this->shape($row)]);
+    }
+
+    /** La sede debe ser de la clínica y de las que el usuario tiene asignadas. */
+    private function assertBranch(string $branchId): void
+    {
+        $allowed = $this->tenant->allowedBranchIds();
+        abort_unless(Branch::query()->whereKey($branchId)->exists() && ($allowed === null || in_array($branchId, $allowed, true)), 404);
     }
 
     /**
@@ -63,6 +109,9 @@ class TemplateController extends Controller
             'is_active' => $template->is_active,
             'version' => $template->current_version,
             'body' => $template->body(),
+            'variants' => $template->variants()->get()->map(fn (DocumentTemplateVariant $variant): array => [
+                'branch_id' => $variant->branch_id, 'version' => $variant->current_version, 'body' => $template->body($variant->current_version),
+            ])->values()->all(),
         ];
     }
 }
