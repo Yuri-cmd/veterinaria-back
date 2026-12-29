@@ -6,6 +6,9 @@ use App\Core\Audit\Console\VerifyAuditChainCommand;
 use App\Core\Catalogs\CatalogReferences;
 use App\Core\Catalogs\Console\ImportUbigeoCommand;
 use App\Core\Features\Features;
+use App\Core\Files\BasicScanner;
+use App\Core\Files\ClamAvScanner;
+use App\Core\Files\FileScanner;
 use App\Core\Messaging\Models\OutboundMessage;
 use App\Core\Messaging\Outbox;
 use App\Core\Support\SupportAccess;
@@ -52,6 +55,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(SupportAccess::class);
         // Registro global: cada módulo declara al arrancar qué columnas usan cada catálogo.
         $this->app->singleton(CatalogReferences::class);
+        $this->app->bind(FileScanner::class, fn () => config('files.scanner') === 'clamav' ? new ClamAvScanner : new BasicScanner);
         // La bandeja de salida pregunta, antes de cada intento, si el recordatorio sigue teniendo sentido.
         $this->app->resolving(Outbox::class, fn (Outbox $outbox) => $outbox->guard(
             AppointmentReminders::TEMPLATE,

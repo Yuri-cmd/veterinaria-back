@@ -1,10 +1,16 @@
 <?php
 
+use App\Modules\Documents\Http\Controllers\AttachmentController;
 use App\Modules\Documents\Http\Controllers\DocumentController;
 use App\Modules\Documents\Http\Controllers\TemplateController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('documents')->name('documents.')->middleware(['auth:sanctum', 'tenant'])->group(function (): void {
+    Route::get('attachments', [AttachmentController::class, 'index'])->middleware('can:clinical.encounter.view')->name('attachments.index');
+    Route::post('attachments', [AttachmentController::class, 'store'])->middleware('can:clinical.encounter.edit')->name('attachments.store');
+    Route::get('attachments/{attachment}/download', [AttachmentController::class, 'download'])->middleware('can:clinical.encounter.view')->name('attachments.download');
+    Route::post('attachments/{attachment}/void', [AttachmentController::class, 'void'])->middleware('can:clinical.encounter.edit')->name('attachments.void');
+
     Route::get('templates', [TemplateController::class, 'index'])->middleware('can:documents.document.create')->name('templates.index');
     Route::post('templates', [TemplateController::class, 'store'])->middleware('can:documents.template.manage')->name('templates.store');
     Route::patch('templates/{template}', [TemplateController::class, 'update'])->middleware('can:documents.template.manage')->name('templates.update');
