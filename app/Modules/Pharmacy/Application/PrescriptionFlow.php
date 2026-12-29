@@ -15,6 +15,7 @@ use App\Modules\Pharmacy\Domain\Dosage;
 use App\Modules\Pharmacy\Domain\PrescriptionStatus;
 use App\Modules\Pharmacy\Models\AllergyOverride;
 use App\Modules\Pharmacy\Models\Medication;
+use App\Modules\Pharmacy\Models\MedicationDoseLimit;
 use App\Modules\Pharmacy\Models\Prescription;
 use App\Modules\Pharmacy\Models\PrescriptionItem;
 use App\Modules\Staff\Models\Credential;
@@ -221,9 +222,47 @@ final class PrescriptionFlow
                 $warnings[] = ['code' => 'weight_stale', 'message' => "El último peso tiene más de {$days} días ({$prescription->weight_measured_at->format('d/m/Y')}). Conviene pesar de nuevo."];
             }
         }
+        $species = Patient::query()->whereKey($prescription->patient_id)->value('species');
+        $limits = MedicationDoseLimit::query()->where('species', $species)->whereIn('medication_id', $items->pluck('medication_id'))->get()->keyBy('medication_id');
+        $weight = $prescription->weight_kg === null ? null : (float) $prescription->weight_kg;
+        foreach ($items as $item) {
+            $limit = $limits->get($item->medication_id);
+            if ($limit !== null) {
+                $warnings = [...$warnings, ...$this->doseWarnings($item, $limit, $weight)];
+            }
+        }
         foreach ($items as $item) {
             if ($item->medication?->is_controlled === true) {
                 $warnings[] = ['code' => 'controlled', 'message' => "{$item->medication->name} es un medicamento controlado."];
+            }
+        }
+
+        return $warnings;
+    }
+
+    /**
+     * Avisa (no bloquea) cuando la toma o el total del día pasan el máximo que la clínica fijó para la especie (R4).
+     *
+     * @return list<array{code: string, message: string}>
+     */
+    private function doseWarnings(PrescriptionItem $item, MedicationDoseLimit $limit, ?float $weightKg): array
+    {
+        $perDose = Dosage::perKilo((float) $item->dose_amount, $item->dose_unit, $weightKg, $limit->unit);
+        $name = $item->medication->name ?? 'Medicamento';
+        if ($perDose === null) {
+            return [['code' => 'dose_limit_unchecked', 'message' => "{$name}: no se pudo comparar la dosis con el máximo de la especie. Revísala a mano."]];
+        }
+
+        $unit = Dosage::totalUnit($limit->unit).' por kilo';
+        $format = fn (float $value): string => rtrim(rtrim(number_format($value, 3, '.', ''), '0'), '.');
+        $warnings = [];
+        if ($perDose > (float) $limit->max_per_dose + 0.0001) {
+            $warnings[] = ['code' => 'dose_above_limit', 'message' => "{$name}: {$format($perDose)} {$unit} por toma supera el máximo de {$format((float) $limit->max_per_dose)} para la especie."];
+        }
+        if ($limit->max_per_day !== null && $item->frequency_hours !== null) {
+            $daily = $perDose * 24 / $item->frequency_hours;
+            if ($daily > (float) $limit->max_per_day + 0.0001) {
+                $warnings[] = ['code' => 'daily_dose_above_limit', 'message' => "{$name}: {$format($daily)} {$unit} al día supera el máximo diario de {$format((float) $limit->max_per_day)} para la especie."];
             }
         }
 

@@ -5,6 +5,7 @@ namespace App\Modules\Pharmacy\Http\Controllers;
 use App\Core\Audit\AccessLogger;
 use App\Http\Controllers\Controller;
 use App\Modules\Pharmacy\Application\PrescriptionFlow;
+use App\Modules\Pharmacy\Domain\PrescriptionStatus;
 use App\Modules\Pharmacy\Http\Requests\IssuePrescriptionRequest;
 use App\Modules\Pharmacy\Http\Requests\PrescriptionRequest;
 use App\Modules\Pharmacy\Http\Requests\VoidPrescriptionRequest;
@@ -29,7 +30,7 @@ class PrescriptionController extends Controller
             ->orderByDesc('created_at')->limit(100)->get();
         $this->access->record('view', 'prescriptions', (string) $request->query('patient_id'));
 
-        return response()->json(['data' => $rows->map(fn (Prescription $row): array => PrescriptionResource::shape($row))->all()]);
+        return response()->json(['data' => $rows->map(fn (Prescription $row): array => PrescriptionResource::shape($row, $row->status === PrescriptionStatus::Draft ? $this->flow->warnings($row) : []))->all()]);
     }
 
     public function show(string $prescription): JsonResponse

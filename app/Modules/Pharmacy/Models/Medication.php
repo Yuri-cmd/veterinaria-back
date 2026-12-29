@@ -7,6 +7,7 @@ use App\Core\Tenancy\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Medicamento del catálogo de la clínica. `active_ingredient_key` es el principio activo normalizado: con él se
@@ -32,5 +33,13 @@ class Medication extends Model
     protected function casts(): array
     {
         return ['is_controlled' => 'boolean', 'is_active' => 'boolean'];
+    }
+
+    /**
+     * @return HasMany<MedicationDoseLimit, $this>
+     */
+    public function doseLimits(): HasMany
+    {
+        return $this->hasMany(MedicationDoseLimit::class)->orderBy('species');
     }
 }

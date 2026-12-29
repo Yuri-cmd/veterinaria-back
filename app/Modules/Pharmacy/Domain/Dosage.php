@@ -30,4 +30,31 @@ final class Dosage
     {
         return self::isPerKg($unit) ? substr($unit, 0, -3) : $unit;
     }
+
+    /** Cuánto es cada unidad de masa en miligramos. */
+    private const MILLIGRAMS = ['mcg' => 0.001, 'mg' => 1.0, 'g' => 1000.0];
+
+    /**
+     * La dosis por toma expresada en la unidad «por kilo» de un límite, o `null` si no se pueden comparar (por ejemplo,
+     * tabletas contra miligramos) o si falta el peso para una dosis absoluta.
+     */
+    public static function perKilo(float $amount, string $unit, ?float $weightKg, string $limitUnit): ?float
+    {
+        $base = self::totalUnit($unit);
+        $target = self::totalUnit($limitUnit);
+        if (! self::isPerKg($unit)) {
+            if ($weightKg === null || $weightKg <= 0) {
+                return null;
+            }
+            $amount /= $weightKg;
+        }
+        if ($base === $target) {
+            return $amount;
+        }
+        if (! isset(self::MILLIGRAMS[$base], self::MILLIGRAMS[$target])) {
+            return null;
+        }
+
+        return $amount * self::MILLIGRAMS[$base] / self::MILLIGRAMS[$target];
+    }
 }

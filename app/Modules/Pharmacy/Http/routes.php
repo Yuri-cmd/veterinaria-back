@@ -11,6 +11,8 @@ Route::prefix('pharmacy')->name('pharmacy.')->middleware(['auth:sanctum', 'tenan
     Route::post('medications', [MedicationController::class, 'store'])->middleware('can:pharmacy.medication.manage')->name('medications.store');
     Route::patch('medications/{medication}', [MedicationController::class, 'update'])->middleware('can:pharmacy.medication.manage')->name('medications.update');
 
+    Route::put('medications/{medication}/dose-limits', [MedicationController::class, 'limits'])->middleware('can:pharmacy.medication.manage')->name('medications.limits');
+
     Route::get('prescriptions', [PrescriptionController::class, 'index'])->middleware('can:clinical.encounter.view')->name('prescriptions.index');
     Route::get('prescriptions/{prescription}', [PrescriptionController::class, 'show'])->middleware('can:clinical.encounter.view')->name('prescriptions.show');
     Route::post('prescriptions', [PrescriptionController::class, 'store'])->middleware('can:pharmacy.prescription.issue')->name('prescriptions.store');

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Pharmacy\Http\Controllers;
 
+use App\Core\Catalogs\InCatalog;
 use App\Core\Http\ApiProblem;
 use App\Http\Controllers\Controller;
 use App\Modules\Patients\Application\Actions\SavePatientBackground;
@@ -11,6 +12,8 @@ use App\Modules\Pharmacy\Http\Resources\PrescriptionResource;
 use App\Modules\Pharmacy\Models\Medication;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 /** Catálogo de medicamentos de la clínica. */
 class MedicationController extends Controller
@@ -31,7 +34,7 @@ class MedicationController extends Controller
                 $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $search).'%';
                 $query->where(fn ($inner) => $inner->where('name', 'like', $like)->orWhere('active_ingredient', 'like', $like));
             })
-            ->orderBy('name')->limit(200)->get();
+            ->with('doseLimits')->orderBy('name')->limit(200)->get();
 
         return response()->json(['data' => $items->map(PrescriptionResource::medication(...))->all()]);
     }
@@ -54,6 +57,28 @@ class MedicationController extends Controller
         $row->fill($this->fields($data))->save();
 
         return response()->json(['data' => PrescriptionResource::medication($row)]);
+    }
+
+    /** Reemplaza los máximos por especie de un medicamento. */
+    public function limits(Request $request, string $medication): JsonResponse
+    {
+        $row = Medication::query()->findOrFail($medication);
+        $data = $request->validate([
+            'limits' => ['present', 'array', 'max:20'],
+            'limits.*.species' => ['required', 'string', 'distinct', new InCatalog('species')],
+            'limits.*.unit' => ['required', Rule::in(Dosage::PER_KG)],
+            'limits.*.max_per_dose' => ['required', 'numeric', 'gt:0', 'max:1000000'],
+            'limits.*.max_per_day' => ['nullable', 'numeric', 'gte:limits.*.max_per_dose', 'max:1000000'],
+        ], ['limits.*.species.distinct' => 'Hay dos máximos para la misma especie.', 'limits.*.max_per_day.gte' => 'El máximo por día no puede ser menor que el de una toma.']);
+
+        DB::transaction(function () use ($row, $data): void {
+            $row->doseLimits()->get()->each->delete();
+            foreach ($data['limits'] as $limit) {
+                $row->doseLimits()->create($limit);
+            }
+        });
+
+        return response()->json(['data' => PrescriptionResource::medication($row->load('doseLimits'))]);
     }
 
     /**

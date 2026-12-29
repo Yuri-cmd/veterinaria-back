@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
 
         if (User::query()->where('email', 'dev@vms.test')->exists()) {
             $this->devPlatformUser();
+            $this->devMedicalDirector();
             $this->call([DemoInboxSeeder::class, DemoFacilitiesSeeder::class, DemoPatientsSeeder::class]);
 
             return;
@@ -58,7 +59,21 @@ class DatabaseSeeder extends Seeder
         });
 
         $this->devPlatformUser();
+        $this->devMedicalDirector();
         $this->call([DemoInboxSeeder::class, DemoFacilitiesSeeder::class]);
+    }
+
+    /** Dirección médica: confirma diagnósticos y administra el catálogo de medicamentos. Solo en local. */
+    private function devMedicalDirector(): void
+    {
+        if (User::query()->where('email', 'director@vms.test')->exists()) {
+            return;
+        }
+
+        $organizationId = (string) User::query()->where('email', 'dev@vms.test')->value('organization_id');
+        app(TenantContext::class)->runAs($organizationId, function () use ($organizationId): void {
+            $this->devUser($organizationId, 'Luis Paredes', 'director@vms.test', 'medical_director', [Branch::query()->where('code', 'CENTRAL')->firstOrFail()]);
+        });
     }
 
     /** Personal de la plataforma (soporte): sin clínica propia, administra planes y accesos de emergencia. Solo en local. */

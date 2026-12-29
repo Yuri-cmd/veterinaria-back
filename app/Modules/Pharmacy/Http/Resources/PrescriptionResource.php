@@ -75,6 +75,10 @@ final class PrescriptionResource
             'presentation' => $medication->presentation,
             'is_controlled' => $medication->is_controlled,
             'is_active' => $medication->is_active,
+            'dose_limits' => $medication->relationLoaded('doseLimits') ? $medication->doseLimits->map(fn ($limit): array => [
+                'species' => $limit->species, 'unit' => $limit->unit, 'max_per_dose' => (float) $limit->max_per_dose,
+                'max_per_day' => $limit->max_per_day === null ? null : (float) $limit->max_per_day,
+            ])->values()->all() : [],
         ];
     }
 }

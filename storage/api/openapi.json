@@ -13319,6 +13319,35 @@
                                                 },
                                                 "is_active": {
                                                     "type": "boolean"
+                                                },
+                                                "dose_limits": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "species": {
+                                                                "type": "string"
+                                                            },
+                                                            "unit": {
+                                                                "type": "string"
+                                                            },
+                                                            "max_per_dose": {
+                                                                "type": "number"
+                                                            },
+                                                            "max_per_day": {
+                                                                "type": [
+                                                                    "number",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "species",
+                                                            "unit",
+                                                            "max_per_dose",
+                                                            "max_per_day"
+                                                        ]
+                                                    }
                                                 }
                                             },
                                             "required": [
@@ -13329,7 +13358,8 @@
                                                 "concentration",
                                                 "presentation",
                                                 "is_controlled",
-                                                "is_active"
+                                                "is_active",
+                                                "dose_limits"
                                             ]
                                         }
                                     },
@@ -13418,6 +13448,35 @@
                                                 },
                                                 "is_active": {
                                                     "type": "boolean"
+                                                },
+                                                "dose_limits": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "species": {
+                                                                "type": "string"
+                                                            },
+                                                            "unit": {
+                                                                "type": "string"
+                                                            },
+                                                            "max_per_dose": {
+                                                                "type": "number"
+                                                            },
+                                                            "max_per_day": {
+                                                                "type": [
+                                                                    "number",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "species",
+                                                            "unit",
+                                                            "max_per_dose",
+                                                            "max_per_day"
+                                                        ]
+                                                    }
                                                 }
                                             },
                                             "required": [
@@ -13428,7 +13487,8 @@
                                                 "concentration",
                                                 "presentation",
                                                 "is_controlled",
-                                                "is_active"
+                                                "is_active",
+                                                "dose_limits"
                                             ]
                                         }
                                     },
@@ -13450,6 +13510,183 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pharmacy/medications/{medication}/dose-limits": {
+            "put": {
+                "operationId": "pharmacy.medications.limits",
+                "summary": "Reemplaza los m\u00e1ximos por especie de un medicamento",
+                "tags": [
+                    "Medication"
+                ],
+                "parameters": [
+                    {
+                        "name": "medication",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "limits": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "species": {
+                                                    "type": "string"
+                                                },
+                                                "unit": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "mcg_kg",
+                                                        "mg_kg",
+                                                        "g_kg",
+                                                        "ml_kg",
+                                                        "iu_kg"
+                                                    ]
+                                                },
+                                                "max_per_dose": {
+                                                    "type": "number",
+                                                    "maximum": 1000000
+                                                },
+                                                "max_per_day": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ],
+                                                    "maximum": 1000000
+                                                }
+                                            },
+                                            "required": [
+                                                "species",
+                                                "unit",
+                                                "max_per_dose"
+                                            ]
+                                        },
+                                        "maxItems": 20,
+                                        "uniqueItems": true
+                                    }
+                                },
+                                "required": [
+                                    "limits"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "active_ingredient": {
+                                                    "type": "string"
+                                                },
+                                                "form": {
+                                                    "type": "string"
+                                                },
+                                                "concentration": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "presentation": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "is_controlled": {
+                                                    "type": "boolean"
+                                                },
+                                                "is_active": {
+                                                    "type": "boolean"
+                                                },
+                                                "dose_limits": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "species": {
+                                                                "type": "string"
+                                                            },
+                                                            "unit": {
+                                                                "type": "string"
+                                                            },
+                                                            "max_per_dose": {
+                                                                "type": "number"
+                                                            },
+                                                            "max_per_day": {
+                                                                "type": [
+                                                                    "number",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "species",
+                                                            "unit",
+                                                            "max_per_dose",
+                                                            "max_per_day"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "active_ingredient",
+                                                "form",
+                                                "concentration",
+                                                "presentation",
+                                                "is_controlled",
+                                                "is_active",
+                                                "dose_limits"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
             }
@@ -18413,7 +18650,69 @@
                                                         }
                                                     },
                                                     "warnings": {
-                                                        "type": "string"
+                                                        "anyOf": [
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "controlled"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ],
+                                                                "additionalProperties": {
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "code": {
+                                                                                    "type": "string",
+                                                                                    "const": "weight_missing"
+                                                                                },
+                                                                                "message": {
+                                                                                    "type": "string",
+                                                                                    "const": "El paciente no tiene un peso registrado: no se puede calcular la dosis por kilo."
+                                                                                }
+                                                                            },
+                                                                            "required": [
+                                                                                "code",
+                                                                                "message"
+                                                                            ]
+                                                                        },
+                                                                        {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "code": {
+                                                                                    "type": "string",
+                                                                                    "const": "weight_stale"
+                                                                                },
+                                                                                "message": {
+                                                                                    "type": "string"
+                                                                                }
+                                                                            },
+                                                                            "required": [
+                                                                                "code",
+                                                                                "message"
+                                                                            ]
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            },
+                                                            {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string"
+                                                                },
+                                                                "minItems": 0,
+                                                                "maxItems": 0
+                                                            }
+                                                        ]
                                                     }
                                                 },
                                                 "required": [
@@ -18601,8 +18900,21 @@
                                                     }
                                                 },
                                                 "warnings": {
-                                                    "type": "array",
-                                                    "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "code": {
+                                                            "type": "string",
+                                                            "const": "controlled"
+                                                        },
+                                                        "message": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "code",
+                                                        "message"
+                                                    ],
+                                                    "additionalProperties": {
                                                         "anyOf": [
                                                             {
                                                                 "type": "object",
@@ -18627,22 +18939,6 @@
                                                                     "code": {
                                                                         "type": "string",
                                                                         "const": "weight_stale"
-                                                                    },
-                                                                    "message": {
-                                                                        "type": "string"
-                                                                    }
-                                                                },
-                                                                "required": [
-                                                                    "code",
-                                                                    "message"
-                                                                ]
-                                                            },
-                                                            {
-                                                                "type": "object",
-                                                                "properties": {
-                                                                    "code": {
-                                                                        "type": "string",
-                                                                        "const": "controlled"
                                                                     },
                                                                     "message": {
                                                                         "type": "string"
@@ -18843,8 +19139,21 @@
                                                     }
                                                 },
                                                 "warnings": {
-                                                    "type": "array",
-                                                    "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "code": {
+                                                            "type": "string",
+                                                            "const": "controlled"
+                                                        },
+                                                        "message": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "code",
+                                                        "message"
+                                                    ],
+                                                    "additionalProperties": {
                                                         "anyOf": [
                                                             {
                                                                 "type": "object",
@@ -18869,22 +19178,6 @@
                                                                     "code": {
                                                                         "type": "string",
                                                                         "const": "weight_stale"
-                                                                    },
-                                                                    "message": {
-                                                                        "type": "string"
-                                                                    }
-                                                                },
-                                                                "required": [
-                                                                    "code",
-                                                                    "message"
-                                                                ]
-                                                            },
-                                                            {
-                                                                "type": "object",
-                                                                "properties": {
-                                                                    "code": {
-                                                                        "type": "string",
-                                                                        "const": "controlled"
                                                                     },
                                                                     "message": {
                                                                         "type": "string"
@@ -19093,8 +19386,21 @@
                                                     }
                                                 },
                                                 "warnings": {
-                                                    "type": "array",
-                                                    "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "code": {
+                                                            "type": "string",
+                                                            "const": "controlled"
+                                                        },
+                                                        "message": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "code",
+                                                        "message"
+                                                    ],
+                                                    "additionalProperties": {
                                                         "anyOf": [
                                                             {
                                                                 "type": "object",
@@ -19119,22 +19425,6 @@
                                                                     "code": {
                                                                         "type": "string",
                                                                         "const": "weight_stale"
-                                                                    },
-                                                                    "message": {
-                                                                        "type": "string"
-                                                                    }
-                                                                },
-                                                                "required": [
-                                                                    "code",
-                                                                    "message"
-                                                                ]
-                                                            },
-                                                            {
-                                                                "type": "object",
-                                                                "properties": {
-                                                                    "code": {
-                                                                        "type": "string",
-                                                                        "const": "controlled"
                                                                     },
                                                                     "message": {
                                                                         "type": "string"
@@ -19378,8 +19668,21 @@
                                                     }
                                                 },
                                                 "warnings": {
-                                                    "type": "array",
-                                                    "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "code": {
+                                                            "type": "string",
+                                                            "const": "controlled"
+                                                        },
+                                                        "message": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "code",
+                                                        "message"
+                                                    ],
+                                                    "additionalProperties": {
                                                         "anyOf": [
                                                             {
                                                                 "type": "object",
@@ -19404,22 +19707,6 @@
                                                                     "code": {
                                                                         "type": "string",
                                                                         "const": "weight_stale"
-                                                                    },
-                                                                    "message": {
-                                                                        "type": "string"
-                                                                    }
-                                                                },
-                                                                "required": [
-                                                                    "code",
-                                                                    "message"
-                                                                ]
-                                                            },
-                                                            {
-                                                                "type": "object",
-                                                                "properties": {
-                                                                    "code": {
-                                                                        "type": "string",
-                                                                        "const": "controlled"
                                                                     },
                                                                     "message": {
                                                                         "type": "string"
@@ -19623,8 +19910,21 @@
                                                     }
                                                 },
                                                 "warnings": {
-                                                    "type": "array",
-                                                    "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "code": {
+                                                            "type": "string",
+                                                            "const": "controlled"
+                                                        },
+                                                        "message": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "code",
+                                                        "message"
+                                                    ],
+                                                    "additionalProperties": {
                                                         "anyOf": [
                                                             {
                                                                 "type": "object",
@@ -19649,22 +19949,6 @@
                                                                     "code": {
                                                                         "type": "string",
                                                                         "const": "weight_stale"
-                                                                    },
-                                                                    "message": {
-                                                                        "type": "string"
-                                                                    }
-                                                                },
-                                                                "required": [
-                                                                    "code",
-                                                                    "message"
-                                                                ]
-                                                            },
-                                                            {
-                                                                "type": "object",
-                                                                "properties": {
-                                                                    "code": {
-                                                                        "type": "string",
-                                                                        "const": "controlled"
                                                                     },
                                                                     "message": {
                                                                         "type": "string"
