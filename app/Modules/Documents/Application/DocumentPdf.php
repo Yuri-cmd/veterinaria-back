@@ -2,6 +2,7 @@
 
 namespace App\Modules\Documents\Application;
 
+use App\Core\Files\PdfRenderer;
 use App\Core\Http\ApiProblem;
 use App\Modules\Documents\Domain\DocumentStatus;
 use App\Modules\Documents\Models\Document;

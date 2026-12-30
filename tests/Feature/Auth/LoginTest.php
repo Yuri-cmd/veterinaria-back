@@ -59,6 +59,8 @@ it('responde igual con contraseña errónea, correo inexistente y usuario suspen
 });
 
 it('bloquea 1 minuto tras 5 fallos, incluso si luego se envía la contraseña correcta', function (): void {
+    // El segundo no debe cambiar a mitad de la prueba: Retry-After se mide en segundos enteros.
+    $this->freezeSecond();
     User::factory()->create(['email' => 'ana@clinica.test', 'password' => PASSWORD]);
 
     foreach (range(1, 5) as $_) {

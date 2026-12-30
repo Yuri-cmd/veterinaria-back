@@ -27,6 +27,7 @@ final class MergeRecords
         'vital_signs', 'patient_weights', 'patient_history_items', 'patient_allergies', 'patient_alerts',
         'clinical_encounters', 'patient_diagnoses', 'prescriptions', 'allergy_overrides', 'contraindication_overrides',
         'medication_dispensations', 'medication_administrations', 'adverse_reactions', 'treatment_plans', 'documents', 'attachments',
+        'preventive_applications', 'preventive_schedules', 'preventive_reactions',
     ];
 
     public function __construct(private readonly TenantContext $tenant, private readonly AuditLogger $audit) {}
@@ -72,6 +73,12 @@ final class MergeRecords
 
             $recorder = new MergeRecorder($this->organizationId());
             $primaryClient = $this->movePatientOwners($recorder, $survivor->id, $source->id);
+            // Solo puede haber un refuerzo pendiente por producto: si ambos lo tenían, queda el del que sobrevive.
+            $scheduled = DB::table('preventive_schedules')->where('organization_id', $this->organizationId())->where('patient_id', $survivor->id)->where('status', 'pending')->pluck('product_id')->all();
+            $repeated = DB::table('preventive_schedules')->where('organization_id', $this->organizationId())->where('patient_id', $source->id)->where('status', 'pending')->whereIn('product_id', $scheduled)->pluck('id')->all();
+            foreach ($repeated as $scheduleId) {
+                $recorder->adjust('preventive_schedules', (string) $scheduleId, ['status' => 'cancelled']);
+            }
             foreach (self::PATIENT_TABLES as $table) {
                 $recorder->move($table, 'patient_id', $source->id, $survivor->id);
             }

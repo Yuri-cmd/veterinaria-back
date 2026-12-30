@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\Documents\Application;
+namespace App\Core\Files;
 
 use Dompdf\Dompdf;
 use Dompdf\Options;

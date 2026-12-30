@@ -57,6 +57,10 @@ final class PermissionCatalog
         'prescription' => ['pharmacy.prescription.issue', 'pharmacy.prescription.modify', 'pharmacy.prescription.void'],
         'dispensation' => ['pharmacy.dispensation.record'],
         'medication' => ['clinical.medication.administer'],
+        'preventive_view' => ['preventive.record.view'],
+        'preventive_apply' => ['preventive.record.view', 'preventive.record.apply', 'preventive.schedule.manage'],
+        'preventive_schedule' => ['preventive.record.view', 'preventive.schedule.manage'],
+        'preventive_catalog' => ['preventive.protocol.manage'],
         'lab_request' => ['lab.order.request'],
         'lab_process' => ['lab.order.process'],
         'lab_validate' => ['lab.order.validate'],
@@ -85,18 +89,18 @@ final class PermissionCatalog
 
     /** @var array<string, list<string>> grupos por rol base (semilla editable por organización) */
     private const ROLES = [
-        'clinic_admin' => ['document_templates', 'identity_verification', 'clients_merge', 'patients_merge', 'clients_edit', 'patients_edit', 'appointments_manage', 'scheduling_services', 'resource_blocks', 'surgery_schedule', 'documents_draft', 'admin_core', 'audit', 'staff_manage', 'staff_schedule', 'admission_view'],
-        'medical_director' => ['document_templates', 'dispensation', 'diagnosis_catalog', 'clinical_forms', 'medication_catalog', 'identity_verification', 'clients_merge', 'patients_merge', 'clients_edit', 'patients_edit', 'patients_reverse_death', 'appointments_manage', 'scheduling_services', 'resource_blocks', 'triage', 'encounter_view', 'encounter_edit', 'encounter_close', 'diagnosis', 'prescription', 'medication', 'lab_request', 'lab_process', 'lab_validate', 'procedure_run', 'surgery_run', 'hospitalization_run', 'record_export', 'documents_run', 'restricted_notes', 'admin_view', 'audit_view', 'admin_catalogs_clinical', 'credential_verify', 'background_manage', 'background_confirm', 'alerts_manage', 'staff_schedule'],
-        'veterinarian' => ['dispensation', 'identity_verification', 'patients_merge', 'clients_edit', 'patients_edit', 'appointments_manage', 'triage', 'encounter_view', 'encounter_edit', 'encounter_close', 'diagnosis', 'prescription', 'medication', 'lab_request', 'lab_validate', 'procedure_run', 'surgery_run', 'hospitalization_run', 'record_export', 'documents_run', 'restricted_notes', 'background_manage', 'background_confirm', 'alerts_manage'],
-        'specialist' => ['dispensation', 'identity_verification', 'patients_merge', 'clients_view', 'patients_view', 'appointments_manage', 'triage', 'encounter_view', 'encounter_edit', 'encounter_close', 'diagnosis', 'prescription', 'medication', 'lab_request', 'lab_validate', 'procedure_run', 'surgery_run', 'hospitalization_run', 'record_export', 'documents_run', 'background_manage', 'background_confirm', 'alerts_manage'],
-        'nurse_assistant' => ['dispensation', 'identity_verification', 'clients_view', 'patients_view', 'appointments_view', 'triage', 'encounter_view', 'encounter_edit', 'medication', 'lab_request', 'lab_process', 'procedure_execute', 'hospitalization_monitor', 'documents_draft', 'background_manage', 'alerts_manage'],
-        'receptionist' => ['identity_verification', 'clients_edit', 'patients_edit', 'appointments_manage', 'surgery_schedule', 'documents_draft', 'alerts_manage', 'admission_manage'],
+        'clinic_admin' => ['preventive_view', 'document_templates', 'identity_verification', 'clients_merge', 'patients_merge', 'clients_edit', 'patients_edit', 'appointments_manage', 'scheduling_services', 'resource_blocks', 'surgery_schedule', 'documents_draft', 'admin_core', 'audit', 'staff_manage', 'staff_schedule', 'admission_view'],
+        'medical_director' => ['preventive_apply', 'preventive_catalog', 'document_templates', 'dispensation', 'diagnosis_catalog', 'clinical_forms', 'medication_catalog', 'identity_verification', 'clients_merge', 'patients_merge', 'clients_edit', 'patients_edit', 'patients_reverse_death', 'appointments_manage', 'scheduling_services', 'resource_blocks', 'triage', 'encounter_view', 'encounter_edit', 'encounter_close', 'diagnosis', 'prescription', 'medication', 'lab_request', 'lab_process', 'lab_validate', 'procedure_run', 'surgery_run', 'hospitalization_run', 'record_export', 'documents_run', 'restricted_notes', 'admin_view', 'audit_view', 'admin_catalogs_clinical', 'credential_verify', 'background_manage', 'background_confirm', 'alerts_manage', 'staff_schedule'],
+        'veterinarian' => ['preventive_apply', 'dispensation', 'identity_verification', 'patients_merge', 'clients_edit', 'patients_edit', 'appointments_manage', 'triage', 'encounter_view', 'encounter_edit', 'encounter_close', 'diagnosis', 'prescription', 'medication', 'lab_request', 'lab_validate', 'procedure_run', 'surgery_run', 'hospitalization_run', 'record_export', 'documents_run', 'restricted_notes', 'background_manage', 'background_confirm', 'alerts_manage'],
+        'specialist' => ['preventive_apply', 'dispensation', 'identity_verification', 'patients_merge', 'clients_view', 'patients_view', 'appointments_manage', 'triage', 'encounter_view', 'encounter_edit', 'encounter_close', 'diagnosis', 'prescription', 'medication', 'lab_request', 'lab_validate', 'procedure_run', 'surgery_run', 'hospitalization_run', 'record_export', 'documents_run', 'background_manage', 'background_confirm', 'alerts_manage'],
+        'nurse_assistant' => ['preventive_apply', 'dispensation', 'identity_verification', 'clients_view', 'patients_view', 'appointments_view', 'triage', 'encounter_view', 'encounter_edit', 'medication', 'lab_request', 'lab_process', 'procedure_execute', 'hospitalization_monitor', 'documents_draft', 'background_manage', 'alerts_manage'],
+        'receptionist' => ['preventive_schedule', 'identity_verification', 'clients_edit', 'patients_edit', 'appointments_manage', 'surgery_schedule', 'documents_draft', 'alerts_manage', 'admission_manage'],
         'lab_technician' => ['clients_view', 'patients_view', 'encounter_view', 'lab_process', 'lab_validate'],
         'imaging_technician' => ['clients_view', 'patients_view', 'appointments_view', 'encounter_view'],
         'groomer' => ['clients_view', 'patients_view', 'appointments_manage', 'documents_draft', 'alerts_manage', 'admission_view'],
         'boarding_keeper' => ['clients_view', 'patients_view', 'appointments_manage', 'medication', 'documents_draft', 'alerts_manage', 'admission_view'],
-        'customer_service' => ['identity_verification', 'clients_edit', 'patients_view', 'appointments_manage', 'admission_manage'],
-        'auditor' => ['clients_view', 'patients_view', 'appointments_view', 'encounter_view', 'record_export', 'audit_view', 'admin_view', 'all_branches', 'staff_view', 'background_view', 'admission_view'],
+        'customer_service' => ['preventive_schedule', 'identity_verification', 'clients_edit', 'patients_view', 'appointments_manage', 'admission_manage'],
+        'auditor' => ['preventive_view', 'clients_view', 'patients_view', 'appointments_view', 'encounter_view', 'record_export', 'audit_view', 'admin_view', 'all_branches', 'staff_view', 'background_view', 'admission_view'],
     ];
 
     /** Grupos adicionales que no caben en GROUPS por ser derivados de otro permiso. */
