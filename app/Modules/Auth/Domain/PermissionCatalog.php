@@ -57,6 +57,7 @@ final class PermissionCatalog
         'prescription' => ['pharmacy.prescription.issue', 'pharmacy.prescription.modify', 'pharmacy.prescription.void'],
         'dispensation' => ['pharmacy.dispensation.record'],
         'medication' => ['clinical.medication.administer'],
+        'data_import' => ['imports.data.manage'],
         'preventive_view' => ['preventive.record.view'],
         'preventive_apply' => ['preventive.record.view', 'preventive.record.apply', 'preventive.schedule.manage'],
         'preventive_schedule' => ['preventive.record.view', 'preventive.schedule.manage'],
@@ -91,7 +92,7 @@ final class PermissionCatalog
 
     /** @var array<string, list<string>> grupos por rol base (semilla editable por organización) */
     private const ROLES = [
-        'clinic_admin' => ['followup_view', 'preventive_view', 'document_templates', 'identity_verification', 'clients_merge', 'patients_merge', 'clients_edit', 'patients_edit', 'appointments_manage', 'scheduling_services', 'resource_blocks', 'surgery_schedule', 'documents_draft', 'admin_core', 'audit', 'staff_manage', 'staff_schedule', 'admission_view'],
+        'clinic_admin' => ['data_import', 'followup_view', 'preventive_view', 'document_templates', 'identity_verification', 'clients_merge', 'patients_merge', 'clients_edit', 'patients_edit', 'appointments_manage', 'scheduling_services', 'resource_blocks', 'surgery_schedule', 'documents_draft', 'admin_core', 'audit', 'staff_manage', 'staff_schedule', 'admission_view'],
         'medical_director' => ['followup_manage', 'preventive_apply', 'preventive_catalog', 'document_templates', 'dispensation', 'diagnosis_catalog', 'clinical_forms', 'medication_catalog', 'identity_verification', 'clients_merge', 'patients_merge', 'clients_edit', 'patients_edit', 'patients_reverse_death', 'appointments_manage', 'scheduling_services', 'resource_blocks', 'triage', 'encounter_view', 'encounter_edit', 'encounter_close', 'diagnosis', 'prescription', 'medication', 'lab_request', 'lab_process', 'lab_validate', 'procedure_run', 'surgery_run', 'hospitalization_run', 'record_export', 'documents_run', 'restricted_notes', 'admin_view', 'audit_view', 'admin_catalogs_clinical', 'credential_verify', 'background_manage', 'background_confirm', 'alerts_manage', 'staff_schedule'],
         'veterinarian' => ['followup_manage', 'preventive_apply', 'dispensation', 'identity_verification', 'patients_merge', 'clients_edit', 'patients_edit', 'appointments_manage', 'triage', 'encounter_view', 'encounter_edit', 'encounter_close', 'diagnosis', 'prescription', 'medication', 'lab_request', 'lab_validate', 'procedure_run', 'surgery_run', 'hospitalization_run', 'record_export', 'documents_run', 'restricted_notes', 'background_manage', 'background_confirm', 'alerts_manage'],
         'specialist' => ['followup_manage', 'preventive_apply', 'dispensation', 'identity_verification', 'patients_merge', 'clients_view', 'patients_view', 'appointments_manage', 'triage', 'encounter_view', 'encounter_edit', 'encounter_close', 'diagnosis', 'prescription', 'medication', 'lab_request', 'lab_validate', 'procedure_run', 'surgery_run', 'hospitalization_run', 'record_export', 'documents_run', 'background_manage', 'background_confirm', 'alerts_manage'],

@@ -266,6 +266,7 @@ function filasAjenas(array $z = []): array
         'POST preventive/schedules/{schedule}/confirm' => ['POST', "preventive/schedules/{$id('encounter')}/confirm", ['due_on' => '2030-01-01'], [403, 404]],
         'POST preventive/schedules/{schedule}/cancel' => ['POST', "preventive/schedules/{$id('encounter')}/cancel", ['reason' => 'Intento ajeno'], [403, 404]],
         'GET follow-ups/{followUp}' => ['GET', "follow-ups/{$id('encounter')}", [], [403, 404]],
+        'POST imports/{batch}/revert' => ['POST', "imports/{$id('encounter')}/revert", [], [403, 404]],
         'POST follow-ups/{followUp}/events' => ['POST', "follow-ups/{$id('encounter')}/events", ['kind' => 'note', 'note' => 'Ajeno'], [403, 404]],
         'POST follow-ups/{followUp}/reschedule' => ['POST', "follow-ups/{$id('encounter')}/reschedule", ['due_on' => '2030-01-01', 'reason' => 'Intento ajeno'], [403, 404]],
         'POST follow-ups/{followUp}/close' => ['POST', "follow-ups/{$id('encounter')}/close", ['result' => 'cancelled', 'note' => 'Intento ajeno'], [403, 404]],
@@ -449,6 +450,10 @@ function rutasExentas(): array
     $global = 'datos globales del sistema, iguales para todas las clínicas';
 
     return [
+        'GET imports/types' => $global,
+        'GET imports' => 'lotes de la propia clínica; el modelo tiene el ámbito de organización',
+        'POST imports/preview' => 'las filas solo encuentran datos de la propia clínica; ver tests/Feature/Imports/ImportsTest.php',
+        'POST imports' => 'las filas solo encuentran datos de la propia clínica; ver tests/Feature/Imports/ImportsTest.php',
         'GET health' => 'estado del servicio, sin datos de clínicas',
         'GET broadcasting/auth' => 'autoriza canales en tiempo real; cada canal valida clínica, sede y permiso (tests/Feature/Admission/AdmissionRealtimeTest.php)',
         'POST broadcasting/auth' => 'autoriza canales en tiempo real; cada canal valida clínica, sede y permiso (tests/Feature/Admission/AdmissionRealtimeTest.php)',

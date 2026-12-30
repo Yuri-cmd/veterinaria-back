@@ -15070,6 +15070,456 @@
                 }
             }
         },
+        "/imports/types": {
+            "get": {
+                "operationId": "imports.types",
+                "tags": [
+                    "Import"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/imports": {
+            "get": {
+                "operationId": "imports.index",
+                "tags": [
+                    "Import"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "type": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "clients",
+                                                            "patients",
+                                                            "vaccinations",
+                                                            "appointments"
+                                                        ]
+                                                    },
+                                                    "type_label": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "Clientes",
+                                                            "Pacientes",
+                                                            "Vacunas y desparasitaciones",
+                                                            "Citas futuras"
+                                                        ]
+                                                    },
+                                                    "file_name": {
+                                                        "type": "string"
+                                                    },
+                                                    "status": {
+                                                        "type": "string"
+                                                    },
+                                                    "imported": {
+                                                        "type": "integer"
+                                                    },
+                                                    "skipped": {
+                                                        "type": "integer"
+                                                    },
+                                                    "errors": {
+                                                        "type": "integer"
+                                                    },
+                                                    "created_by": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "created_at": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "type",
+                                                    "type_label",
+                                                    "file_name",
+                                                    "status",
+                                                    "imported",
+                                                    "skipped",
+                                                    "errors",
+                                                    "created_by",
+                                                    "created_at"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "imports.store",
+                "tags": [
+                    "Import"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ImportFileRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "batch": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "type": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "clients",
+                                                                "patients",
+                                                                "vaccinations",
+                                                                "appointments"
+                                                            ]
+                                                        },
+                                                        "type_label": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "Clientes",
+                                                                "Pacientes",
+                                                                "Vacunas y desparasitaciones",
+                                                                "Citas futuras"
+                                                            ]
+                                                        },
+                                                        "file_name": {
+                                                            "type": "string"
+                                                        },
+                                                        "status": {
+                                                            "type": "string"
+                                                        },
+                                                        "imported": {
+                                                            "type": "integer"
+                                                        },
+                                                        "skipped": {
+                                                            "type": "integer"
+                                                        },
+                                                        "errors": {
+                                                            "type": "integer"
+                                                        },
+                                                        "created_by": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "created_at": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "type",
+                                                        "type_label",
+                                                        "file_name",
+                                                        "status",
+                                                        "imported",
+                                                        "skipped",
+                                                        "errors",
+                                                        "created_by",
+                                                        "created_at"
+                                                    ]
+                                                },
+                                                "report": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "rows": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "row": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "status": {
+                                                                        "type": "string",
+                                                                        "const": "error"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string",
+                                                                        "const": "Un dato relacionado no existe."
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "row",
+                                                                    "status",
+                                                                    "message",
+                                                                    "label"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "ready": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        },
+                                                        "skipped": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        },
+                                                        "errors": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "rows",
+                                                        "ready",
+                                                        "skipped",
+                                                        "errors"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "batch",
+                                                "report"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/imports/preview": {
+            "post": {
+                "operationId": "imports.preview",
+                "tags": [
+                    "Import"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ImportFileRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "rows": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "row": {
+                                                                "type": "string"
+                                                            },
+                                                            "status": {
+                                                                "type": "string",
+                                                                "const": "error"
+                                                            },
+                                                            "message": {
+                                                                "type": "string",
+                                                                "const": "Un dato relacionado no existe."
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "row",
+                                                            "status",
+                                                            "message",
+                                                            "label"
+                                                        ]
+                                                    }
+                                                },
+                                                "ready": {
+                                                    "type": "integer",
+                                                    "const": 0
+                                                },
+                                                "skipped": {
+                                                    "type": "integer",
+                                                    "const": 0
+                                                },
+                                                "errors": {
+                                                    "type": "integer",
+                                                    "const": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "rows",
+                                                "ready",
+                                                "skipped",
+                                                "errors"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/imports/{batch}/revert": {
+            "post": {
+                "operationId": "imports.revert",
+                "tags": [
+                    "Import"
+                ],
+                "parameters": [
+                    {
+                        "name": "batch",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "removed": {
+                                                    "type": "integer"
+                                                },
+                                                "kept": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                }
+                                            },
+                                            "required": [
+                                                "removed",
+                                                "kept"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/inbox/summary": {
             "get": {
                 "operationId": "inbox.summary",
@@ -33225,6 +33675,36 @@
                 ],
                 "title": "IdentityVerificationRequest"
             },
+            "ImportFileRequest": {
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "$ref": "#/components/schemas/ImportType"
+                    },
+                    "file": {
+                        "type": "string",
+                        "format": "binary",
+                        "contentMediaType": "application/octet-stream",
+                        "description": "Maximum file size: 1024 kilobytes."
+                    }
+                },
+                "required": [
+                    "type",
+                    "file"
+                ],
+                "title": "ImportFileRequest"
+            },
+            "ImportType": {
+                "type": "string",
+                "description": "Qu\u00e9 se importa y con qu\u00e9 columnas. La plantilla que se descarga y la validaci\u00f3n salen de aqu\u00ed.\n",
+                "enum": [
+                    "clients",
+                    "patients",
+                    "vaccinations",
+                    "appointments"
+                ],
+                "title": "ImportType"
+            },
             "IssuePrescriptionRequest": {
                 "type": "object",
                 "description": "Emitir una receta: la versi\u00f3n vista y, si hay alergias, el motivo de prescribir igualmente.",
@@ -37050,6 +37530,7 @@
                                 "pharmacy.prescription.void",
                                 "pharmacy.dispensation.record",
                                 "clinical.medication.administer",
+                                "imports.data.manage",
                                 "preventive.record.view",
                                 "preventive.record.apply",
                                 "preventive.schedule.manage",
