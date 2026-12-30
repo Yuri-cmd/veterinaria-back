@@ -21,8 +21,13 @@ use Illuminate\Validation\ValidationException;
  */
 final class MergeRecords
 {
-    /** Tablas con `patient_id` que pasan del paciente fusionado al que sobrevive. */
-    private const PATIENT_TABLES = ['appointments', 'admissions', 'vital_signs', 'patient_weights', 'patient_history_items', 'patient_allergies', 'patient_alerts'];
+    /** Tablas con `patient_id` que pasan del paciente fusionado al que sobrevive. Una prueba exige que estén todas. */
+    public const PATIENT_TABLES = [
+        'appointments', 'admissions', 'waiting_list_entries', 'identity_verifications', 'outbound_messages',
+        'vital_signs', 'patient_weights', 'patient_history_items', 'patient_allergies', 'patient_alerts',
+        'clinical_encounters', 'patient_diagnoses', 'prescriptions', 'allergy_overrides', 'contraindication_overrides',
+        'medication_dispensations', 'medication_administrations', 'adverse_reactions', 'treatment_plans', 'documents', 'attachments',
+    ];
 
     public function __construct(private readonly TenantContext $tenant, private readonly AuditLogger $audit) {}
 

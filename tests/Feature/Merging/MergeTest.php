@@ -3,6 +3,7 @@
 use App\Core\Tenancy\TenantContext;
 use App\Models\User;
 use App\Modules\Admission\Models\Admission;
+use App\Modules\Merging\Application\MergeRecords;
 use Illuminate\Support\Facades\DB;
 
 beforeEach(function (): void {
@@ -139,4 +140,28 @@ it('lo fusionado y su historial no cruzan de clínica', function (): void {
     $this->actingAs($adminZeta);
     $this->postJson("/api/v1/merges/{$log}/undo")->assertNotFound();
     expect(app(TenantContext::class)->organizationId())->not->toBeNull();
+});
+
+it('toda tabla con paciente se mueve al fusionar (si agregas una, súmala a PATIENT_TABLES)', function (): void {
+    $conPaciente = collect(DB::select('select table_name as nombre from information_schema.columns where table_schema = database() and column_name = ?', ['patient_id']))
+        ->pluck('nombre')->all();
+
+    // Los vínculos con titulares se fusionan aparte, porque pueden repetirse.
+    expect(array_values(array_diff($conPaciente, MergeRecords::PATIENT_TABLES, ['patient_owners'])))->toBe([]);
+});
+
+it('la fusión lleva la historia clínica al expediente que sobrevive y se puede deshacer', function (): void {
+    [, $paciente, , $admision] = clinicaDeConsulta($this);
+    $consulta = $this->postJson('/api/v1/clinical/encounters', ['admission_id' => $admision])->assertCreated()->json('data.id');
+    $this->postJson("/api/v1/clinical/encounters/{$consulta}/diagnoses", ['diagnosis_id' => DB::table('diagnoses')->where('name', 'Gastritis')->value('id'), 'type' => 'confirmed'])->assertCreated();
+    $destino = $this->postJson('/api/v1/patients/provisional', ['species' => 'dog', 'color' => 'Negro', 'notes' => 'Ingreso duplicado'])->assertCreated()->json('data.id');
+
+    $log = $this->postJson("/api/v1/patients/{$destino}/merge", ['source_id' => $paciente, 'reason' => 'Era el mismo animal'])->assertCreated()->json('data');
+
+    expect(DB::table('clinical_encounters')->where('id', $consulta)->value('patient_id'))->toBe($destino)
+        ->and(DB::table('patient_diagnoses')->value('patient_id'))->toBe($destino);
+    $this->getJson("/api/v1/clinical/patients/{$destino}/problems")->assertOk()->assertJsonCount(1, 'data');
+
+    $this->postJson("/api/v1/merges/{$log['id']}/undo")->assertOk();
+    expect(DB::table('clinical_encounters')->where('id', $consulta)->value('patient_id'))->toBe($paciente);
 });
