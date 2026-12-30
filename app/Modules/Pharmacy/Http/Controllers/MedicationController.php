@@ -9,6 +9,7 @@ use App\Modules\Patients\Application\Actions\SavePatientBackground;
 use App\Modules\Patients\Models\Patient;
 use App\Modules\Patients\Models\PatientWeight;
 use App\Modules\Pharmacy\Application\AdverseReactions;
+use App\Modules\Pharmacy\Application\Contraindications;
 use App\Modules\Pharmacy\Domain\Dosage;
 use App\Modules\Pharmacy\Http\Requests\MedicationRequest;
 use App\Modules\Pharmacy\Http\Resources\PrescriptionResource;
@@ -29,18 +30,25 @@ class MedicationController extends Controller
     }
 
     /** Lo que la calculadora de la receta necesita del paciente: último peso y máximos de su especie. */
-    public function doseContext(Request $request, AdverseReactions $reactions): JsonResponse
+    public function doseContext(Request $request, AdverseReactions $reactions, Contraindications $contraindications): JsonResponse
     {
         $request->validate(['patient_id' => ['required', 'string']]);
         $patient = Patient::query()->findOrFail($request->string('patient_id')->toString());
         $weight = PatientWeight::query()->where('patient_id', $patient->id)->orderByDesc('measured_at')->first();
         $staleDays = (int) config('pharmacy.stale_weight_days', 30);
 
+        $active = Medication::query()->where('is_active', true)->get();
+        $blocked = [];
+        foreach ($contraindications->conflicts($patient->id, $active) as $conflict) {
+            $blocked[$conflict['medication_id']] ??= "No se recomienda con «{$conflict['matched']}». Al emitir se pedirá el motivo.";
+        }
+
         return response()->json(['data' => [
+            'contraindications' => (object) $blocked,
             'weight_kg' => $weight === null ? null : (float) $weight->weight_kg,
             'weight_measured_at' => $weight?->measured_at->toIso8601String(),
             'weight_stale' => $weight !== null && $weight->measured_at->lt(CarbonImmutable::now('UTC')->subDays($staleDays)),
-            'reactions' => (object) $reactions->warningsFor($patient->id, Medication::query()->where('is_active', true)->get()),
+            'reactions' => (object) $reactions->warningsFor($patient->id, $active),
             'limits' => MedicationDoseLimit::query()->where('species', $patient->species)->get()->map(fn (MedicationDoseLimit $limit): array => [
                 'medication_id' => $limit->medication_id,
                 'unit' => $limit->unit,

@@ -26,7 +26,7 @@ class PrescriptionController extends Controller
         $rows = Prescription::query()->where('patient_id', (string) $request->query('patient_id'))
             ->when($request->query('encounter_id'), fn ($query, $id) => $query->where('encounter_id', (string) $id))
             ->when($request->query('status'), fn ($query, $status) => $query->where('status', (string) $status))
-            ->with(['items.medication', 'prescriber', 'overrides'])
+            ->with(['items.medication', 'prescriber', 'overrides', 'contraindicationOverrides'])
             ->orderByDesc('created_at')->limit(100)->get();
         $this->access->record('view', 'prescriptions', (string) $request->query('patient_id'));
 

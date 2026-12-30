@@ -15,7 +15,7 @@ final class PrescriptionResource
      */
     public static function shape(Prescription $prescription, array $warnings = []): array
     {
-        $prescription->loadMissing(['items.medication', 'prescriber', 'overrides']);
+        $prescription->loadMissing(['items.medication', 'prescriber', 'overrides', 'contraindicationOverrides']);
 
         return [
             'id' => $prescription->id,
@@ -36,6 +36,7 @@ final class PrescriptionResource
             'lock_version' => $prescription->lock_version,
             'created_at' => $prescription->created_at->toIso8601String(),
             'allergy_overrides' => $prescription->overrides->count(),
+            'contraindication_overrides' => $prescription->contraindicationOverrides->count(),
             'items' => $prescription->items->map(self::item(...))->all(),
             'warnings' => $warnings,
         ];

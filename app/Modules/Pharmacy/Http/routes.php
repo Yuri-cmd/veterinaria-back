@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Pharmacy\Http\Controllers\AdverseReactionController;
+use App\Modules\Pharmacy\Http\Controllers\ContraindicationController;
 use App\Modules\Pharmacy\Http\Controllers\MedicationController;
 use App\Modules\Pharmacy\Http\Controllers\PrescriptionController;
 use App\Modules\Pharmacy\Http\Controllers\TreatmentController;
@@ -15,6 +16,13 @@ Route::prefix('pharmacy')->name('pharmacy.')->middleware(['auth:sanctum', 'tenan
     Route::patch('medications/{medication}', [MedicationController::class, 'update'])->middleware('can:pharmacy.medication.manage')->name('medications.update');
 
     Route::put('medications/{medication}/dose-limits', [MedicationController::class, 'limits'])->middleware('can:pharmacy.medication.manage')->name('medications.limits');
+
+    Route::middleware('can:pharmacy.medication.manage')->group(function (): void {
+        Route::get('contraindications', [ContraindicationController::class, 'index'])->name('contraindications.index');
+        Route::post('contraindications', [ContraindicationController::class, 'store'])->name('contraindications.store');
+        Route::patch('contraindications/{contraindication}', [ContraindicationController::class, 'update'])->name('contraindications.update');
+        Route::delete('contraindications/{contraindication}', [ContraindicationController::class, 'destroy'])->name('contraindications.destroy');
+    });
 
     Route::get('reactions', [AdverseReactionController::class, 'index'])->middleware('can:clinical.encounter.view')->name('reactions.index');
     Route::post('reactions', [AdverseReactionController::class, 'store'])->middleware('can:clinical.medication.administer')->name('reactions.store');

@@ -8,7 +8,7 @@ use App\Modules\Clinical\Models\Diagnosis;
 use App\Modules\Clinical\Models\Encounter;
 use App\Modules\Clinical\Models\EncounterDiagnosis;
 use App\Modules\Clinical\Models\PatientDiagnosis;
-use Carbon\CarbonImmutable;
+use App\Modules\Scheduling\Application\ClinicTime;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -19,6 +19,9 @@ use Illuminate\Validation\ValidationException;
  */
 final class DiagnosisFlow
 {
+    /** Las fechas de un problema son las del día en la clínica, no las de UTC. */
+    public function __construct(private readonly ClinicTime $clock) {}
+
     /**
      * @param  array{diagnosis_id: string, type: string, note?: string|null, is_primary?: bool}  $data
      */
@@ -101,7 +104,7 @@ final class DiagnosisFlow
         if ($problem->status === PatientDiagnosis::RESOLVED) {
             throw new ApiProblem(409, 'Ese problema ya estaba resuelto.', 'problem_resolved');
         }
-        $problem->forceFill(['status' => PatientDiagnosis::RESOLVED, 'resolved_on' => CarbonImmutable::now()->toDateString()])->save();
+        $problem->forceFill(['status' => PatientDiagnosis::RESOLVED, 'resolved_on' => $this->clock->today()->toDateString()])->save();
 
         return $problem->load('diagnosis');
     }
@@ -156,7 +159,7 @@ final class DiagnosisFlow
         if (! $exists) {
             (new PatientDiagnosis([
                 'patient_id' => $encounter->patient_id, 'diagnosis_id' => $diagnosis->id, 'status' => PatientDiagnosis::ACTIVE,
-                'onset_date' => $encounter->occurred_at->toDateString(), 'source_encounter_id' => $encounter->id, 'created_by' => Auth::id(),
+                'onset_date' => $this->clock->local($encounter->occurred_at)->toDateString(), 'source_encounter_id' => $encounter->id, 'created_by' => Auth::id(),
             ]))->save();
         }
     }

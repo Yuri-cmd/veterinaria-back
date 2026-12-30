@@ -77,7 +77,7 @@ it('bloquea la emisión si el paciente es alérgico al principio activo y exige 
     $borrador = $this->postJson('/api/v1/pharmacy/prescriptions', ['patient_id' => $paciente, 'items' => [lineaDeAmoxicilina()]])->assertCreated()->json('data');
     $url = "/api/v1/pharmacy/prescriptions/{$borrador['id']}/issue";
 
-    $bloqueo = $this->postJson($url, ['lock_version' => $borrador['lock_version']])->assertStatus(422)->assertJsonPath('code', 'allergy_block');
+    $bloqueo = $this->postJson($url, ['lock_version' => $borrador['lock_version']])->assertStatus(422)->assertJsonPath('code', 'safety_block');
     expect($bloqueo->json('conflicts.0.substance'))->toBe('Amoxicilina')->and($bloqueo->json('conflicts.0.severity'))->toBe('severe');
     expect(Prescription::query()->whereKey($borrador['id'])->value('status')->value)->toBe('draft');
 
@@ -98,7 +98,7 @@ it('el bloqueo también detecta una alergia escrita con otro nombre del mismo pr
         'patient_id' => $paciente, 'items' => [['medication_id' => medicamentoDe('Penicilina G benzatínica'), 'dose_amount' => 1, 'dose_unit' => 'ml', 'route' => 'im']],
     ])->assertCreated()->json('data');
 
-    $this->postJson("/api/v1/pharmacy/prescriptions/{$borrador['id']}/issue", ['lock_version' => $borrador['lock_version']])->assertStatus(422)->assertJsonPath('code', 'allergy_block');
+    $this->postJson("/api/v1/pharmacy/prescriptions/{$borrador['id']}/issue", ['lock_version' => $borrador['lock_version']])->assertStatus(422)->assertJsonPath('code', 'safety_block');
 });
 
 it('una alergia que no es a un medicamento no bloquea la receta', function (): void {

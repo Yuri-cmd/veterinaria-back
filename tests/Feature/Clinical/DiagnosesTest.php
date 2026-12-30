@@ -206,3 +206,12 @@ it('al reactivar un diagnóstico sustituido deja de apuntar a su reemplazo', fun
     $this->patchJson("/api/v1/clinical/diagnoses/{$viejo}", ['is_active' => false, 'replaced_by' => $nuevo])->assertOk()->assertJsonPath('data.replaced_by', $nuevo);
     $this->patchJson("/api/v1/clinical/diagnoses/{$viejo}", ['is_active' => true])->assertOk()->assertJsonPath('data.replaced_by', null)->assertJsonPath('data.is_active', true);
 });
+
+it('el problema lleva la fecha de la clínica aunque en UTC ya sea el día siguiente', function (): void {
+    $this->travelTo('2027-03-11 02:00:00 UTC'); // en Lima todavía es 10 de marzo
+    [, $paciente, , $admision] = clinicaDeConsulta($this);
+    $consulta = $this->postJson('/api/v1/clinical/encounters', ['admission_id' => $admision])->assertCreated()->json('data.id');
+    $this->postJson("/api/v1/clinical/encounters/{$consulta}/diagnoses", ['diagnosis_id' => diagnosticoDe('Gastritis'), 'type' => 'confirmed'])->assertCreated();
+
+    expect(substr((string) DB::table('patient_diagnoses')->where('patient_id', $paciente)->value('onset_date'), 0, 10))->toBe('2027-03-10');
+});

@@ -82,6 +82,14 @@ class Prescription extends Model
     }
 
     /**
+     * @return HasMany<ContraindicationOverride, $this>
+     */
+    public function contraindicationOverrides(): HasMany
+    {
+        return $this->hasMany(ContraindicationOverride::class);
+    }
+
+    /**
      * @return BelongsTo<Patient, $this>
      */
     public function patient(): BelongsTo

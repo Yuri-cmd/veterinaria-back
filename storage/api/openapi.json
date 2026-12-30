@@ -8270,6 +8270,238 @@
                 }
             }
         },
+        "/pharmacy/contraindications": {
+            "get": {
+                "operationId": "pharmacy.contraindications.index",
+                "tags": [
+                    "Contraindication"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "pharmacy.contraindications.store",
+                "tags": [
+                    "Contraindication"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ContraindicationRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "active_ingredient": {
+                                                    "type": "string"
+                                                },
+                                                "condition": {
+                                                    "type": "string"
+                                                },
+                                                "aliases": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "active_ingredient",
+                                                "condition",
+                                                "aliases",
+                                                "note"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/pharmacy/contraindications/{contraindication}": {
+            "patch": {
+                "operationId": "pharmacy.contraindications.update",
+                "tags": [
+                    "Contraindication"
+                ],
+                "parameters": [
+                    {
+                        "name": "contraindication",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ContraindicationRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "active_ingredient": {
+                                                    "type": "string"
+                                                },
+                                                "condition": {
+                                                    "type": "string"
+                                                },
+                                                "aliases": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "active_ingredient",
+                                                "condition",
+                                                "aliases",
+                                                "note"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "pharmacy.contraindications.destroy",
+                "tags": [
+                    "Contraindication"
+                ],
+                "parameters": [
+                    {
+                        "name": "contraindication",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/staff/{staff}/credentials": {
             "post": {
                 "operationId": "staff.credentials.store",
@@ -13553,6 +13785,9 @@
                                         "data": {
                                             "type": "object",
                                             "properties": {
+                                                "contraindications": {
+                                                    "type": "string"
+                                                },
                                                 "weight_kg": {
                                                     "type": [
                                                         "number",
@@ -13602,6 +13837,7 @@
                                                 }
                                             },
                                             "required": [
+                                                "contraindications",
                                                 "weight_kg",
                                                 "weight_measured_at",
                                                 "weight_stale",
@@ -19270,6 +19506,10 @@
                                                         "type": "integer",
                                                         "minimum": 0
                                                     },
+                                                    "contraindication_overrides": {
+                                                        "type": "integer",
+                                                        "minimum": 0
+                                                    },
                                                     "items": {
                                                         "type": "array",
                                                         "items": {
@@ -19377,6 +19617,7 @@
                                                     "lock_version",
                                                     "created_at",
                                                     "allergy_overrides",
+                                                    "contraindication_overrides",
                                                     "items",
                                                     "warnings"
                                                 ]
@@ -19536,6 +19777,10 @@
                                                     "type": "integer",
                                                     "minimum": 0
                                                 },
+                                                "contraindication_overrides": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
                                                 "items": {
                                                     "type": "array",
                                                     "items": {
@@ -19631,6 +19876,7 @@
                                                 "lock_version",
                                                 "created_at",
                                                 "allergy_overrides",
+                                                "contraindication_overrides",
                                                 "items",
                                                 "warnings"
                                             ]
@@ -19791,6 +20037,10 @@
                                                     "type": "integer",
                                                     "minimum": 0
                                                 },
+                                                "contraindication_overrides": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
                                                 "items": {
                                                     "type": "array",
                                                     "items": {
@@ -19886,6 +20136,7 @@
                                                 "lock_version",
                                                 "created_at",
                                                 "allergy_overrides",
+                                                "contraindication_overrides",
                                                 "items",
                                                 "warnings"
                                             ]
@@ -20054,6 +20305,10 @@
                                                     "type": "integer",
                                                     "minimum": 0
                                                 },
+                                                "contraindication_overrides": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
                                                 "items": {
                                                     "type": "array",
                                                     "items": {
@@ -20149,6 +20404,7 @@
                                                 "lock_version",
                                                 "created_at",
                                                 "allergy_overrides",
+                                                "contraindication_overrides",
                                                 "items",
                                                 "warnings"
                                             ]
@@ -20352,6 +20608,10 @@
                                                     "type": "integer",
                                                     "minimum": 0
                                                 },
+                                                "contraindication_overrides": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
                                                 "items": {
                                                     "type": "array",
                                                     "items": {
@@ -20447,6 +20707,7 @@
                                                 "lock_version",
                                                 "created_at",
                                                 "allergy_overrides",
+                                                "contraindication_overrides",
                                                 "items",
                                                 "warnings"
                                             ]
@@ -20610,6 +20871,10 @@
                                                     "type": "integer",
                                                     "minimum": 0
                                                 },
+                                                "contraindication_overrides": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
                                                 "items": {
                                                     "type": "array",
                                                     "items": {
@@ -20705,6 +20970,7 @@
                                                 "lock_version",
                                                 "created_at",
                                                 "allergy_overrides",
+                                                "contraindication_overrides",
                                                 "items",
                                                 "warnings"
                                             ]
@@ -20875,6 +21141,10 @@
                                                     "type": "integer",
                                                     "minimum": 0
                                                 },
+                                                "contraindication_overrides": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
                                                 "items": {
                                                     "type": "array",
                                                     "items": {
@@ -20904,6 +21174,7 @@
                                                 "lock_version",
                                                 "created_at",
                                                 "allergy_overrides",
+                                                "contraindication_overrides",
                                                 "items",
                                                 "warnings"
                                             ]
@@ -29100,6 +29371,45 @@
                     "password"
                 ],
                 "title": "ConfirmPasswordRequest"
+            },
+            "ContraindicationRequest": {
+                "type": "object",
+                "properties": {
+                    "active_ingredient": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 120
+                    },
+                    "condition": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 120
+                    },
+                    "aliases": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "string",
+                            "minLength": 3,
+                            "maxLength": 120
+                        },
+                        "maxItems": 10
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 300
+                    }
+                },
+                "required": [
+                    "active_ingredient",
+                    "condition"
+                ],
+                "title": "ContraindicationRequest"
             },
             "CreateDocumentRequest": {
                 "type": "object",

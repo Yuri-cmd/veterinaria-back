@@ -15,6 +15,7 @@ use App\Modules\Pharmacy\Domain\Dosage;
 use App\Modules\Pharmacy\Domain\PrescriptionStatus;
 use App\Modules\Pharmacy\Domain\Substance;
 use App\Modules\Pharmacy\Models\AllergyOverride;
+use App\Modules\Pharmacy\Models\ContraindicationOverride;
 use App\Modules\Pharmacy\Models\Medication;
 use App\Modules\Pharmacy\Models\MedicationDoseLimit;
 use App\Modules\Pharmacy\Models\Prescription;
@@ -28,7 +29,8 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Receta de un paciente. Un borrador se edita; al emitir se asigna el número legal, se retoma el peso y se cruza
- * contra las alergias (C14). Lo emitido no se edita: se modifica con una versión nueva y se anula con motivo (R8).
+ * contra las alergias y las contraindicaciones
+ * por condición crónica (C14). Lo emitido no se edita: se modifica con una versión nueva y se anula con motivo (R8).
  */
 final class PrescriptionFlow
 {
@@ -38,6 +40,7 @@ final class PrescriptionFlow
         private readonly Sequences $sequences,
         private readonly StateMachine $states,
         private readonly EncounterFlow $encounters,
+        private readonly Contraindications $contraindications,
     ) {}
 
     /**
@@ -120,7 +123,10 @@ final class PrescriptionFlow
                 $this->recalculate($item, $prescription);
             }
 
-            $conflicts = $this->conflicts($prescription->patient_id, $items->all());
+            $conflicts = [
+                ...$this->conflicts($prescription->patient_id, $items->all()),
+                ...$this->contraindications->conflicts($prescription->patient_id, $items->pluck('medication')->filter()->all()),
+            ];
             $toRecord = $this->matchOverrides($conflicts, $overrides);
 
             $previous = $prescription->replaces_id === null ? null : Prescription::query()->whereKey($prescription->replaces_id)->lockForUpdate()->first();
@@ -137,10 +143,9 @@ final class PrescriptionFlow
             $prescription->forceFill(['lock_version' => $lockVersion + 1])->saveWithVersion($lockVersion);
 
             foreach ($toRecord as $override) {
-                (new AllergyOverride([
-                    'prescription_id' => $prescription->id, 'patient_id' => $prescription->patient_id, 'allergy_id' => $override['allergy_id'],
-                    'medication_id' => $override['medication_id'], 'reason' => $override['reason'], 'overridden_by' => Auth::id(),
-                ]))->save();
+                $common = ['prescription_id' => $prescription->id, 'patient_id' => $prescription->patient_id, 'overridden_by' => Auth::id()];
+                $record = isset($override['allergy_id']) ? new AllergyOverride($override + $common) : new ContraindicationOverride($override + $common);
+                $record->save();
             }
             if ($previous instanceof Prescription) {
                 $this->states->transition($previous, 'status', PrescriptionStatus::Superseded, 'Reemplazada por la versión '.$prescription->version);
@@ -300,17 +305,15 @@ final class PrescriptionFlow
     }
 
     /**
-     * Cada choque necesita un motivo de quien prescribe; sin él la emisión se bloquea y se devuelven los choques.
+     * Cada choque (alergia o contraindicación) necesita un motivo de quien prescribe; sin él la emisión se bloquea y
+     * se devuelven todos los choques.
      *
-     * @param  list<array{medication_id: string, medication: string, allergy_id: string, substance: string, severity: string}>  $conflicts
+     * @param  list<array<string, string|null>>  $conflicts
      * @param  list<array{medication_id: string, reason: string}>  $overrides
-     * @return list<array{allergy_id: string, medication_id: string, reason: string}>
+     * @return list<array<string, string>>
      */
     private function matchOverrides(array $conflicts, array $overrides): array
     {
-        if ($conflicts === []) {
-            return [];
-        }
         $reasons = [];
         foreach ($overrides as $override) {
             $reason = trim($override['reason']);
@@ -320,16 +323,22 @@ final class PrescriptionFlow
         }
         $recorded = [];
         foreach ($conflicts as $conflict) {
-            if (! isset($reasons[$conflict['medication_id']])) {
+            $medicationId = (string) $conflict['medication_id'];
+            if (! isset($reasons[$medicationId])) {
                 throw new ApiProblem(
                     422,
-                    'El paciente tiene una alergia registrada a un medicamento de esta receta. Para continuar, indica el motivo de prescribirlo igualmente.',
-                    'allergy_block',
-                    'Alergia registrada',
+                    'Hay una alergia o una contraindicación para un medicamento de esta receta. Para continuar, indica el motivo de prescribirlo igualmente.',
+                    'safety_block',
+                    'Revisa antes de emitir',
                     ['conflicts' => $conflicts],
                 );
             }
-            $recorded[] = ['allergy_id' => $conflict['allergy_id'], 'medication_id' => $conflict['medication_id'], 'reason' => $reasons[$conflict['medication_id']]];
+            $keys = isset($conflict['allergy_id']) ? ['allergy_id'] : ['contraindication_id', 'condition', 'matched'];
+            $row = ['medication_id' => $medicationId, 'reason' => $reasons[$medicationId]];
+            foreach ($keys as $key) {
+                $row[$key] = (string) $conflict[$key];
+            }
+            $recorded[] = $row;
         }
 
         return $recorded;
