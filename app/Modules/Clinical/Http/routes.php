@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Clinical\Http\Controllers\ClinicalFormController;
 use App\Modules\Clinical\Http\Controllers\DiagnosisController;
 use App\Modules\Clinical\Http\Controllers\EncounterController;
 use App\Modules\Clinical\Http\Controllers\EncounterTemplateController;
@@ -21,6 +22,12 @@ Route::prefix('clinical')->name('clinical.')->middleware(['auth:sanctum', 'tenan
     Route::post('encounters/{encounter}/addenda', [EncounterController::class, 'addendum'])->middleware('can:clinical.addendum.create')->name('encounters.addenda');
 
     Route::post('encounters/{encounter}/vitals', [EncounterController::class, 'vitals'])->middleware('can:clinical.encounter.edit')->name('encounters.vitals');
+
+    Route::middleware('can:clinical.form.manage')->group(function (): void {
+        Route::get('forms', [ClinicalFormController::class, 'index'])->name('forms.index');
+        Route::post('forms', [ClinicalFormController::class, 'store'])->name('forms.store');
+        Route::patch('forms/{form}', [ClinicalFormController::class, 'update'])->name('forms.update');
+    });
 
     Route::get('diagnosis-options', [DiagnosisController::class, 'options'])->middleware('can:clinical.encounter.view')->name('diagnoses.options');
     Route::get('diagnoses', [DiagnosisController::class, 'index'])->middleware('can:clinical.encounter.view')->name('diagnoses.index');

@@ -35,7 +35,7 @@ final class ClosingRules
             $missing[] = 'Escribe la evaluación o impresión clínica.';
         }
 
-        return $missing;
+        return [...$missing, ...app(EncounterForms::class)->missing($encounter)];
     }
 
     private function anamnesisFilled(Encounter $encounter): bool

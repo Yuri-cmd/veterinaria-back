@@ -31,6 +31,8 @@ class SaveEncounterRequest extends FormRequest
             'exam.*.status' => ['sometimes', Rule::in(array_keys(EncounterForm::STATUSES))],
             'exam.*.source' => ['sometimes', Rule::in(array_keys(EncounterForm::SOURCES))],
             'exam.*.finding' => ['sometimes', 'nullable', 'string', 'max:1000'],
+            'fields' => ['sometimes', 'array', 'max:100'],
+            'fields.*' => ['nullable', 'string', 'max:2000'],
         ];
         foreach (array_keys(EncounterForm::ANAMNESIS) as $field) {
             $rules[$field] = ['sometimes', 'nullable', 'string', 'max:3000'];

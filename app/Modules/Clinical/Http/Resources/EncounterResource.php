@@ -4,6 +4,7 @@ namespace App\Modules\Clinical\Http\Resources;
 
 use App\Modules\Admission\Models\VitalSign;
 use App\Modules\Clinical\Application\ClosingRules;
+use App\Modules\Clinical\Application\EncounterForms;
 use App\Modules\Clinical\Domain\EncounterForm;
 use App\Modules\Clinical\Models\Encounter;
 use App\Modules\Clinical\Models\EncounterAddendum;
@@ -56,6 +57,7 @@ final class EncounterResource
             'exam' => $encounter->examItems->mapWithKeys(fn ($item): array => [
                 $item->section.'.'.$item->item => ['status' => $item->status, 'source' => $item->source, 'finding' => $item->finding],
             ])->all(),
+            'forms' => app(EncounterForms::class)->sheet($encounter),
             'assessment' => $encounter->assessment,
             'severity' => $encounter->severity,
             'prognosis' => $encounter->prognosis,

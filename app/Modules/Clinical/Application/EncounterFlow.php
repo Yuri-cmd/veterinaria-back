@@ -40,6 +40,7 @@ final class EncounterFlow
         private readonly TenantContext $tenant,
         private readonly AdmissionFlow $admissions,
         private readonly ClosingRules $rules,
+        private readonly EncounterForms $forms,
     ) {}
 
     /**
@@ -156,6 +157,7 @@ final class EncounterFlow
             foreach ((array) ($data['exam'] ?? []) as $key => $entry) {
                 $this->saveExamItem($encounter, (string) $key, (array) $entry);
             }
+            $this->forms->save($encounter, (array) ($data['fields'] ?? []));
 
             return $this->fresh($encounter);
         });
