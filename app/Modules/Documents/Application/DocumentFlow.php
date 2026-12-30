@@ -10,6 +10,7 @@ use App\Core\Tenancy\TenantContext;
 use App\Models\User;
 use App\Modules\Documents\Domain\DocumentStatus;
 use App\Modules\Documents\Models\Document;
+use App\Modules\Documents\Models\DocumentFile;
 use App\Modules\Documents\Models\DocumentSignature;
 use App\Modules\Documents\Models\DocumentTemplate;
 use App\Modules\Organization\Models\Branch;
@@ -37,6 +38,7 @@ final class DocumentFlow
         private readonly ClinicTime $clock,
         private readonly Catalogs $catalogs,
         private readonly TenantContext $tenant,
+        private readonly DocumentPdf $pdf,
     ) {}
 
     public function createDraft(string $templateId, string $patientId, ?string $detail, ?Document $replaces = null): Document
@@ -108,6 +110,7 @@ final class DocumentFlow
                 $this->states->transition($old, 'status', DocumentStatus::Superseded);
                 $old->save();
             }
+            $this->pdf->archive($document, DocumentFile::ISSUED);
 
             return $document;
         });
@@ -139,6 +142,7 @@ final class DocumentFlow
             ]);
             $this->states->transition($document, 'status', DocumentStatus::Signed);
             $document->save();
+            $this->pdf->archive($document, DocumentFile::SIGNED);
 
             return $document;
         });

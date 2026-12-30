@@ -5,6 +5,7 @@ namespace App\Modules\Documents\Http\Controllers;
 use App\Core\Audit\AccessLogger;
 use App\Http\Controllers\Controller;
 use App\Modules\Documents\Application\DocumentFlow;
+use App\Modules\Documents\Application\DocumentPdf;
 use App\Modules\Documents\Http\Requests\CreateDocumentRequest;
 use App\Modules\Documents\Http\Requests\SignDocumentRequest;
 use App\Modules\Documents\Models\Document;
@@ -12,6 +13,7 @@ use App\Modules\Patients\Models\Patient;
 use App\Modules\Patients\Models\PatientOwner;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 /** Documentos de un paciente: borrador, emisión, firma del tutor, anulación y sustitución. */
 class DocumentController extends Controller
@@ -38,6 +40,21 @@ class DocumentController extends Controller
         $this->access->record('view', 'document', $row->id);
 
         return response()->json(['data' => $this->shape($row, true)]);
+    }
+
+    /** El PDF para entregar o imprimir; cada descarga queda registrada. */
+    public function pdf(string $document, DocumentPdf $pdf): Response
+    {
+        $row = Document::query()->findOrFail($document);
+        $contents = $pdf->contents($row);
+        $this->access->record(AccessLogger::DOWNLOAD, 'document', $row->id);
+
+        return response($contents, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.$row->code.'.pdf"',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 
     public function store(CreateDocumentRequest $request): JsonResponse

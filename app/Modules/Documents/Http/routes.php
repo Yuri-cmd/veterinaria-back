@@ -21,6 +21,7 @@ Route::prefix('documents')->name('documents.')->middleware(['auth:sanctum', 'ten
     Route::get('records', [DocumentController::class, 'index'])->middleware('can:documents.document.create')->name('records.index');
     Route::post('records', [DocumentController::class, 'store'])->middleware('can:documents.document.create')->name('records.store');
     Route::get('records/{document}', [DocumentController::class, 'show'])->middleware('can:documents.document.create')->name('records.show');
+    Route::get('records/{document}/pdf', [DocumentController::class, 'pdf'])->middleware('can:documents.document.create')->name('records.pdf');
     Route::patch('records/{document}', [DocumentController::class, 'update'])->middleware('can:documents.document.create')->name('records.update');
     Route::delete('records/{document}', [DocumentController::class, 'destroy'])->middleware('can:documents.document.create')->name('records.destroy');
     Route::post('records/{document}/issue', [DocumentController::class, 'issue'])->middleware('can:documents.document.sign')->name('records.issue');

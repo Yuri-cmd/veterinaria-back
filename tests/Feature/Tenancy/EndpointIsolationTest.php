@@ -257,6 +257,7 @@ function filasAjenas(array $z = []): array
         'DELETE documents/templates/{template}/branches/{branch}' => ['DELETE', "documents/templates/{$id('encounter')}/branches/{$id('branch')}", [], [403, 404]],
         'PATCH documents/templates/{template}' => ['PATCH', "documents/templates/{$id('encounter')}", ['is_active' => false], [403, 404]],
         'GET documents/records/{document}' => ['GET', "documents/records/{$id('encounter')}", [], [403, 404]],
+        'GET documents/records/{document}/pdf' => ['GET', "documents/records/{$id('encounter')}/pdf", [], [403, 404]],
         'PATCH documents/records/{document}' => ['PATCH', "documents/records/{$id('encounter')}", ['body' => 'Intruso', 'lock_version' => 0], [403, 404]],
         'DELETE documents/records/{document}' => ['DELETE', "documents/records/{$id('encounter')}", [], [403, 404]],
         'POST documents/records/{document}/issue' => ['POST', "documents/records/{$id('encounter')}/issue", ['lock_version' => 0], [403, 404]],

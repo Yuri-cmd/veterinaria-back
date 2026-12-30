@@ -4,13 +4,18 @@ use App\Models\User;
 use App\Modules\Documents\Models\DocumentTemplate;
 use App\Modules\Patients\Models\PatientOwner;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function (): void {
     config(['sanctum.stateful' => ['spa.test']]);
     $this->withHeader('Origin', 'http://spa.test');
+    Storage::fake('local');
 });
 
 const FIRMA = 'data:image/png;base64,iVBORw0KGgo=';
+
+/** PNG válido de 1×1, para que el PDF pueda dibujar la firma. */
+const FIRMA_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 
 function plantilla(string $nombre): string
 {
@@ -119,4 +124,60 @@ it('una sede puede tener su propio texto; las demás siguen con el general y lo 
 it('solo quien administra plantillas cambia el texto de una sede', function (): void {
     [$clinica] = clinicaDeConsulta($this);
     $this->putJson('/api/v1/documents/templates/'.plantilla('Constancia de atención')."/branches/{$clinica['branch']->id}", ['body' => 'Otro'])->assertForbidden();
+});
+
+it('al emitir archiva el PDF con su huella y entrega siempre esa misma copia', function (): void {
+    [, , , $emitido] = consentimientoEmitido($this);
+    $archivo = DB::table('document_files')->where('document_id', $emitido['id'])->sole();
+    $copia = Storage::disk('local')->get($archivo->path);
+
+    expect($archivo->kind)->toBe('issued')
+        ->and($copia)->toStartWith('%PDF-')
+        ->and($archivo->sha256)->toBe(hash('sha256', (string) $copia));
+    $respuesta = $this->get("/api/v1/documents/records/{$emitido['id']}/pdf")->assertOk()->assertHeader('Content-Type', 'application/pdf');
+    expect($respuesta->getContent())->toBe($copia)
+        ->and(DB::table('access_logs')->where('action', 'download')->where('resource_id', $emitido['id'])->count())->toBe(1);
+});
+
+it('al firmar guarda una segunda copia y conserva la primera', function (): void {
+    [, $paciente, , $emitido] = consentimientoEmitido($this);
+    $titular = (string) PatientOwner::query()->where('patient_id', $paciente)->value('client_id');
+    $primera = DB::table('document_files')->where('document_id', $emitido['id'])->value('sha256');
+
+    $this->postJson("/api/v1/documents/records/{$emitido['id']}/sign", ['client_id' => $titular, 'image' => FIRMA_PNG])->assertOk();
+
+    $archivos = DB::table('document_files')->where('document_id', $emitido['id'])->pluck('sha256', 'kind');
+    expect($archivos->keys()->sort()->values()->all())->toBe(['issued', 'signed'])
+        ->and($archivos['issued'])->toBe($primera)
+        ->and(hash('sha256', (string) $this->get("/api/v1/documents/records/{$emitido['id']}/pdf")->getContent()))->toBe($archivos['signed']);
+});
+
+it('un anulado se entrega marcado sin tocar lo archivado, y un borrador no tiene PDF', function (): void {
+    [, $paciente, , $emitido] = consentimientoEmitido($this);
+    $archivo = DB::table('document_files')->where('document_id', $emitido['id'])->sole();
+    $this->postJson("/api/v1/documents/records/{$emitido['id']}/void", ['reason' => 'Se emitió por error'])->assertOk();
+
+    $anulado = $this->get("/api/v1/documents/records/{$emitido['id']}/pdf")->assertOk()->getContent();
+    expect(hash('sha256', (string) $anulado))->not->toBe($archivo->sha256)
+        ->and(hash('sha256', (string) Storage::disk('local')->get($archivo->path)))->toBe($archivo->sha256);
+
+    $borrador = $this->postJson('/api/v1/documents/records', ['patient_id' => $paciente, 'template_id' => plantilla('Consentimiento de atención')])->json('data');
+    $this->getJson("/api/v1/documents/records/{$borrador['id']}/pdf")->assertStatus(409);
+});
+
+it('no entrega un PDF que fue alterado y genera el de los documentos anteriores al archivo', function (): void {
+    [, , , $emitido] = consentimientoEmitido($this);
+    Storage::disk('local')->put(DB::table('document_files')->value('path'), '%PDF-alterado');
+    $this->getJson("/api/v1/documents/records/{$emitido['id']}/pdf")->assertStatus(409)->assertJsonPath('code', 'document_file_altered');
+
+    DB::table('document_files')->delete();
+    $this->get("/api/v1/documents/records/{$emitido['id']}/pdf")->assertOk();
+    expect(DB::table('document_files')->count())->toBe(1);
+});
+
+it('quien no puede preparar documentos no descarga el PDF', function (): void {
+    [$clinica, , , $emitido] = consentimientoEmitido($this);
+    $this->actingAs(personaConRol($clinica, 'caja@alfa.test', 'auditor'));
+
+    $this->getJson("/api/v1/documents/records/{$emitido['id']}/pdf")->assertForbidden();
 });
