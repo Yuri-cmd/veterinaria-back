@@ -5,6 +5,7 @@ namespace App\Modules\Documents\Application;
 use App\Core\Files\PdfRenderer;
 use App\Core\Http\ApiProblem;
 use App\Modules\Documents\Domain\DocumentStatus;
+use App\Modules\Documents\Domain\TemplateCategory;
 use App\Modules\Documents\Models\Document;
 use App\Modules\Documents\Models\DocumentFile;
 use App\Modules\Documents\Models\DocumentSignature;
@@ -94,6 +95,8 @@ final class DocumentPdf
                 .'<p class="small">Firma simple en pantalla, '.e($this->when($signature->signed_at)).'. No es una firma digital.</p></div>';
         } elseif ($document->template()->first()?->requires_signature === true) {
             $signed = '<div class="sign"><p class="line">Firma del tutor</p></div>';
+        } elseif ($document->template()->first()?->category === TemplateCategory::Vaccination) {
+            $signed = '<div class="sign"><p class="line">Firma y sello del profesional</p></div>';
         }
         $issued = $document->issued_at === null ? '' : ' · emitido el '.e($this->when($document->issued_at));
         $mark = $stamp === null ? '' : '<p class="stamp">'.e($stamp).'</p>';

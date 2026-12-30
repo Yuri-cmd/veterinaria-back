@@ -9,6 +9,7 @@ use App\Core\States\StateMachine;
 use App\Core\Tenancy\TenantContext;
 use App\Models\User;
 use App\Modules\Documents\Domain\DocumentStatus;
+use App\Modules\Documents\Domain\TemplateCategory;
 use App\Modules\Documents\Models\Document;
 use App\Modules\Documents\Models\DocumentFile;
 use App\Modules\Documents\Models\DocumentSignature;
@@ -17,6 +18,7 @@ use App\Modules\Organization\Models\Branch;
 use App\Modules\Organization\Models\Organization;
 use App\Modules\Patients\Models\Patient;
 use App\Modules\Patients\Models\PatientOwner;
+use App\Modules\Preventive\Application\VaccinationStatement;
 use App\Modules\Scheduling\Application\ClinicTime;
 use App\Modules\Staff\Models\Credential;
 use App\Modules\Staff\Models\Staff;
@@ -39,6 +41,7 @@ final class DocumentFlow
         private readonly Catalogs $catalogs,
         private readonly TenantContext $tenant,
         private readonly DocumentPdf $pdf,
+        private readonly VaccinationStatement $vaccinations,
     ) {}
 
     public function createDraft(string $templateId, string $patientId, ?string $detail, ?Document $replaces = null): Document
@@ -51,9 +54,14 @@ final class DocumentFlow
 
         $version = $template->versionFor($this->tenant->branchId());
 
+        $body = $template->body($version);
+        if ($template->category === TemplateCategory::Vaccination) {
+            $body = $this->fillVaccinations($body, $patient);
+        }
+
         $document = new Document([
             'template_id' => $template->id, 'template_version' => $version, 'patient_id' => $patient->id,
-            'title' => $template->name, 'body' => $this->render($template->body($version), $patient, trim((string) $detail)),
+            'title' => $template->name, 'body' => $this->render($body, $patient, trim((string) $detail)),
             'status' => DocumentStatus::Draft, 'replaces_id' => $replaces?->id, 'created_by' => Auth::id(),
         ]);
         $document->save();
@@ -65,6 +73,10 @@ final class DocumentFlow
     public function replace(Document $document): Document
     {
         $this->assertIssued($document);
+        // Un certificado de vacunación se sustituye con lo que dice el carné hoy, no con el texto anterior.
+        if ($this->isGenerated($document)) {
+            return $this->createDraft($document->template_id, $document->patient_id, null, $document);
+        }
 
         return DB::transaction(function () use ($document): Document {
             $copy = $this->createDraft($document->template_id, $document->patient_id, null, $document);
@@ -77,6 +89,9 @@ final class DocumentFlow
     public function updateDraft(Document $document, string $body, int $lockVersion): Document
     {
         $this->assertDraft($document);
+        if ($this->isGenerated($document)) {
+            throw new ApiProblem(409, 'El certificado se arma con lo registrado en el carné y no se edita. Si algo falta, regístralo y crea otro.', 'generated_document');
+        }
         $document->body = trim($body);
         $document->forceFill(['lock_version' => $lockVersion + 1])->saveWithVersion($lockVersion);
 
@@ -99,6 +114,10 @@ final class DocumentFlow
             }
             if (str_contains($document->body, '{{')) {
                 throw ValidationException::withMessages(['body' => ['Completa los campos entre llaves antes de emitir.']]);
+            }
+
+            if ($this->isGenerated($document) && ! str_contains($document->body, $this->vaccinations->lines($document->patient_id) ?: "\0")) {
+                throw new ApiProblem(409, 'El carné cambió desde que se preparó el certificado. Descarta este borrador y crea otro.', 'record_changed');
             }
 
             $code = $this->sequences->next('document', $document->branch_id)->formatted('DOC');
@@ -204,6 +223,30 @@ final class DocumentFlow
         }
 
         return trim($template);
+    }
+
+    private function isGenerated(Document $document): bool
+    {
+        return $document->template()->firstOrFail()->category === TemplateCategory::Vaccination;
+    }
+
+    private function fillVaccinations(string $body, Patient $patient): string
+    {
+        $lines = $this->vaccinations->lines($patient->id);
+        if ($lines === '') {
+            throw new ApiProblem(422, 'No hay vacunas aplicadas en la clínica para certificar. Las declaradas por el tutor no se certifican.', 'no_vaccines');
+        }
+        $breed = $patient->breed === null ? null : ($this->catalogs->find('breed', $patient->breed)->name ?? $patient->breed);
+        $sex = $patient->sex === null ? null : ($this->catalogs->find('sex', $patient->sex)->name ?? $patient->sex);
+        $identification = implode("\n", array_filter([
+            $breed === null ? null : "Raza: {$breed}",
+            $sex === null ? null : "Sexo: {$sex}",
+            $patient->birth_date === null ? null : 'Nacimiento: '.$patient->birth_date->format('d/m/Y').($patient->birth_estimated ? ' (estimado)' : ''),
+            $patient->color === null ? null : "Color o señas: {$patient->color}",
+            $patient->microchip === null ? null : "Microchip: {$patient->microchip}",
+        ]));
+
+        return str_replace(['{{identificacion}}', '{{vacunas}}'], [$identification, $lines], $body);
     }
 
     private function staff(): ?Staff

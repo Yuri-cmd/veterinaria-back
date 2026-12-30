@@ -32,6 +32,7 @@ final class DefaultTemplates
             ['Consentimiento de eutanasia', TemplateCategory::Consent, true, true, "{$data}\n\nAutorizo, de forma libre e informada, la eutanasia de {{paciente}}. He sido informado de las razones, del procedimiento, de las alternativas y de que es irreversible.\n\nMotivo y observaciones: {{detalle}}\n\nProfesional: {{profesional}}"],
             ['Informe clínico', TemplateCategory::Report, false, true, "{$data}\n\nInforme:\n{{detalle}}\n\nProfesional: {{profesional}}"],
             ['Constancia de atención', TemplateCategory::Certificate, false, false, "{$data}\n\nSe deja constancia de que {{paciente}} fue atendido en {{clinica}}.\n\n{{detalle}}"],
+            ['Certificado de vacunación', TemplateCategory::Vaccination, false, true, "{$data}\n{{identificacion}}\n\nCertifico que el paciente indicado recibió en esta clínica las siguientes vacunas:\n\n{{vacunas}}\n\n{{detalle}}\n\nProfesional: {{profesional}}"],
             ['Certificado de defunción', TemplateCategory::Certificate, false, true, "{$data}\n\nCertifico el fallecimiento del paciente indicado.\n\nCausa y circunstancias: {{detalle}}\n\nProfesional: {{profesional}}"],
         ];
     }

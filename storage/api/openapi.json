@@ -10450,6 +10450,7 @@
                                                                     "consent",
                                                                     "report",
                                                                     "certificate",
+                                                                    "vaccination",
                                                                     "other"
                                                                 ]
                                                             },
@@ -10647,6 +10648,7 @@
                                                         "consent",
                                                         "report",
                                                         "certificate",
+                                                        "vaccination",
                                                         "other"
                                                     ]
                                                 },
@@ -10835,6 +10837,7 @@
                                                         "consent",
                                                         "report",
                                                         "certificate",
+                                                        "vaccination",
                                                         "other"
                                                     ]
                                                 },
@@ -11044,6 +11047,7 @@
                                                         "consent",
                                                         "report",
                                                         "certificate",
+                                                        "vaccination",
                                                         "other"
                                                     ]
                                                 },
@@ -11342,6 +11346,7 @@
                                                         "consent",
                                                         "report",
                                                         "certificate",
+                                                        "vaccination",
                                                         "other"
                                                     ]
                                                 },
@@ -11543,6 +11548,7 @@
                                                         "consent",
                                                         "report",
                                                         "certificate",
+                                                        "vaccination",
                                                         "other"
                                                     ]
                                                 },
@@ -11754,6 +11760,7 @@
                                                         "consent",
                                                         "report",
                                                         "certificate",
+                                                        "vaccination",
                                                         "other"
                                                     ]
                                                 },
@@ -11945,6 +11952,7 @@
                                                         "consent",
                                                         "report",
                                                         "certificate",
+                                                        "vaccination",
                                                         "other"
                                                     ]
                                                 },
@@ -27294,6 +27302,7 @@
                                                             "consent",
                                                             "report",
                                                             "certificate",
+                                                            "vaccination",
                                                             "other"
                                                         ]
                                                     },
@@ -27303,6 +27312,7 @@
                                                             "Consentimiento",
                                                             "Informe",
                                                             "Constancia o certificado",
+                                                            "Certificado de vacunaci\u00f3n",
                                                             "Otro"
                                                         ]
                                                     },
@@ -27412,6 +27422,7 @@
                                                         "consent",
                                                         "report",
                                                         "certificate",
+                                                        "vaccination",
                                                         "other"
                                                     ]
                                                 },
@@ -27421,6 +27432,7 @@
                                                         "Consentimiento",
                                                         "Informe",
                                                         "Constancia o certificado",
+                                                        "Certificado de vacunaci\u00f3n",
                                                         "Otro"
                                                     ]
                                                 },
@@ -27544,6 +27556,7 @@
                                                         "consent",
                                                         "report",
                                                         "certificate",
+                                                        "vaccination",
                                                         "other"
                                                     ]
                                                 },
@@ -27553,6 +27566,7 @@
                                                         "Consentimiento",
                                                         "Informe",
                                                         "Constancia o certificado",
+                                                        "Certificado de vacunaci\u00f3n",
                                                         "Otro"
                                                     ]
                                                 },
@@ -27688,6 +27702,7 @@
                                                         "consent",
                                                         "report",
                                                         "certificate",
+                                                        "vaccination",
                                                         "other"
                                                     ]
                                                 },
@@ -27697,6 +27712,7 @@
                                                         "Consentimiento",
                                                         "Informe",
                                                         "Constancia o certificado",
+                                                        "Certificado de vacunaci\u00f3n",
                                                         "Otro"
                                                     ]
                                                 },
@@ -27819,6 +27835,7 @@
                                                         "consent",
                                                         "report",
                                                         "certificate",
+                                                        "vaccination",
                                                         "other"
                                                     ]
                                                 },
@@ -27828,6 +27845,7 @@
                                                         "Consentimiento",
                                                         "Informe",
                                                         "Constancia o certificado",
+                                                        "Certificado de vacunaci\u00f3n",
                                                         "Otro"
                                                     ]
                                                 },
@@ -36746,10 +36764,12 @@
             },
             "TemplateCategory": {
                 "type": "string",
+                "description": "| |\n|---|\n| `consent` <br/>  |\n| `report` <br/>  |\n| `certificate` <br/>  |\n| `vaccination` <br/> El texto de las vacunas sale del carn\u00e9: no se edita a mano. |\n| `other` <br/>  |",
                 "enum": [
                     "consent",
                     "report",
                     "certificate",
+                    "vaccination",
                     "other"
                 ],
                 "title": "TemplateCategory"
