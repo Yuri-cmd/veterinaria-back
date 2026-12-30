@@ -20,6 +20,7 @@ final class CatalogDefinition
         'sex' => ['label' => 'Sexo', 'parent' => null, 'clinic_editable' => false],
         'reproductive_status' => ['label' => 'Estado reproductivo', 'parent' => null, 'clinic_editable' => false],
         'specialty' => ['label' => 'Especialidades', 'parent' => null, 'clinic_editable' => true],
+        'follow_up_type' => ['label' => 'Tipos de seguimiento', 'parent' => null, 'clinic_editable' => true],
         // Escalas del triaje: la clínica renombra o desactiva opciones; los códigos son los del sistema.
         'triage_consciousness' => ['label' => 'Triaje: estado de conciencia', 'parent' => null, 'clinic_editable' => false],
         'triage_hydration' => ['label' => 'Triaje: hidratación', 'parent' => null, 'clinic_editable' => false],

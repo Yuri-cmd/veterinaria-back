@@ -12,8 +12,11 @@ arch('Core no depende de los módulos de negocio')
     ->expect('App\Core')
     ->not->toUse('App\Modules');
 
-arch('los controladores de módulo terminan en Controller')
-    ->expect('App\Modules')
-    ->classes()
-    ->toHaveSuffix('Controller')
-    ->ignoring('App\Modules\*\Http\routes');
+it('los controladores de módulo terminan en Controller', function (): void {
+    $archivos = glob(app_path('Modules/*/Http/Controllers/*.php')) ?: [];
+
+    expect($archivos)->not->toBeEmpty();
+    foreach ($archivos as $archivo) {
+        expect(str_ends_with($archivo, 'Controller.php'))->toBeTrue("{$archivo} debe terminar en Controller.");
+    }
+});

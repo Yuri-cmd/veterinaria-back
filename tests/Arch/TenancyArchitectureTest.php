@@ -29,6 +29,9 @@ const RUTAS_ABIERTAS = [
 
 /** Rutas con sesión pero sin permiso específico: cualquier usuario autenticado puede usarlas sobre sí mismo. */
 const RUTAS_DE_SESION = [
+    // El permiso depende de la entidad (cliente o paciente) y lo exige el controlador con Gate::authorize.
+    'api/v1/merges',
+    'api/v1/merges/{merge}/undo',
     'api/v1/auth/logout',
     'api/v1/auth/me',
     'api/v1/auth/mfa',
@@ -80,8 +83,13 @@ it('toda ruta de la API exige autenticación, tenant y permiso, salvo las justif
 
         $middleware = $ruta->gatherMiddleware();
 
-        expect($middleware)->toContain('auth:sanctum', "{$uri} debe exigir sesión.");
-        expect($middleware)->toContain('tenant', "{$uri} debe resolver el tenant.");
+        expect(in_array('auth:sanctum', $middleware, true))->toBeTrue("{$uri} debe exigir sesión.");
+        // La autorización de canales no usa el tenant: cada canal valida clínica, sede y permiso (AdmissionQueueChannel).
+        if ($uri === 'api/v1/broadcasting/auth') {
+            continue;
+        }
+
+        expect(in_array('tenant', $middleware, true))->toBeTrue("{$uri} debe resolver el tenant.");
 
         if (in_array($uri, RUTAS_DE_SESION, true)) {
             continue;

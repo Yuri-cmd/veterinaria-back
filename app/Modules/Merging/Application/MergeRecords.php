@@ -27,7 +27,7 @@ final class MergeRecords
         'vital_signs', 'patient_weights', 'patient_history_items', 'patient_allergies', 'patient_alerts',
         'clinical_encounters', 'patient_diagnoses', 'prescriptions', 'allergy_overrides', 'contraindication_overrides',
         'medication_dispensations', 'medication_administrations', 'adverse_reactions', 'treatment_plans', 'documents', 'attachments',
-        'preventive_applications', 'preventive_schedules', 'preventive_reactions',
+        'preventive_applications', 'preventive_schedules', 'preventive_reactions', 'follow_ups',
     ];
 
     public function __construct(private readonly TenantContext $tenant, private readonly AuditLogger $audit) {}
