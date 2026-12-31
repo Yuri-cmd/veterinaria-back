@@ -5486,6 +5486,17 @@
                             ],
                             "maxLength": 26
                         }
+                    },
+                    {
+                        "name": "follow_up_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 26
+                        }
                     }
                 ],
                 "responses": {
@@ -5505,6 +5516,12 @@
                                                         "type": "string"
                                                     },
                                                     "encounter_id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "follow_up_id": {
                                                         "type": [
                                                             "string",
                                                             "null"
@@ -5566,6 +5583,7 @@
                                                 "required": [
                                                     "id",
                                                     "encounter_id",
+                                                    "follow_up_id",
                                                     "category",
                                                     "category_label",
                                                     "name",
@@ -5631,6 +5649,13 @@
                                         ],
                                         "maxLength": 26
                                     },
+                                    "follow_up_id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 26
+                                    },
                                     "category": {
                                         "type": "string"
                                     },
@@ -5666,6 +5691,12 @@
                                                     "type": "string"
                                                 },
                                                 "encounter_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "follow_up_id": {
                                                     "type": [
                                                         "string",
                                                         "null"
@@ -5727,6 +5758,7 @@
                                             "required": [
                                                 "id",
                                                 "encounter_id",
+                                                "follow_up_id",
                                                 "category",
                                                 "category_label",
                                                 "name",
@@ -5867,6 +5899,12 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "follow_up_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "category": {
                                                     "type": "string"
                                                 },
@@ -5923,6 +5961,7 @@
                                             "required": [
                                                 "id",
                                                 "encounter_id",
+                                                "follow_up_id",
                                                 "category",
                                                 "category_label",
                                                 "name",
@@ -13901,11 +13940,68 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "recipient": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "name": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "email": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "blocked": {
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "null"
+                                                                },
+                                                                {
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "El paciente figura como fallecido.",
+                                                                        "El paciente est\u00e1 inactivo.",
+                                                                        "El titular no est\u00e1 activo.",
+                                                                        "El titular no acepta avisos.",
+                                                                        "El titular no tiene correo registrado. Ll\u00e1malo y anota el contacto."
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "name",
+                                                        "email",
+                                                        "blocked"
+                                                    ]
+                                                },
                                                 "events": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
                                                         "properties": {
+                                                            "delivery": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ],
+                                                                "enum": [
+                                                                    "Enviado por correo",
+                                                                    "Por enviar",
+                                                                    "No sali\u00f3",
+                                                                    null
+                                                                ]
+                                                            },
                                                             "id": {
                                                                 "type": "string"
                                                             },
@@ -13941,6 +14037,7 @@
                                                             }
                                                         },
                                                         "required": [
+                                                            "delivery",
                                                             "id",
                                                             "kind",
                                                             "channel",
@@ -13966,6 +14063,7 @@
                                                 "result_label",
                                                 "assignee",
                                                 "assignee_role",
+                                                "recipient",
                                                 "events"
                                             ]
                                         }
@@ -13976,6 +14074,289 @@
                                 }
                             }
                         }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/follow-ups/{followUp}/message": {
+            "post": {
+                "operationId": "follow-ups.message",
+                "tags": [
+                    "FollowUp"
+                ],
+                "parameters": [
+                    {
+                        "name": "followUp",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "message": {
+                                        "type": "string",
+                                        "minLength": 10,
+                                        "maxLength": 1000
+                                    }
+                                },
+                                "required": [
+                                    "message"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "patient": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "code": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name",
+                                                        "code"
+                                                    ]
+                                                },
+                                                "type": {
+                                                    "type": "string"
+                                                },
+                                                "type_label": {
+                                                    "type": "string"
+                                                },
+                                                "reason": {
+                                                    "type": "string"
+                                                },
+                                                "priority": {
+                                                    "type": "string"
+                                                },
+                                                "due_on": {
+                                                    "type": "string"
+                                                },
+                                                "overdue": {
+                                                    "type": "boolean"
+                                                },
+                                                "status": {
+                                                    "type": "string"
+                                                },
+                                                "result": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "result_label": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "assignee": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "assignee_role": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "recipient": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "name": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "email": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "blocked": {
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "null"
+                                                                },
+                                                                {
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "El paciente figura como fallecido.",
+                                                                        "El paciente est\u00e1 inactivo.",
+                                                                        "El titular no est\u00e1 activo.",
+                                                                        "El titular no acepta avisos.",
+                                                                        "El titular no tiene correo registrado. Ll\u00e1malo y anota el contacto."
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "name",
+                                                        "email",
+                                                        "blocked"
+                                                    ]
+                                                },
+                                                "events": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "delivery": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ],
+                                                                "enum": [
+                                                                    "Enviado por correo",
+                                                                    "Por enviar",
+                                                                    "No sali\u00f3",
+                                                                    null
+                                                                ]
+                                                            },
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "kind": {
+                                                                "type": "string"
+                                                            },
+                                                            "channel": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "reached": {
+                                                                "type": [
+                                                                    "boolean",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "note": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "author": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "created_at": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "delivery",
+                                                            "id",
+                                                            "kind",
+                                                            "channel",
+                                                            "reached",
+                                                            "note",
+                                                            "author",
+                                                            "created_at"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "patient",
+                                                "type",
+                                                "type_label",
+                                                "reason",
+                                                "priority",
+                                                "due_on",
+                                                "overdue",
+                                                "status",
+                                                "result",
+                                                "result_label",
+                                                "assignee",
+                                                "assignee_role",
+                                                "recipient",
+                                                "events"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
                     },
                     "403": {
                         "$ref": "#/components/responses/AuthorizationException"
@@ -14090,11 +14471,68 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "recipient": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "name": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "email": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "blocked": {
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "null"
+                                                                },
+                                                                {
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "El paciente figura como fallecido.",
+                                                                        "El paciente est\u00e1 inactivo.",
+                                                                        "El titular no est\u00e1 activo.",
+                                                                        "El titular no acepta avisos.",
+                                                                        "El titular no tiene correo registrado. Ll\u00e1malo y anota el contacto."
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "name",
+                                                        "email",
+                                                        "blocked"
+                                                    ]
+                                                },
                                                 "events": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
                                                         "properties": {
+                                                            "delivery": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ],
+                                                                "enum": [
+                                                                    "Enviado por correo",
+                                                                    "Por enviar",
+                                                                    "No sali\u00f3",
+                                                                    null
+                                                                ]
+                                                            },
                                                             "id": {
                                                                 "type": "string"
                                                             },
@@ -14130,6 +14568,7 @@
                                                             }
                                                         },
                                                         "required": [
+                                                            "delivery",
                                                             "id",
                                                             "kind",
                                                             "channel",
@@ -14155,6 +14594,7 @@
                                                 "result_label",
                                                 "assignee",
                                                 "assignee_role",
+                                                "recipient",
                                                 "events"
                                             ]
                                         }
@@ -14300,11 +14740,68 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "recipient": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "name": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "email": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "blocked": {
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "null"
+                                                                },
+                                                                {
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "El paciente figura como fallecido.",
+                                                                        "El paciente est\u00e1 inactivo.",
+                                                                        "El titular no est\u00e1 activo.",
+                                                                        "El titular no acepta avisos.",
+                                                                        "El titular no tiene correo registrado. Ll\u00e1malo y anota el contacto."
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "name",
+                                                        "email",
+                                                        "blocked"
+                                                    ]
+                                                },
                                                 "events": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
                                                         "properties": {
+                                                            "delivery": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ],
+                                                                "enum": [
+                                                                    "Enviado por correo",
+                                                                    "Por enviar",
+                                                                    "No sali\u00f3",
+                                                                    null
+                                                                ]
+                                                            },
                                                             "id": {
                                                                 "type": "string"
                                                             },
@@ -14340,6 +14837,7 @@
                                                             }
                                                         },
                                                         "required": [
+                                                            "delivery",
                                                             "id",
                                                             "kind",
                                                             "channel",
@@ -14365,6 +14863,7 @@
                                                 "result_label",
                                                 "assignee",
                                                 "assignee_role",
+                                                "recipient",
                                                 "events"
                                             ]
                                         }
@@ -14516,11 +15015,68 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "recipient": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "name": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "email": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "blocked": {
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "null"
+                                                                },
+                                                                {
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "El paciente figura como fallecido.",
+                                                                        "El paciente est\u00e1 inactivo.",
+                                                                        "El titular no est\u00e1 activo.",
+                                                                        "El titular no acepta avisos.",
+                                                                        "El titular no tiene correo registrado. Ll\u00e1malo y anota el contacto."
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "name",
+                                                        "email",
+                                                        "blocked"
+                                                    ]
+                                                },
                                                 "events": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
                                                         "properties": {
+                                                            "delivery": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ],
+                                                                "enum": [
+                                                                    "Enviado por correo",
+                                                                    "Por enviar",
+                                                                    "No sali\u00f3",
+                                                                    null
+                                                                ]
+                                                            },
                                                             "id": {
                                                                 "type": "string"
                                                             },
@@ -14556,6 +15112,7 @@
                                                             }
                                                         },
                                                         "required": [
+                                                            "delivery",
                                                             "id",
                                                             "kind",
                                                             "channel",
@@ -14581,6 +15138,7 @@
                                                 "result_label",
                                                 "assignee",
                                                 "assignee_role",
+                                                "recipient",
                                                 "events"
                                             ]
                                         }

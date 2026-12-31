@@ -17,6 +17,7 @@ use App\Models\User;
 use App\Modules\Auth\Application\Listeners\ResetSessionLockOnLogin;
 use App\Modules\Auth\Console\PruneSessionsCommand;
 use App\Modules\Auth\Infrastructure\Listeners\RecordAuthorizationChange;
+use App\Modules\FollowUps\Application\FollowUpMessages;
 use App\Modules\Organization\Http\Commands\OnboardOrganizationCommand;
 use App\Modules\Patients\Application\Events\PatientDeceased;
 use App\Modules\Preventive\Application\PreventiveReminders;
@@ -66,6 +67,10 @@ class AppServiceProvider extends ServiceProvider
         $this->app->resolving(Outbox::class, fn (Outbox $outbox) => $outbox->guard(
             PreventiveReminders::TEMPLATE,
             fn (OutboundMessage $message): ?string => $this->app->make(PreventiveReminders::class)->guard($message),
+        ));
+        $this->app->resolving(Outbox::class, fn (Outbox $outbox) => $outbox->guard(
+            FollowUpMessages::TEMPLATE,
+            fn (OutboundMessage $message): ?string => $this->app->make(FollowUpMessages::class)->guard($message),
         ));
     }
 

@@ -267,6 +267,7 @@ function filasAjenas(array $z = []): array
         'POST preventive/schedules/{schedule}/cancel' => ['POST', "preventive/schedules/{$id('encounter')}/cancel", ['reason' => 'Intento ajeno'], [403, 404]],
         'GET follow-ups/{followUp}' => ['GET', "follow-ups/{$id('encounter')}", [], [403, 404]],
         'POST imports/{batch}/revert' => ['POST', "imports/{$id('encounter')}/revert", [], [403, 404]],
+        'POST follow-ups/{followUp}/message' => ['POST', "follow-ups/{$id('encounter')}/message", ['message' => 'Mensaje ajeno de prueba'], [403, 404]],
         'POST follow-ups/{followUp}/events' => ['POST', "follow-ups/{$id('encounter')}/events", ['kind' => 'note', 'note' => 'Ajeno'], [403, 404]],
         'POST follow-ups/{followUp}/reschedule' => ['POST', "follow-ups/{$id('encounter')}/reschedule", ['due_on' => '2030-01-01', 'reason' => 'Intento ajeno'], [403, 404]],
         'POST follow-ups/{followUp}/close' => ['POST', "follow-ups/{$id('encounter')}/close", ['result' => 'cancelled', 'note' => 'Intento ajeno'], [403, 404]],

@@ -18,9 +18,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $channel
  * @property bool|null $reached
  * @property string|null $note
+ * @property string|null $outbound_message_id
  * @property CarbonImmutable $created_at
  */
-#[Fillable(['follow_up_id', 'kind', 'channel', 'reached', 'note', 'created_by'])]
+#[Fillable(['follow_up_id', 'kind', 'channel', 'reached', 'note', 'outbound_message_id', 'created_by'])]
 class FollowUpEvent extends Model
 {
     use Auditable, BelongsToOrganization, HasUlids;

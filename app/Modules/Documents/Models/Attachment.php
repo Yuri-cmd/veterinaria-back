@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $organization_id
  * @property string $patient_id
  * @property string|null $encounter_id
+ * @property string|null $follow_up_id
  * @property string $category
  * @property string $original_name
  * @property string $mime
@@ -28,7 +29,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $void_reason
  * @property CarbonImmutable $created_at
  */
-#[Fillable(['patient_id', 'encounter_id', 'category', 'original_name', 'mime', 'size', 'sha256', 'path', 'scan_status', 'note', 'uploaded_by', 'voided_at', 'voided_by', 'void_reason'])]
+#[Fillable(['patient_id', 'encounter_id', 'follow_up_id', 'category', 'original_name', 'mime', 'size', 'sha256', 'path', 'scan_status', 'note', 'uploaded_by', 'voided_at', 'voided_by', 'void_reason'])]
 class Attachment extends Model
 {
     use Auditable, BelongsToBranch, BelongsToOrganization, HasUlids;

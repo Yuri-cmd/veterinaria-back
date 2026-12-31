@@ -4,8 +4,10 @@ namespace App\Modules\FollowUps\Http\Controllers;
 
 use App\Core\Audit\AccessLogger;
 use App\Core\Catalogs\Catalogs;
+use App\Core\Messaging\Models\OutboundMessage;
 use App\Core\Tenancy\TenantContext;
 use App\Modules\FollowUps\Application\FollowUpFlow;
+use App\Modules\FollowUps\Application\FollowUpMessages;
 use App\Modules\FollowUps\Domain\FollowUpVocabulary;
 use App\Modules\FollowUps\Http\Requests\FollowUpEventRequest;
 use App\Modules\FollowUps\Http\Requests\FollowUpRequest;
@@ -19,7 +21,7 @@ use Illuminate\Validation\Rule;
 
 class FollowUpController
 {
-    public function __construct(private readonly FollowUpFlow $flow, private readonly Catalogs $catalogs, private readonly AccessLogger $access) {}
+    public function __construct(private readonly FollowUpFlow $flow, private readonly Catalogs $catalogs, private readonly AccessLogger $access, private readonly FollowUpMessages $messages) {}
 
     /** Pendientes de la sede (los vencidos primero) o cerrados; con `patient_id`, los de ese paciente en cualquier sede. */
     public function index(Request $request, TenantContext $tenant): JsonResponse
@@ -47,9 +49,14 @@ class FollowUpController
         $row = FollowUp::query()->with(['patient', 'assignee'])->findOrFail($followUp);
         $this->access->record('view', 'follow_up', $row->id);
 
+        $events = $row->events()->with('author')->get();
+        $delivery = OutboundMessage::query()->whereIn('id', $events->pluck('outbound_message_id')->filter()->all())->get()->keyBy('id');
+
         return response()->json(['data' => [
             ...$this->shape($row),
-            'events' => $row->events()->with('author')->get()->map(fn (FollowUpEvent $event): array => [
+            'recipient' => $row->patient === null ? null : $this->messages->recipient($row->patient),
+            'events' => $events->map(fn (FollowUpEvent $event): array => [
+                'delivery' => ($sent = $delivery->get((string) $event->outbound_message_id)) === null ? null : FollowUpMessages::deliveryLabel($sent->status),
                 'id' => $event->id, 'kind' => $event->kind, 'channel' => $event->channel, 'reached' => $event->reached,
                 'note' => $event->note, 'author' => $event->author?->name, 'created_at' => $event->created_at->toIso8601ZuluString(),
             ])->all(),
@@ -66,6 +73,14 @@ class FollowUpController
     public function record(FollowUpEventRequest $request, string $followUp): JsonResponse
     {
         $this->flow->record(FollowUp::query()->findOrFail($followUp), $request->validated(), (string) Auth::id());
+
+        return $this->show($followUp);
+    }
+
+    public function message(Request $request, string $followUp): JsonResponse
+    {
+        $data = $request->validate(['message' => ['required', 'string', 'min:10', 'max:1000']], ['message.required' => 'Escribe el mensaje.', 'message.min' => 'El mensaje es muy corto.']);
+        $this->messages->send(FollowUp::query()->findOrFail($followUp), trim($data['message']), (string) Auth::id());
 
         return $this->show($followUp);
     }

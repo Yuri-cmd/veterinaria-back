@@ -7,6 +7,7 @@ use App\Core\Http\ApiProblem;
 use App\Modules\Clinical\Models\Encounter;
 use App\Modules\Documents\Jobs\ScanAttachment;
 use App\Modules\Documents\Models\Attachment;
+use App\Modules\FollowUps\Models\FollowUp;
 use App\Modules\Patients\Models\Patient;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
@@ -21,7 +22,7 @@ use Illuminate\Validation\ValidationException;
 final class AttachmentStore
 {
     /**
-     * @param  array{patient_id: string, encounter_id?: string|null, category: string, note?: string|null}  $data
+     * @param  array{patient_id: string, encounter_id?: string|null, follow_up_id?: string|null, category: string, note?: string|null}  $data
      */
     public function store(UploadedFile $file, array $data): Attachment
     {
@@ -29,6 +30,11 @@ final class AttachmentStore
         $encounter = null;
         if (! empty($data['encounter_id'])) {
             $encounter = Encounter::query()->where('patient_id', $patient->id)->findOrFail($data['encounter_id']);
+        }
+
+        $followUp = null;
+        if (! empty($data['follow_up_id'])) {
+            $followUp = FollowUp::query()->where('patient_id', $patient->id)->findOrFail($data['follow_up_id']);
         }
 
         $mime = (string) $file->getMimeType();
@@ -47,7 +53,7 @@ final class AttachmentStore
         Storage::disk('local')->put($path, $content);
 
         $attachment = Attachment::query()->create([
-            'patient_id' => $patient->id, 'encounter_id' => $encounter?->id, 'category' => $data['category'],
+            'patient_id' => $patient->id, 'encounter_id' => $encounter?->id, 'follow_up_id' => $followUp?->id, 'category' => $data['category'],
             'original_name' => mb_substr(basename(str_replace('\\', '/', $file->getClientOriginalName())), 0, 160),
             'mime' => $mime, 'size' => strlen($content), 'sha256' => hash('sha256', $content), 'path' => $path,
             'scan_status' => ScanResult::Pending, 'note' => $data['note'] ?? null, 'uploaded_by' => Auth::id(),

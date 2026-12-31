@@ -26,10 +26,11 @@ class AttachmentController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $request->validate(['patient_id' => ['required', 'string', 'max:26'], 'encounter_id' => ['nullable', 'string', 'max:26']]);
+        $request->validate(['patient_id' => ['required', 'string', 'max:26'], 'encounter_id' => ['nullable', 'string', 'max:26'], 'follow_up_id' => ['nullable', 'string', 'max:26']]);
         $patient = Patient::query()->findOrFail((string) $request->query('patient_id'));
         $rows = Attachment::query()->where('patient_id', $patient->id)->where('scan_status', '!=', ScanResult::Infected->value)
             ->when($request->query('encounter_id'), fn ($query, $id) => $query->where('encounter_id', (string) $id))
+            ->when($request->query('follow_up_id'), fn ($query, $id) => $query->where('follow_up_id', (string) $id))
             ->orderByDesc('created_at')->limit(200)->get();
         $this->access->record(AccessLogger::VIEW, 'attachments', $patient->id);
 
@@ -42,12 +43,13 @@ class AttachmentController extends Controller
             'file' => ['required', 'file', 'max:51200'],
             'patient_id' => ['required', 'string', 'max:26'],
             'encounter_id' => ['nullable', 'string', 'max:26'],
+            'follow_up_id' => ['nullable', 'string', 'max:26'],
             'category' => ['required', Rule::in(array_keys(self::CATEGORIES))],
             'note' => ['nullable', 'string', 'max:300'],
         ]);
         /** @var UploadedFile $file */
         $file = $data['file'];
-        /** @var array{patient_id: string, encounter_id?: string|null, category: string, note?: string|null} $data */
+        /** @var array{patient_id: string, encounter_id?: string|null, follow_up_id?: string|null, category: string, note?: string|null} $data */
 
         return response()->json(['data' => $this->shape($store->store($file, $data))], 201);
     }
@@ -86,6 +88,7 @@ class AttachmentController extends Controller
         return [
             'id' => $row->id,
             'encounter_id' => $row->encounter_id,
+            'follow_up_id' => $row->follow_up_id,
             'category' => $row->category,
             'category_label' => self::CATEGORIES[$row->category] ?? $row->category,
             'name' => $row->original_name,
