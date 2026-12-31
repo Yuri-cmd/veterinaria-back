@@ -19,6 +19,8 @@ use App\Modules\Auth\Console\PruneSessionsCommand;
 use App\Modules\Auth\Infrastructure\Listeners\RecordAuthorizationChange;
 use App\Modules\Organization\Http\Commands\OnboardOrganizationCommand;
 use App\Modules\Patients\Application\Events\PatientDeceased;
+use App\Modules\Preventive\Application\PreventiveReminders;
+use App\Modules\Preventive\Console\RunPreventiveRemindersCommand;
 use App\Modules\Scheduling\Application\CancelAppointmentsOfDeceasedPatient;
 use App\Modules\Scheduling\Application\Events\ResourceBlocked;
 use App\Modules\Scheduling\Application\FlagAppointmentsOfAbsentStaff;
@@ -61,6 +63,10 @@ class AppServiceProvider extends ServiceProvider
             AppointmentReminders::TEMPLATE,
             fn (OutboundMessage $message): ?string => $this->app->make(AppointmentReminders::class)->guard($message),
         ));
+        $this->app->resolving(Outbox::class, fn (Outbox $outbox) => $outbox->guard(
+            PreventiveReminders::TEMPLATE,
+            fn (OutboundMessage $message): ?string => $this->app->make(PreventiveReminders::class)->guard($message),
+        ));
     }
 
     /**
@@ -89,7 +95,7 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(ResourceBlocked::class, [FlagAppointmentsOfBlockedResource::class, 'handle']);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([OnboardOrganizationCommand::class, VerifyAuditChainCommand::class, PruneSessionsCommand::class, ImportUbigeoCommand::class, CheckCredentialsCommand::class, RunRemindersCommand::class]);
+            $this->commands([OnboardOrganizationCommand::class, VerifyAuditChainCommand::class, PruneSessionsCommand::class, ImportUbigeoCommand::class, CheckCredentialsCommand::class, RunRemindersCommand::class, RunPreventiveRemindersCommand::class]);
         }
     }
 

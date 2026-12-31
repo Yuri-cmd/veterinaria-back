@@ -3,6 +3,8 @@
 namespace App\Modules\Preventive\Http\Controllers;
 
 use App\Core\Audit\AccessLogger;
+use App\Core\Messaging\MessageStatus;
+use App\Core\Messaging\Models\OutboundMessage;
 use App\Core\Tenancy\TenantContext;
 use App\Modules\Clients\Models\ClientContact;
 use App\Modules\Patients\Application\BackgroundVocabulary;
@@ -10,6 +12,7 @@ use App\Modules\Patients\Models\Patient;
 use App\Modules\Patients\Models\PatientOwner;
 use App\Modules\Preventive\Application\PreventiveCard;
 use App\Modules\Preventive\Application\PreventiveFlow;
+use App\Modules\Preventive\Application\PreventiveReminders;
 use App\Modules\Preventive\Domain\PreventiveKind;
 use App\Modules\Preventive\Http\Requests\ApplicationRequest;
 use App\Modules\Preventive\Models\PreventiveApplication;
@@ -63,13 +66,17 @@ class RecordController
         $phones = ClientContact::query()->whereIn('client_id', $owners->pluck('client_id')->all())->whereIn('type', ['mobile', 'phone', 'whatsapp'])
             ->orderByDesc('is_primary')->orderBy('created_at')->get()->groupBy('client_id');
 
-        return response()->json(['data' => $rows->map(function (PreventiveSchedule $schedule) use ($owners, $phones, $today): array {
+        $key = fn (PreventiveSchedule $row): string => PreventiveReminders::key($row->patient_id, $row->due_on->toDateString());
+        $reminders = OutboundMessage::query()->whereIn('idempotency_key', $rows->map($key)->all())->get()->keyBy('idempotency_key');
+
+        return response()->json(['data' => $rows->map(function (PreventiveSchedule $schedule) use ($owners, $phones, $today, $reminders, $key): array {
             $owner = $owners->get($schedule->patient_id);
 
             return [
                 ...$this->schedule($schedule),
                 'overdue' => $schedule->due_on->toDateString() < $today->toDateString(),
                 'patient' => ['id' => $schedule->patient_id, 'name' => $schedule->patient?->name, 'code' => $schedule->patient?->code],
+                'reminder' => $this->reminder($reminders->get($key($schedule))),
                 'owner' => $owner === null ? null : ['name' => $owner->client?->full_name, 'phone' => $phones->get($owner->client_id)?->first()?->value],
             ];
         })->all()]);
@@ -138,6 +145,28 @@ class RecordController
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, no-store',
         ]);
+    }
+
+    /**
+     * Qué pasó con el aviso automático al tutor, en palabras para quien tiene que decidir si llama.
+     *
+     * @return array{status: string, label: string}|null
+     */
+    private function reminder(?OutboundMessage $message): ?array
+    {
+        if ($message === null) {
+            return null;
+        }
+        $label = match (true) {
+            $message->status === MessageStatus::Sent => 'Avisado por correo',
+            $message->status === MessageStatus::Queued => 'Aviso por enviar',
+            $message->status === MessageStatus::Failed => 'El aviso no salió: llamar',
+            $message->suppression_reason === 'no_email' => 'Sin correo: llamar',
+            $message->suppression_reason === 'client_opt_out' => 'No acepta avisos',
+            default => 'No se avisó',
+        };
+
+        return ['status' => $message->status->value, 'label' => $label];
     }
 
     /**

@@ -7,8 +7,7 @@ use App\Core\Messaging\MessageStatus;
 use App\Core\Messaging\Models\OutboundMessage;
 use App\Core\Messaging\Outbox;
 use App\Core\Tenancy\TenantContext;
-use App\Modules\Clients\Models\Client;
-use App\Modules\Patients\Models\Patient;
+use App\Modules\Patients\Application\ReminderEligibility;
 use App\Modules\Scheduling\Domain\AppointmentStatus;
 use App\Modules\Scheduling\Models\Appointment;
 use Carbon\CarbonImmutable;
@@ -87,7 +86,7 @@ final class AppointmentReminders
             'is_manual' => $manual,
         ];
 
-        $reason = $this->unsendable($patient, $client, $email !== null);
+        $reason = ReminderEligibility::refusal($patient, $client, $email !== null);
         if ($reason !== null) {
             return $this->outbox->suppress($data, $reason);
         }
@@ -106,19 +105,7 @@ final class AppointmentReminders
             return 'appointment_changed';
         }
 
-        return $this->unsendable($appointment->patient, $appointment->client, $message->to_address !== null);
-    }
-
-    private function unsendable(?Patient $patient, ?Client $client, bool $hasEmail): ?string
-    {
-        return match (true) {
-            $patient === null || $patient->isDeceased() => 'patient_deceased',
-            $patient->status !== Patient::STATUS_ACTIVE => 'patient_inactive',
-            $client === null || $client->status !== Client::STATUS_ACTIVE => 'client_inactive',
-            ! $client->operational_opt_in => 'client_opt_out',
-            ! $hasEmail => 'no_email',
-            default => null,
-        };
+        return ReminderEligibility::refusal($appointment->patient, $appointment->client, $message->to_address !== null);
     }
 
     private function automaticKey(Appointment $appointment): string

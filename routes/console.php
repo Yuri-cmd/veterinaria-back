@@ -15,4 +15,6 @@ Schedule::command('vms:audit:verify')->hourly()->withoutOverlapping()->onOneServ
 Schedule::command('vms:credentials:check')->dailyAt('06:00')->withoutOverlapping()->onOneServer();
 // Recordatorios de cita y reintentos de la bandeja de salida (fuera del registro clínico: un proveedor caído no lo bloquea).
 Schedule::command('vms:reminders:run')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
+// Avisos de refuerzo de vacunas y desparasitaciones (la entrega la hace el proceso anterior).
+Schedule::command('vms:preventive-reminders:run')->hourly()->withoutOverlapping()->onOneServer();
 Schedule::command('vms:sessions:prune')->dailyAt('03:00')->withoutOverlapping()->onOneServer();

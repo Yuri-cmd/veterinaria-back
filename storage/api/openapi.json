@@ -24342,6 +24342,39 @@
                                                             "code"
                                                         ]
                                                     },
+                                                    "reminder": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "properties": {
+                                                            "status": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "queued",
+                                                                    "sent",
+                                                                    "failed",
+                                                                    "suppressed",
+                                                                    "cancelled"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "Avisado por correo",
+                                                                    "Aviso por enviar",
+                                                                    "El aviso no sali\u00f3: llamar",
+                                                                    "Sin correo: llamar",
+                                                                    "No acepta avisos",
+                                                                    "No se avis\u00f3"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "status",
+                                                            "label"
+                                                        ]
+                                                    },
                                                     "owner": {
                                                         "type": [
                                                             "object",
@@ -24376,6 +24409,7 @@
                                                     "reason",
                                                     "overdue",
                                                     "patient",
+                                                    "reminder",
                                                     "owner"
                                                 ]
                                             }

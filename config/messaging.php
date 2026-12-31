@@ -57,4 +57,18 @@ return [
         'minimum_minutes' => 60,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Avisos de refuerzo (vacunas y desparasitaciones)
+    |--------------------------------------------------------------------------
+    |
+    | Días antes de la fecha en que se avisa al tutor. Lo ya vencido no se avisa.
+    |
+    */
+
+    'preventive_reminders' => [
+        'enabled' => (bool) env('PREVENTIVE_REMINDERS_ENABLED', true),
+        'days_before' => (int) env('PREVENTIVE_REMINDERS_DAYS_BEFORE', 7),
+    ],
+
 ];
