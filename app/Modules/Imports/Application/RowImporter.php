@@ -34,6 +34,15 @@ use Illuminate\Support\Str;
  */
 final class RowImporter
 {
+    /** Cómo suelen escribir estos valores las clínicas. */
+    private const SYNONYMS = [
+        'species' => ['canino' => 'dog', 'canina' => 'dog', 'felino' => 'cat', 'felina' => 'cat'],
+        'sex' => ['m' => 'male', 'masculino' => 'male', 'h' => 'female', 'f' => 'female', 'femenino' => 'female'],
+    ];
+
+    /** Aviso de la fila en curso: se importa, pero algo quedó distinto de como venía. */
+    private ?string $warning = null;
+
     public function __construct(
         private readonly Catalogs $catalogs,
         private readonly SaveClient $clients,
@@ -45,7 +54,7 @@ final class RowImporter
 
     /**
      * @param  array<string, string>  $row
-     * @return array{entity_type: string, entity_id: string}
+     * @return array{entity_type: string, entity_id: string, warning: string|null}
      */
     public function import(ImportType $type, array $row, string $userId): array
     {
@@ -55,6 +64,7 @@ final class RowImporter
             }
         }
 
+        $this->warning = null;
         [$entity, $model] = match ($type) {
             ImportType::Clients => ['client', $this->client($row)],
             ImportType::Patients => ['patient', $this->patient($row)],
@@ -62,7 +72,7 @@ final class RowImporter
             ImportType::Appointments => ['appointment', $this->appointment($row)],
         };
 
-        return ['entity_type' => $entity, 'entity_id' => (string) $model->getKey()];
+        return ['entity_type' => $entity, 'entity_id' => (string) $model->getKey(), 'warning' => $this->warning];
     }
 
     /**
@@ -70,8 +80,13 @@ final class RowImporter
      */
     private function client(array $row): Client
     {
-        $documentType = $this->catalogCode('document_type', $row['tipo_documento'], 'tipo de documento');
         $number = ClientNormalizer::document($row['numero_documento']);
+        $written = $row['tipo_documento'] ?? '';
+        $documentType = $written !== '' ? $this->catalogCode('document_type', $written, 'tipo de documento') : match (preg_match('/^\d+$/', $number) === 1 ? strlen($number) : 0) {
+            8 => 'dni',
+            11 => 'ruc',
+            default => throw new RowRejected('No se sabe qué documento es. Si es un DNI que perdió el cero inicial en Excel, da formato de texto a la columna; si no, llena «tipo_documento».'),
+        };
         $existing = Client::query()->where('document_type', $documentType)->where('document_number', $number)->first();
         if ($existing !== null) {
             throw new RowSkipped("Ya está registrado: {$existing->full_name}.");
@@ -85,7 +100,9 @@ final class RowImporter
         }
         $data = [
             'kind' => match (Str::lower($row['tipo'] ?? '')) {
-                '', 'persona' => Client::KIND_PERSON,
+                // Los RUC que empiezan en 20 son de empresas.
+                '' => $documentType === 'ruc' && str_starts_with($number, '20') ? Client::KIND_COMPANY : Client::KIND_PERSON,
+                'persona' => Client::KIND_PERSON,
                 'empresa' => Client::KIND_COMPANY,
                 default => throw new RowRejected('En «tipo» escribe persona o empresa.'),
             },
@@ -120,16 +137,26 @@ final class RowImporter
         if ($birth !== null && $birth->isFuture()) {
             throw new RowRejected('La fecha de nacimiento está en el futuro.');
         }
+        $notes = $row['notas'] ?? '';
+        $breed = null;
+        if (($row['raza'] ?? '') !== '') {
+            $breed = $this->findCode('breed', $row['raza'], $species);
+            if ($breed === null) {
+                // La raza es texto libre en casi todas las clínicas: no vale la pena perder el paciente por ella.
+                $this->warning = "La raza «{$row['raza']}» no está en el catálogo; quedó anotada en las notas.";
+                $notes = trim($notes."\nRaza en el sistema anterior: {$row['raza']}");
+            }
+        }
         $data = [
             'name' => $row['nombre'],
             'species' => $species,
-            'breed' => ($row['raza'] ?? '') === '' ? null : $this->catalogCode('breed', $row['raza'], 'raza', $species),
+            'breed' => $breed,
             'sex' => ($row['sexo'] ?? '') === '' ? null : $this->catalogCode('sex', $row['sexo'], 'sexo'),
             'birth_date' => $birth?->toDateString(),
             'birth_precision' => $birth === null ? 'unknown' : 'day',
             'color' => ($row['color'] ?? '') ?: null,
             'microchip' => $microchip ?: null,
-            'notes' => ($row['notas'] ?? '') ?: null,
+            'notes' => $notes ?: null,
             'owners' => [['client_id' => $owner->id, 'is_primary' => true]],
         ];
         $request = new StorePatientRequest;
@@ -187,7 +214,13 @@ final class RowImporter
                 ?? throw new RowRejected("No encontramos en el personal a «{$row['profesional']}».");
         }
         $date = $this->date($row['fecha'], 'fecha') ?? throw new RowRejected('Falta la fecha.');
-        if (preg_match('/^([01]?\d|2[0-3]):([0-5]\d)(:00)?$/', $row['hora'], $time) !== 1) {
+        $hour = $row['hora'];
+        // Igual que las fechas: sin formato de hora, Excel entrega la fracción del día.
+        if (preg_match('/^0\.\d+$/', $hour) === 1) {
+            $minutes = (int) round((float) $hour * 1440);
+            $hour = sprintf('%02d:%02d', intdiv($minutes, 60), $minutes % 60);
+        }
+        if (preg_match('/^([01]?\d|2[0-3]):([0-5]\d)(:00)?$/', $hour, $time) !== 1) {
             throw new RowRejected('La hora va como HH:MM, en 24 horas.');
         }
         $startTime = sprintf('%02d:%s', (int) $time[1], $time[2]);
@@ -247,17 +280,24 @@ final class RowImporter
     }
 
     /** Acepta el nombre que se ve en pantalla o el código interno, sin importar mayúsculas ni tildes. */
-    private function catalogCode(string $catalog, string $value, string $label, ?string $parent = null): string
+    private function catalogCode(string $catalog, string $value, string $label): string
+    {
+        return $this->findCode($catalog, $value) ?? throw new RowRejected("«{$value}» no es un valor de {$label} del sistema.");
+    }
+
+    private function findCode(string $catalog, string $value, ?string $parent = null): ?string
     {
         $wanted = $this->key($value);
+        $synonym = self::SYNONYMS[$catalog][$wanted] ?? null;
         foreach ($this->catalogs->items($catalog, $parent) as $item) {
-            // «Hembra», «Carné de extranjería (CE)»: también vale el código.
-            if ($this->key($item->name) === $wanted || $this->key($item->code) === $wanted) {
+            // «Caniche (poodle)» vale como «Caniche», como «Poodle» o como está escrito.
+            $names = [$item->name, $item->code, ...(preg_split('/[()]/', $item->name, -1, PREG_SPLIT_NO_EMPTY) ?: [])];
+            if ($item->code === $synonym || in_array($wanted, array_map(fn (string $name): string => $this->key($name), $names), true)) {
                 return $item->code;
             }
         }
 
-        throw new RowRejected("«{$value}» no es un valor de {$label} del sistema.");
+        return null;
     }
 
     /**
@@ -285,6 +325,10 @@ final class RowImporter
     {
         if ($value === '') {
             return null;
+        }
+        // Una celda con formato «General» entrega la fecha como el número que Excel guarda por dentro.
+        if (preg_match('/^[2-7]\d{4}$/', $value) === 1) {
+            return CarbonImmutable::parse('1899-12-30', 'UTC')->addDays((int) $value);
         }
         if (preg_match('#^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$#', $value, $parts) === 1) {
             [$day, $month, $year] = [(int) $parts[1], (int) $parts[2], (int) $parts[3]];

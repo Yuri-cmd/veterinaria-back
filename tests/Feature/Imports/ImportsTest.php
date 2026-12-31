@@ -13,6 +13,10 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use OpenSpout\Common\Entity\Cell;
+use OpenSpout\Common\Entity\Row;
+use OpenSpout\Common\Entity\Style\Style;
+use OpenSpout\Writer\XLSX\Writer;
 use Tests\TestCase;
 
 /** @param list<string> $filas */
@@ -132,4 +136,55 @@ it('solo la administración de la clínica importa', function () {
 
     subirCsv($this, 'clients', CLIENTES, 'imports/preview')->assertForbidden();
     $this->getJson('/api/v1/imports')->assertForbidden();
+});
+
+/** @param array<string, list<list<mixed>>> $hojas */
+function subirExcel(TestCase $test, string $tipo, array $hojas, string $ruta = 'imports'): TestResponse
+{
+    $path = (string) tempnam(sys_get_temp_dir(), 'imp');
+    $writer = new Writer;
+    $writer->openToFile($path);
+    $primera = true;
+    foreach ($hojas as $nombre => $filas) {
+        $hoja = $primera ? $writer->getCurrentSheet() : $writer->addNewSheetAndMakeItCurrent();
+        $hoja->setName($nombre);
+        $primera = false;
+        $writer->addRows(array_map(fn (array $fila): Row => new Row(array_map(fn (mixed $valor): Cell => $valor instanceof Cell ? $valor : Cell::fromValue($valor), $fila)), $filas));
+    }
+    $writer->close();
+
+    return $test->post("/api/v1/{$ruta}", [
+        'type' => $tipo, 'file' => new UploadedFile($path, 'clinica.xlsx', null, null, true),
+    ], ['Accept' => 'application/json']);
+}
+
+it('lee un Excel con los nombres de columna y los valores que usa una clínica', function () {
+    $clinica = clinicaQueImporta($this);
+    $libro = [
+        'Clientes' => [
+            ['DNI', 'Nombres', 'Apellidos', 'Celular', 'Email'],
+            [45678912, 'Rosa', 'Quispe Mamani', 987654321, 'rosa@correo.test'],
+        ],
+        'Pacientes' => [
+            ['DNI Propietario', 'Mascota', 'Especie', 'Raza', 'Sexo', 'F. Nacimiento'],
+            [45678912, 'Firulais', 'Canino', 'Poodle', 'M', Cell::fromValue(new DateTimeImmutable('2022-03-05'), (new Style)->withFormat('dd/mm/yyyy'))],
+            [45678912, 'Michi', 'Felino', 'Atigrado', 'H', 44625],
+        ],
+    ];
+
+    subirExcel($this, 'clients', $libro)->assertCreated()->assertJsonPath('data.report.ready', 1);
+    subirExcel($this, 'patients', $libro)->assertCreated()->assertJsonPath('data.report.ready', 2)
+        ->assertJsonPath('data.report.rows.0.message', null)
+        ->assertJsonPath('data.report.rows.1.message', 'La raza «Atigrado» no está en el catálogo; quedó anotada en las notas.');
+
+    [$perro, $gato] = enLaClinica($clinica, fn () => Patient::query()->orderBy('code')->get()->all());
+    expect([$perro->species, $perro->breed, $perro->sex, $perro->birth_date?->toDateString()])->toBe(['dog', 'dog_caniche', 'male', '2022-03-05'])
+        ->and([$gato->species, $gato->breed, $gato->notes, $gato->birth_date?->toDateString()])->toBe(['cat', null, 'Raza en el sistema anterior: Atigrado', '2022-03-05']);
+    expect(enLaClinica($clinica, fn () => Client::query()->value('full_name')))->toBe('Rosa Quispe Mamani');
+});
+
+it('explica qué hacer con un Excel antiguo', function () {
+    clinicaQueImporta($this);
+
+    subirCsv($this, 'clients', ["\xD0\xCF\x11\xE0 contenido"], 'imports/preview')->assertStatus(422)->assertJsonPath('code', 'invalid_file');
 });

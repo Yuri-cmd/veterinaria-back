@@ -31,7 +31,7 @@ final class ImportController
 
     public function preview(ImportFileRequest $request, RunImport $import): JsonResponse
     {
-        $report = $import->preview($request->enum('type', ImportType::class), $request->file('file')->getContent(), (string) Auth::id());
+        $report = $import->preview($request->enum('type', ImportType::class), $request->file('file')->getRealPath(), (string) Auth::id());
 
         return response()->json(['data' => $report]);
     }
@@ -39,7 +39,7 @@ final class ImportController
     public function store(ImportFileRequest $request, RunImport $import): JsonResponse
     {
         $file = $request->file('file');
-        $result = $import->commit($request->enum('type', ImportType::class), $file->getContent(), $file->getClientOriginalName(), (string) Auth::id());
+        $result = $import->commit($request->enum('type', ImportType::class), $file->getRealPath(), $file->getClientOriginalName(), (string) Auth::id());
 
         return response()->json(['data' => ['batch' => $this->shape($result['batch']->load('creator')), 'report' => $result['report']]], 201);
     }

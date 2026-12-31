@@ -15,7 +15,7 @@ class ImportFileRequest extends FormRequest
     {
         return [
             'type' => ['required', Rule::enum(ImportType::class)],
-            'file' => ['required', 'file', 'max:1024', 'extensions:csv,txt'],
+            'file' => ['required', 'file', 'max:1024', 'extensions:xlsx,csv,txt,xls'],
         ];
     }
 
@@ -27,7 +27,7 @@ class ImportFileRequest extends FormRequest
         return [
             'file.required' => 'Elige el archivo.',
             'file.max' => 'El archivo pesa más de 1 MB.',
-            'file.extensions' => 'El archivo debe ser CSV. En Excel usa «Guardar como» → «CSV UTF-8».',
+            'file.extensions' => 'El archivo debe ser de Excel (.xlsx) o CSV.',
         ];
     }
 }

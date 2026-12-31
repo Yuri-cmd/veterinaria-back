@@ -28,7 +28,7 @@ final class RunImport
     public const ERROR = 'error';
 
     public function __construct(
-        private readonly CsvReader $reader,
+        private readonly SpreadsheetReader $reader,
         private readonly RowImporter $rows,
         private readonly TenantContext $tenant,
         private readonly AuditLogger $audit,
@@ -37,9 +37,9 @@ final class RunImport
     /**
      * @return array{rows: list<array{row: int, status: string, message: string|null, label: string}>, ready: int, skipped: int, errors: int}
      */
-    public function preview(ImportType $type, string $content, string $userId): array
+    public function preview(ImportType $type, string $path, string $userId): array
     {
-        $rows = $this->rows($type, $content);
+        $rows = $this->rows($type, $path);
         DB::beginTransaction();
         try {
             return $this->process($type, $rows, $userId)['report'];
@@ -51,9 +51,9 @@ final class RunImport
     /**
      * @return array{batch: ImportBatch, report: array{rows: list<array{row: int, status: string, message: string|null, label: string}>, ready: int, skipped: int, errors: int}}
      */
-    public function commit(ImportType $type, string $content, string $fileName, string $userId): array
+    public function commit(ImportType $type, string $path, string $fileName, string $userId): array
     {
-        $rows = $this->rows($type, $content);
+        $rows = $this->rows($type, $path);
 
         return DB::transaction(function () use ($type, $rows, $fileName, $userId): array {
             ['report' => $report, 'created' => $created] = $this->process($type, $rows, $userId);
@@ -83,13 +83,13 @@ final class RunImport
     /**
      * @return array<int, array<string, string>>
      */
-    private function rows(ImportType $type, string $content): array
+    private function rows(ImportType $type, string $path): array
     {
         if ($type->needsBranch() && $this->tenant->branchId() === null) {
             throw new ApiProblem(422, 'Elige la sede activa: ahí quedarán los datos importados.', 'branch_required');
         }
 
-        return $this->reader->read($content, $type);
+        return $this->reader->read($path, $type);
     }
 
     /**
@@ -105,7 +105,8 @@ final class RunImport
             $status = self::READY;
             $message = null;
             try {
-                $created[] = ['row_number' => $number, ...DB::transaction(fn (): array => $this->rows->import($type, $row, $userId))];
+                ['entity_type' => $entity, 'entity_id' => $id, 'warning' => $message] = DB::transaction(fn (): array => $this->rows->import($type, $row, $userId));
+                $created[] = ['row_number' => $number, 'entity_type' => $entity, 'entity_id' => $id];
             } catch (RowSkipped $skip) {
                 [$status, $message] = [self::SKIPPED, $skip->getMessage()];
             } catch (ValidationException $invalid) {
